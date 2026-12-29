@@ -1,6 +1,32 @@
+import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
-// 獨立於 vite.config.ts：單元測試在 Node 執行，不啟動 Workers 模擬環境。
+// 獨立於 vite.config.ts：測試不啟動 Workers 模擬環境。
 export default defineConfig({
-  test: { css: true, include: ['{src,shared,worker,migrations}/**/*.test.ts'] },
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'node',
+          css: true,
+          include: ['{src,shared,worker,migrations}/**/*.test.ts'],
+          exclude: ['**/*.browser.test.ts'],
+        },
+      },
+      {
+        // 需要真實瀏覽器行為的測試，使用電腦上已安裝的 Chrome
+        test: {
+          name: 'browser',
+          include: ['src/**/*.browser.test.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            screenshotFailures: false,
+            provider: playwright({ launchOptions: { channel: 'chrome' } }),
+            instances: [{ browser: 'chromium', viewport: { width: 390, height: 844 } }],
+          },
+        },
+      },
+    ],
+  },
 });

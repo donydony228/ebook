@@ -1,4 +1,5 @@
 import './styles/tokens.css';
+import './styles/base.css';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('找不到 #app');

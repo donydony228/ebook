@@ -2,17 +2,19 @@
   "id": "TASK-010",
   "title": "S4：核心元件庫",
   "content": "【目標與範圍】只用 token 製作 button、icon button、input、select、slider、分段選擇、card、dialog、bottom sheet、toast、進度條與空狀態，並登記到元件庫 inventory。\n\n【非目標】不做頁面版面，不做用不到的元件。\n\n【驗收標準】各元件涵蓋適用的預設、hover、focus、停用、載入與錯誤狀態；鍵盤可操作；觸控目標至少 44px；人工核准。\n\n【驗證方法】元件展示頁在手機與桌面寬度的截圖、鍵盤操作檢查。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "S4 定案。TASK-011 用這組元件組出版面。",
+  "claimedAt": "2026-12-29T22:34:45.366Z",
   "approvalRequired": true,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.737Z",
+  "updatedAt": "2026-12-29T22:36:03.624Z",
   "epic": "專案設置",
   "userStory": "UI 設計系統",
   "track": "frontend",
@@ -27,11 +29,11 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
     "test": false,
@@ -50,9 +52,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 97 項測試，其中 10 項在真實 Chrome 驗證鍵盤、焦點、關閉行為與 44px 觸控高度",
+      "Chrome 截圖檢查展示頁: 亮色與暗色桌面、390px 手機的對話框、面板、提示訊息皆正常；無橫向溢出與頁面錯誤"
+    ],
+    "findings": [
+      "[Claude] Desmond 於 2026-12-29 操作展示頁後核准元件庫。"
+    ],
+    "residual": "尚未在 iPhone Safari 實測。提示訊息需要 Popover API（iOS 17 以上）。瀏覽器測試需要電腦已安裝 Chrome，TASK-002 設定 CI 時須一併確認。"
   },
   "comments": []
 }

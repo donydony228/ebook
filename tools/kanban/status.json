@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T22:32:33.113Z",
+  "updatedAt": "2026-12-29T22:36:03.685Z",
   "broken": [],
   "counts": {
-    "backlog": 38,
+    "backlog": 37,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 7
+    "done": 8
   },
   "implementing": [],
   "verify": [],
@@ -200,6 +200,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】由選定風格定義 primitive 與 semantic token，含亮色、暗色、護眼三種主題的語意色，並產出專案實際使用的 CSS token 檔。\n\n【非目標】不做元件。\n\n【驗收標準】token 完整列入 design-system.md；三種主題的內文對比皆達 WCAG AA；人工核准。\n\n【驗證方法】對比計算結果、token 展示頁截圖。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
+    },
+    {
+      "id": "TASK-010",
+      "title": "S4：核心元件庫",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "UI 設計系統",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "S4 定案。TASK-011 用這組元件組出版面。",
+      "claimedAt": "2026-12-29T22:34:45.366Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-009"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】只用 token 製作 button、icon button、input、select、slider、分段選擇、card、dialog、bottom sheet、toast、進度條與空狀態，並登記到元件庫 inventory。\n\n【非目標】不做頁面版面，不做用不到的元件。\n\n【驗收標準】各元件涵蓋適用的預設、hover、focus、停用、載入與錯誤狀態；鍵盤可操作；觸控目標至少 44px；人工核准。\n\n【驗證方法】元件展示頁在手機與桌面寬度的截圖、鍵盤操作檢查。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核"
     }
   ],
   "backlog": [
@@ -250,32 +278,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
-    },
-    {
-      "id": "TASK-010",
-      "title": "S4：核心元件庫",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "UI 設計系統",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-009"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】只用 token 製作 button、icon button、input、select、slider、分段選擇、card、dialog、bottom sheet、toast、進度條與空狀態，並登記到元件庫 inventory。\n\n【非目標】不做頁面版面，不做用不到的元件。\n\n【驗收標準】各元件涵蓋適用的預設、hover、focus、停用、載入與錯誤狀態；鍵盤可操作；觸控目標至少 44px；人工核准。\n\n【驗證方法】元件展示頁在手機與桌面寬度的截圖、鍵盤操作檢查。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核"
     },
     {
       "id": "TASK-011",

@@ -5,6 +5,7 @@
     "includes": [
       "src/**",
       "shared/**",
+      "dev/**",
       "worker/**",
       "migrations/**/*.{ts,json}",
       "index.html",

@@ -1,0 +1,44 @@
+type Child = Node | string | null | undefined | false;
+
+/** 建立元素。字串一律當純文字，不解析 HTML。 */
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Partial<Omit<HTMLElementTagNameMap[K], 'style'>> & {
+    attrs?: Record<string, string>;
+  } = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const { attrs = {}, ...rest } = props;
+  const el = Object.assign(document.createElement(tag), rest);
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  el.append(
+    ...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false),
+  );
+  return el;
+}
+
+const PATHS = {
+  back: 'M15 5l-7 7 7 7',
+  book: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
+  close: 'M6 6l12 12M18 6L6 18',
+  down: 'M6 9l6 6 6-6',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  page: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+  warning: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+} as const;
+export type IconName = keyof typeof PATHS;
+
+export function icon(name: IconName): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', PATHS[name]);
+  svg.append(path);
+  return svg;
+}

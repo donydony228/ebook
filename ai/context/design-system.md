@@ -2,7 +2,7 @@
 
 由 Epic 0「專案設置」的「UI 設計系統」User Story 分五階段（框架 → 風格 → design token → 元件庫 → 版面）逐步填寫。**這份文件是後續所有功能 Epic 做 UI 時的單一事實來源**：任何前端任務開工前都要先讀它，能用既有 token／元件就必須用；缺的元件要照既有風格補做並登記回這裡（見 `ai/skills/project-kickoff.md` 步驟 6 與 `ai/skills/ui-mockup-gate.md`）。
 
-狀態：S1–S3 已定案，下一步 S4（TASK-010）。
+狀態：S1–S4 已定案，下一步 S5（TASK-011）。
 
 使用者指定方向（2026-12-29）：UI 儘量參考 Kobo 這類常見的手機閱讀器。S2 風格變體與 S5 版面都以此為前提。
 
@@ -79,21 +79,27 @@
 
 ## S4 元件庫 Inventory
 
-每做一個核心元件就登記一列。後續 Epic 缺元件、照風格補做後也要回來補登。
+程式在 `src/ui/index.ts`，樣式在 `src/ui/ui.css`。執行 `npm run dev` 後開啟 `/dev/components.html` 可實際操作；展示頁不會進入正式版本。截圖：`ai/artifacts/專案設置/mockups/components.png`。
 
-| 元件 | 狀態 | 涵蓋狀態 | 用到的 token | 檔案位置 | 截圖 | 來源階段 |
-|---|---|---|---|---|---|---|
-| Button | 待補 | 預設/hover/focus/停用/載入 | 待補 | 待補 | 待補 | S4 |
-| Input | 待補 | 預設/focus/停用/錯誤 | 待補 | 待補 | 待補 | S4 |
-| Select | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Card | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Nav | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Modal/Dialog | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Table | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Form | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
-| Toast/Alert | 待補 | 待補 | 待補 | 待補 | 待補 | S4 |
+- 建立元素一律用 `h()`，字串只會當純文字；不使用 `innerHTML`。
+- 新元件要補進 `src/ui/`、展示頁、`src/ui/ui.browser.test.ts` 與下表。
 
-（「來源階段」記錄這個元件是 S4 初建，還是後續某個功能 Epic 補做並回登的。）
+| 元件 | 用法 | 涵蓋狀態 | 用到的 token | 來源階段 |
+|---|---|---|---|---|
+| 按鈕 | `button` | 預設、滑過、按下、焦點、停用、載入中；主要／次要／危險 | accent、muted、danger、radius-control | S4 |
+| 圖示按鈕 | `button({ iconOnly })` | 同按鈕；`label` 作為無障礙名稱 | muted、tap-size | S4 |
+| 輸入框 | `textField` | 預設、焦點、停用、錯誤 | border、surface、danger | S4 |
+| 下拉選單 | `selectField` | 預設、焦點、停用、錯誤 | border、surface | S4 |
+| 滑桿 | `slider` | 預設、焦點、停用 | accent、track | S4 |
+| 分段選擇 | `segmented` | 未選、已選、滑過、焦點、停用 | accent、muted | S4 |
+| 卡片 | `.card` | 靜態、可點擊（用 `<button>`） | surface、shadow-card、radius-card | S4 |
+| 確認對話框 | `confirmDialog` | 一般、危險；預設焦點在取消 | surface、scrim、radius-sheet | S4 |
+| 底部面板 | `openSheet` | 開啟、關閉；不加遮罩 | surface、shadow-sheet、radius-sheet | S4 |
+| 提示訊息 | `toast` | 純文字、附動作 | text、bg、shadow-float | S4 |
+| 進度條 | `progressBar` | 有數值、進度未知 | accent、track | S4 |
+| 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
+
+- 人工核准：Desmond／2026-12-29
 
 ## S5 各介面版面
 

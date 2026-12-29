@@ -27,6 +27,8 @@
 | `shared/` | 前後端共用型別 | 書籍模型 `shared/book.ts`、API 契約 `shared/api.ts` |
 | `migrations/` | D1 結構 | 只新增檔案，不改已發布的項目 |
 | `src/styles/tokens.css` | 色彩、字級、間距等設計數值 | 規則見 `ai/context/design-system.md` |
+| `src/ui/` | 共用元件 | 清單見 `ai/context/design-system.md` 的 S4 |
+| `dev/` | 只供開發的展示頁 | 不進正式版本 |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |
@@ -34,7 +36,7 @@
 | `tools/kanban/` | 治理看板 | http://127.0.0.1:4430 |
 | `ai/` | 流程、情境與產出物 | |
 
-測試檔與原始碼放在一起，命名為 `*.test.ts`。
+測試檔與原始碼放在一起：`*.test.ts` 在 Node 執行；`*.browser.test.ts` 用電腦上已安裝的 Chrome 執行。
 
 ## 常用指令
 

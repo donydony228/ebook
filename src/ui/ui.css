@@ -1,0 +1,478 @@
+/* 元件樣式。只用 tokens.css 的變數；用法見 ai/context/design-system.md 的 S4。 */
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 按鈕 */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--tap-size);
+  padding: var(--space-8) var(--space-20);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background var(--duration-fast),
+    scale var(--duration-fast);
+}
+.btn:active {
+  scale: 0.98;
+}
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.btn--danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+.btn--icon {
+  width: var(--tap-size);
+  padding: 0;
+  background: none;
+}
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--color-track);
+  }
+  .btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+  .btn--danger:hover {
+    background: color-mix(in srgb, var(--color-danger) 88%, var(--color-text));
+  }
+  .btn--icon:hover {
+    background: var(--color-muted);
+  }
+}
+.btn--primary:active {
+  background: var(--color-accent-active);
+}
+.btn:disabled {
+  background: color-mix(in srgb, var(--color-muted) 50%, transparent);
+  color: var(--color-text-sub);
+  font-weight: var(--weight-regular);
+  cursor: not-allowed;
+  scale: none;
+}
+.btn--icon:disabled {
+  background: none;
+  opacity: 0.5;
+}
+/* 載入中：保留寬度與焦點，只換成轉圈 */
+.btn[aria-busy="true"] {
+  color: transparent;
+  cursor: progress;
+  scale: none;
+}
+.btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-text);
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.8s linear infinite;
+}
+.btn--primary[aria-busy="true"]::after {
+  border-color: var(--color-on-accent);
+  border-right-color: transparent;
+}
+.btn--danger[aria-busy="true"]::after {
+  border-color: var(--color-on-danger);
+  border-right-color: transparent;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* 輸入框與下拉選單 */
+.field {
+  display: grid;
+  gap: var(--space-4);
+}
+.field__label {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-semibold);
+}
+.field__control {
+  width: 100%;
+  min-height: var(--space-48);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: max(16px, var(--text-body)); /* 小於 16px 時 iOS 會自動放大頁面 */
+}
+.field__control::placeholder {
+  color: var(--color-text-sub);
+}
+select.field__control {
+  appearance: none;
+  padding-right: var(--space-40);
+  cursor: pointer;
+}
+.field__select {
+  position: relative;
+}
+.field__select .icon {
+  position: absolute;
+  right: var(--space-12);
+  top: 12px;
+  pointer-events: none;
+}
+.field__control:disabled {
+  background: none;
+  border-color: var(--color-track);
+  color: var(--color-text-sub);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.field__control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+.field__error {
+  font-size: var(--text-sub);
+  color: var(--color-danger);
+}
+.field__error:empty {
+  display: none;
+}
+
+/* 分段選擇 */
+.segmented {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.segmented legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sub);
+  font-weight: var(--weight-semibold);
+}
+.segmented__options {
+  display: flex;
+  gap: var(--space-8);
+}
+.segmented label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--tap-size);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--color-muted);
+  font-size: var(--text-label);
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+@media (hover: hover) {
+  .segmented label:hover {
+    background: var(--color-track);
+  }
+}
+.segmented label:has(:checked) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+.segmented label:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.segmented:disabled label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.segmented__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* 滑桿 */
+.slider__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sub);
+  font-weight: var(--weight-semibold);
+}
+.slider__head output {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-sub);
+}
+.slider input {
+  --fill: linear-gradient(
+    to right,
+    var(--color-accent) var(--progress),
+    var(--color-track) var(--progress)
+  );
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--tap-size);
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+}
+.slider input::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+}
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+.slider input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+.slider input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 卡片 */
+.card {
+  display: block;
+  width: 100%;
+  padding: var(--space-16);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  text-align: start;
+}
+button.card {
+  cursor: pointer;
+  transition: scale var(--duration-fast);
+}
+button.card:active {
+  scale: 0.99;
+}
+@media (hover: hover) {
+  button.card:hover {
+    box-shadow: var(--shadow-float);
+  }
+}
+
+/* 對話框與底部面板 */
+.dialog,
+.sheet {
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+.dialog {
+  width: min(360px, calc(100vw - var(--space-40)));
+  margin: auto;
+  padding: var(--space-24);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-float);
+}
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+.dialog h2 {
+  font-size: var(--text-subtitle);
+}
+.dialog p {
+  margin-top: var(--space-8);
+  overflow-wrap: anywhere;
+}
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+.sheet {
+  width: min(480px, 100vw);
+  max-width: none;
+  max-height: 80dvh;
+  margin: auto auto 0;
+  padding: var(--space-12) var(--space-20) calc(var(--space-24) + var(--safe-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-sheet);
+  overflow-y: auto;
+}
+/* 不加遮罩：調整外觀時要看得到內文的變化 */
+.sheet::backdrop {
+  background: none;
+}
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: calc(-1 * var(--space-12));
+}
+.sheet__body {
+  display: grid;
+  gap: var(--space-16);
+}
+.dialog[open],
+.sheet[open] {
+  animation: rise var(--duration-base) var(--ease-out);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-24);
+  }
+}
+
+/* 提示訊息 */
+.toasts {
+  position: fixed;
+  inset: auto 0 calc(var(--space-24) + var(--safe-bottom));
+  z-index: var(--z-toast);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  width: auto;
+  padding: 0 var(--space-16);
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 480px;
+  min-height: var(--space-48);
+  padding: var(--space-4) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--text-label);
+  box-shadow: var(--shadow-float);
+  pointer-events: auto;
+  animation: rise var(--duration-base) var(--ease-out);
+}
+.toast .btn {
+  margin-right: calc(-1 * var(--space-12));
+  padding: 0 var(--space-12);
+  background: none;
+  text-decoration: underline;
+}
+.toast :focus-visible {
+  outline-color: currentColor;
+}
+
+/* 進度條 */
+.progress {
+  display: grid;
+  gap: var(--space-4);
+}
+.progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  font-size: var(--text-sub);
+}
+.progress__bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+}
+.progress__bar::before {
+  content: "";
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width var(--duration-base);
+}
+.progress__bar:not([aria-valuenow])::before {
+  width: 40%;
+  animation: slide 1.2s ease-in-out infinite;
+}
+@keyframes slide {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 250%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress__bar:not([aria-valuenow])::before {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* 空狀態與錯誤狀態 */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  padding: var(--space-48) var(--space-24);
+  text-align: center;
+}
+.empty > .icon {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1;
+  color: var(--color-text-sub);
+}
+.empty h2 {
+  font-size: var(--text-subtitle);
+}
+.empty p {
+  max-width: 32ch;
+  color: var(--color-text-sub);
+}
+.empty .btn {
+  margin-top: var(--space-16);
+}
