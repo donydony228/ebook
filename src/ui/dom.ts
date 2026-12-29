@@ -20,13 +20,18 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
   book: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
+  cloud: 'M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18zM12 10v5M10 13l2 2 2-2',
   close: 'M6 6l12 12M18 6L6 18',
   down: 'M6 9l6 6 6-6',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  more: 'M5 11.5a.5.5 0 100 1 .5.5 0 000-1M12 11.5a.5.5 0 100 1 .5.5 0 000-1M19 11.5a.5.5 0 100 1 .5.5 0 000-1',
   page: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+  settings:
+    'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 10-4 0M6 17a2 2 0 104 0 2 2 0 10-4 0',
+  text: 'M3 18l5-12 5 12M5 14h6M21 11v7M21 14.5a3 3 0 11-6 0 3 3 0 016 0',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
   warning: 'M12 4l9 16H3zM12 10v4M12 17h.01',
 } as const;
 export type IconName = keyof typeof PATHS;

@@ -2,17 +2,19 @@
   "id": "TASK-011",
   "title": "S5：手機與電腦版面",
   "content": "【目標與範圍】以定案元件產出 2-3 個版面變體：手機的書庫與閱讀器，以及電腦的書庫與匯入區。\n\n【非目標】不實作功能，不新增 token 以外的風格。\n\n【驗收標準】兩種裝置各選定一個版型並記錄；涵蓋空、載入與錯誤狀態；考慮 iPhone 安全區域。\n\n【驗證方法】各變體截圖與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "S5 定案：手機書庫甲、手機閱讀乙、電腦書庫乙。",
+  "claimedAt": "2026-12-29T22:38:22.438Z",
   "approvalRequired": true,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.741Z",
+  "updatedAt": "2026-12-29T22:41:12.866Z",
   "epic": "專案設置",
   "userStory": "UI 設計系統",
   "track": "frontend",
@@ -27,11 +29,11 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
     "test": false,
@@ -40,7 +42,7 @@
   "links": {
     "featureSpec": "",
     "screenSpec": "",
-    "mockupDecision": "",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 97 項測試",
+      "Chrome 截圖檢查版面比較頁: 一般狀態看過亮色與暗色，另看過沒有書、載入中、錯誤；無頁面錯誤"
+    ],
+    "findings": [
+      "[Claude] Desmond 於 2026-12-29 看過比較頁後選定三個版面。"
+    ],
+    "residual": "安全區域以模擬數值檢查，尚未在 iPhone 實測。閱讀器的載入與錯誤畫面沒有製圖，實作時沿用既有元件。"
   },
   "comments": []
 }

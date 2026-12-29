@@ -2,7 +2,7 @@
 
 由 Epic 0「專案設置」的「UI 設計系統」User Story 分五階段（框架 → 風格 → design token → 元件庫 → 版面）逐步填寫。**這份文件是後續所有功能 Epic 做 UI 時的單一事實來源**：任何前端任務開工前都要先讀它，能用既有 token／元件就必須用；缺的元件要照既有風格補做並登記回這裡（見 `ai/skills/project-kickoff.md` 步驟 6 與 `ai/skills/ui-mockup-gate.md`）。
 
-狀態：S1–S4 已定案，下一步 S5（TASK-011）。
+狀態：S1–S5 已定案。
 
 使用者指定方向（2026-12-29）：UI 儘量參考 Kobo 這類常見的手機閱讀器。S2 風格變體與 S5 版面都以此為前提。
 
@@ -98,6 +98,7 @@
 | 提示訊息 | `toast` | 純文字、附動作 | text、bg、shadow-float | S4 |
 | 進度條 | `progressBar` | 有數值、進度未知 | accent、track | S4 |
 | 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
+| 載入佔位 | `.skeleton` | 載入中；減少動態時不閃動。外層標示 `aria-busy` | muted、radius-cover | S5 |
 
 - 人工核准：Desmond／2026-12-29
 
@@ -105,5 +106,8 @@
 
 | 介面／使用者端 | 選定版型 | Mockup 決策紀錄 | 人工核准 |
 |---|---|---|---|
-| 待補（例如 管理員後台） | 待補 | 連結到 `ai/artifacts/<Epic>/mockup-decision-<畫面>.md` | 待補 |
-| 待補（例如 顧客前台） | 待補 | 待補 | 待補 |
+| 手機書庫 | 甲 格狀書架：繼續閱讀卡片加三欄封面 | `ai/artifacts/專案設置/mockup-decision-版面.md` | Desmond／2026-12-29 |
+| 手機閱讀 | 乙 只有底部：單一精簡工具列，點內文中間顯示或收起 | 同上 | Desmond／2026-12-29 |
+| 電腦書庫與匯入 | 乙 左側欄：搜尋、篩選、拖放區與匯入進度固定在左側 | 同上 | Desmond／2026-12-29 |
+
+執行 `npm run dev` 後開啟 `/dev/layouts.html` 可查看所有變體與狀態。

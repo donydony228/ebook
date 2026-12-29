@@ -125,6 +125,11 @@ document.querySelector('#app')?.append(
         progressBar('第一回', 0.42).el,
       ),
       h('div', { className: 'card' }, progressBar('正在匯入 西遊記.epub').el),
+      h(
+        'div',
+        { ariaBusy: 'true', ariaLabel: '載入中' },
+        h('div', { className: 'skeleton skeleton-demo' }),
+      ),
     ),
     section(
       '彈出元件（請點擊）',

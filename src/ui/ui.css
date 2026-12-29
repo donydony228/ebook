@@ -476,3 +476,20 @@ button.card:active {
 .empty .btn {
   margin-top: var(--space-16);
 }
+
+/* 載入中的佔位；尺寸由使用處決定，外層須標示 aria-busy */
+.skeleton {
+  border-radius: var(--radius-cover);
+  background: var(--color-muted);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

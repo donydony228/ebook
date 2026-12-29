@@ -22,3 +22,7 @@
   flex-wrap: wrap;
   gap: var(--space-8);
 }
+
+.skeleton-demo {
+  height: var(--space-64);
+}
