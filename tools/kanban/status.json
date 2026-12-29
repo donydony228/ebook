@@ -1,72 +1,16 @@
 {
-  "updatedAt": "2026-12-29T23:23:02.343Z",
+  "updatedAt": "2026-12-29T23:32:51.897Z",
   "broken": [],
   "counts": {
     "backlog": 33,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 2,
-    "done": 10
+    "verify": 0,
+    "done": 12
   },
   "implementing": [],
-  "verify": [
-    {
-      "id": "TASK-002",
-      "title": "Cloudflare 資源與自動部署",
-      "stage": "verify",
-      "epic": "專案設置",
-      "userStory": "技術骨架初始化",
-      "agent": "Claude",
-      "reviewers": [
-        "Claude",
-        "architect",
-        "security-reviewer",
-        "test-engineer"
-      ],
-      "blockedReason": "",
-      "progressNote": "三項審查皆為有條件通過，程式與文件的必修項目已修正。剩下：Desmond 把 token 縮小到只限 ebook 並更換金鑰；推送後確認 CI 可部署、舊 cookie 失效、部署後新金鑰仍有效；人工核准。若 CI 因更換金鑰而拒絕部署，才在 deploy.yml 加 --force。",
-      "claimedAt": "2026-12-29T22:51:51.707Z",
-      "risk": "high",
-      "track": "backend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
-    },
-    {
-      "id": "TASK-012",
-      "title": "前端：裝置解鎖畫面",
-      "stage": "verify",
-      "epic": "專案設置",
-      "userStory": "核心資料模型與存取保護",
-      "agent": "Claude",
-      "reviewers": [
-        "Claude"
-      ],
-      "blockedReason": "",
-      "progressNote": "已在本機以真實端點驗證解鎖流程。只剩 TASK-002 部署後的 iPhone 檢查。",
-      "claimedAt": "2026-12-29T22:42:17.267Z",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "ai/artifacts/專案設置/screen-spec-解鎖.md",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
-    }
-  ],
+  "verify": [],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -96,6 +40,35 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立 Vite + 原生 TypeScript 前端與 Cloudflare Worker（靜態資源與 /api 同網域），含目錄結構、lint、型別檢查、Vitest 與 npm scripts，並填寫 ai/context/project-map.md。舊版程式可用 git show fa1ea57:<路徑> 參考。\n\n【非目標】不做任何產品功能、不建立雲端資源、不引入前端框架。\n\n【驗收標準】npm run dev 可同時開啟頁面與 /api/health；build、lint、typecheck、test 全數通過。\n\n【驗證方法】"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Cloudflare 資源與自動部署",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "技術骨架初始化",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude",
+        "architect",
+        "security-reviewer",
+        "test-engineer"
+      ],
+      "blockedReason": "",
+      "progressNote": "Desmond 於 2026-12-30 核准部署設計與殘留風險。",
+      "claimedAt": "2026-12-29T22:51:51.707Z",
+      "risk": "high",
+      "track": "backend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
     },
     {
       "id": "TASK-003",
@@ -341,6 +314,32 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以定案元件產出 2-3 個版面變體：手機的書庫與閱讀器，以及電腦的書庫與匯入區。\n\n【非目標】不實作功能，不新增 token 以外的風格。\n\n【驗收標準】兩種裝置各選定一個版型並記錄；涵蓋空、載入與錯誤狀態；考慮 iPhone 安全區域。\n\n【驗證方法】各變體截圖與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
+    },
+    {
+      "id": "TASK-012",
+      "title": "前端：裝置解鎖畫面",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "核心資料模型與存取保護",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。同步狀態（TASK-024）須提供「解鎖」按鈕。",
+      "claimedAt": "2026-12-29T22:42:17.267Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-解鎖.md",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
     }
   ],
   "backlog": [

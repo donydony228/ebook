@@ -2,7 +2,7 @@
   "id": "TASK-012",
   "title": "前端：裝置解鎖畫面",
   "content": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。",
-  "stage": "verify",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
   "agent": "Claude",
@@ -10,11 +10,11 @@
     "Claude"
   ],
   "blockedReason": "",
-  "progressNote": "已在本機以真實端點驗證解鎖流程。只剩 TASK-002 部署後的 iPhone 檢查。",
+  "progressNote": "完成。同步狀態（TASK-024）須提供「解鎖」按鈕。",
   "claimedAt": "2026-12-29T22:42:17.267Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:49:57.506Z",
+  "updatedAt": "2026-12-29T23:32:51.891Z",
   "epic": "專案設置",
   "userStory": "核心資料模型與存取保護",
   "track": "frontend",
@@ -52,12 +52,13 @@
   "evidence": {
     "commands": [
       "lint、typecheck、test、build: 全數通過，共 105 項測試，其中 8 項在真實 Chrome 驗證解鎖流程",
-      "Chrome 截圖檢查解鎖對話框: 預設（亮色手機與桌面）、金鑰錯誤（護眼）、無網路（暗色）皆正常；無橫向溢出與頁面錯誤"
+      "Chrome 截圖檢查解鎖對話框: 預設（亮色手機與桌面）、金鑰錯誤（護眼）、無網路（暗色）皆正常；無橫向溢出與頁面錯誤",
+      "正式網站實機檢查（Desmond，電腦與 iPhone）: 可貼上金鑰解鎖，鍵盤不遮住欄位，重開後不再詢問，更換金鑰後會重新詢問"
     ],
     "findings": [
       "[Claude] 自審：金鑰只出現在 POST 內文；測試確認不留在網址、cookie、localStorage、sessionStorage、IndexedDB 或 DOM。"
     ],
-    "residual": "尚未在 iPhone 檢查：貼上金鑰、鍵盤不遮住欄位、重開 app 不再詢問。"
+    "residual": "iPhone 是以 Safari 檢查；加到主畫面的 app 須在 TASK-042 完成後再確認一次。"
   },
   "comments": []
 }
