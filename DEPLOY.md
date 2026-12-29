@@ -67,7 +67,7 @@ npx cf r2 buckets domains custom list --bucket-name ebook-books
 
 不要給 R2 權限，也不要使用 Global API Key。
 
-> 這仍是高權限 token：能部署程式的人，就能透過 Worker 讀寫或刪除書籍。懷疑外洩時，立刻在 Cloudflare 後台撤銷，再更換 `ACCESS_KEY`。
+這仍是高權限 token：能部署程式的人，就能透過 Worker 讀寫或刪除書籍。外洩時的處理順序見下方「token 外洩」。
 
 ### 6. 設定 GitHub
 
@@ -93,6 +93,18 @@ APP_URL=https://正式網址 bash .github/smoke.sh
 
 `/api/usage` 回 500 代表 `ACCESS_KEY` 未設定或過短。只看 `/api/health` 不夠，金鑰設定錯誤時它仍會正常。
 
+「確認是 main 的最新版本」失敗，代表已有更新的提交，由那次執行負責部署，不需處理。
+
+## token 外洩
+
+順序很重要。撤銷 token 不會移除已經部署的惡意程式，若先換金鑰，新金鑰會被它讀走。
+
+1. 在 Cloudflare 後台撤銷 token。
+2. 確認 `main` 與 `package-lock.json` 沒有異常，再從自己的電腦執行 `npx cf deploy`，蓋掉線上的程式。
+3. 在後台確認最新的部署是自己的，並重做第 4 步的 R2 檢查。
+4. 依 [README](README.md#更換正式金鑰) 更換 `ACCESS_KEY`。
+5. 建立新 token，更新 GitHub secret。
+
 ## 回滾
 
 ### 一般情況：還原程式碼
@@ -104,21 +116,42 @@ git push
 
 優先用這個方法。它會重新測試，並沿用目前的 `ACCESS_KEY`。
 
+commit 含有 `migrations/` 的檔案時，必須保留那些檔案。資料庫已經套用過，且只依檔名判斷，刪掉後再用同名檔案會被略過：
+
+```bash
+git revert -n <出問題的 commit> && git checkout HEAD -- migrations && git commit
+git push
+```
+
 ### 緊急情況：從後台切回舊版本
 
 Workers & Pages → `ebook` → Deployments → 選擇版本 → Rollback。
 
-- **如果提示 secret 已變更，請取消。** 那個版本使用更換前的金鑰，回滾會讓舊金鑰重新生效。改用 `git revert`。
+- **不要回滾到更換金鑰之前的版本**，不論畫面有沒有警告。那個版本使用舊金鑰，回滾會讓它重新生效。改用 `git revert`。
 - 回滾後仍要還原程式碼，否則下次推送會再次部署有問題的版本。
 
 ### 資料庫
 
-回滾程式不會還原資料庫。資料庫結構在新程式上線前更新，所以每個 migration 都必須讓上一版程式仍可運作：先新增欄位，之後的版本才移除舊欄位。
+回滾程式不會還原資料庫。資料庫結構在新程式上線前更新，所以每個 migration 都必須讓上一版程式仍可運作：先部署不再使用舊欄位的程式，**確認那次部署成功後**，才推送移除欄位的 migration。
 
-資料損壞時，D1 可以還原到過去 7 天內的任一時間（免費方案）：
+資料損壞時，D1 可以還原到過去 7 天內的任一時間（免費方案）。還原會覆蓋目前的資料，結構也會回到當時：
 
-```bash
-npx cf d1 time-travel restore <資料庫 id> --timestamp 2026-12-29T12:00:00Z
-```
+1. 還原，並記下輸出的 bookmark，可用來取消這次還原：
 
-還原會覆蓋目前的資料，也不會還原 R2 裡已刪除的書檔。
+   ```bash
+   npx cf d1 time-travel restore <資料庫 id> --timestamp 2026-12-29T12:00:00Z
+   ```
+
+2. 補上還原點之後的結構更新：
+
+   ```bash
+   npx cf d1 migrations apply <資料庫 id>
+   ```
+
+3. 把同步序號往前跳，否則已同步過的裝置會漏掉之後的變更：
+
+   ```bash
+   npx cf d1 query <資料庫 id> --sql "UPDATE sync_state SET seq = seq + 1000000"
+   ```
+
+還原點之後刪除的書可能重新出現，但 R2 裡的書檔已經不在，需要再刪一次。

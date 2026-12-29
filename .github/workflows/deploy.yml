@@ -44,6 +44,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # 檢查較慢的舊 commit 或重跑舊紀錄，都不可蓋掉較新的版本
+      - name: 確認是 main 的最新版本
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
       # 這個工作持有 token，不使用快取，避免執行到被竄改的內容
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

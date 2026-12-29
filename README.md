@@ -33,13 +33,13 @@ npm run dev
 
 第一次設定見 [部署](DEPLOY.md)。
 
-1. 產生 256 位元的隨機金鑰，並存進密碼管理器：
+1. 產生 256 位元的隨機金鑰並複製到剪貼簿，**先貼進密碼管理器存好**，再做下一步：
 
    ```bash
-   openssl rand -hex 32
+   openssl rand -hex 32 | pbcopy
    ```
 
-2. 執行下列指令，類型選 `secret_text`，再依提示貼上金鑰：
+2. 執行下列指令，類型選 `secret_text`，再從密碼管理器複製金鑰貼上：
 
    ```bash
    npx cf workers secrets update ACCESS_KEY --worker ebook
