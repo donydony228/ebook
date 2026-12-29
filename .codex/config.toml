@@ -1,0 +1,17 @@
+# Optional project-level Codex defaults.
+# Keep this file conservative. Users should adapt sandbox, model, and MCP
+# settings to their own environment.
+#
+# Codex expects these as top-level keys (not [model] / [sandbox] tables).
+# Reference: https://learn.chatgpt.com/docs/config-file/config-reference
+
+# model = "gpt-5.4-codex"
+# model_reasoning_effort = "medium"
+
+# Keep writes scoped to the project unless the user explicitly expands access.
+sandbox_mode = "workspace-write"
+
+# Shared process documents (informational; Codex does not read these keys):
+#   ai/process/workflow.md
+#   ai/process/definition-of-ready.md
+#   ai/process/definition-of-done.md

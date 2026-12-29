@@ -1,0 +1,22 @@
+{
+  "epics": [
+    {
+      "name": "專案設置",
+      "definition": "所有功能 Epic 的共同地基：Vite + 原生 TypeScript 的純前端 PWA 骨架、本機資料模型與 UI 設計系統。全部完成前，其他 Epic 不得推進到 ready 之後。",
+      "stories": [
+        {
+          "name": "技術骨架初始化",
+          "definition": "Vite + TypeScript 專案、目錄結構、build／lint／test 管線，以及 GitHub Pages 自動部署。"
+        },
+        {
+          "name": "核心資料模型與本機儲存",
+          "definition": "跨格式（PDF／EPUB／TXT／Markdown）共用的書籍、章節與閱讀位置模型，以及 IndexedDB 結構與版本升級機制。"
+        },
+        {
+          "name": "UI 設計系統",
+          "definition": "依 S1 框架 → S2 風格 → S3 design token → S4 元件庫 → S5 版面五階段展開，各階段由人工核准，定案寫入 ai/context/design-system.md。"
+        }
+      ]
+    }
+  ]
+}
