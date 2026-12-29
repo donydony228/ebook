@@ -2,7 +2,7 @@
 
 由 Epic 0「專案設置」的「UI 設計系統」User Story 分五階段（框架 → 風格 → design token → 元件庫 → 版面）逐步填寫。**這份文件是後續所有功能 Epic 做 UI 時的單一事實來源**：任何前端任務開工前都要先讀它，能用既有 token／元件就必須用；缺的元件要照既有風格補做並登記回這裡（見 `ai/skills/project-kickoff.md` 步驟 6 與 `ai/skills/ui-mockup-gate.md`）。
 
-狀態：S1、S2 已定案，下一步 S3（TASK-009）。
+狀態：S1–S3 已定案，下一步 S4（TASK-010）。
 
 使用者指定方向（2026-12-29）：UI 儘量參考 Kobo 這類常見的手機閱讀器。S2 風格變體與 S5 版面都以此為前提。
 
@@ -29,32 +29,53 @@
 
 ## S3 Design Token 清單
 
+實際檔案：`src/styles/tokens.css`，是數值的唯一來源；改值時同步更新本節。展示頁：`ai/artifacts/專案設置/mockups/tokens.html`。
+
+- 元件只使用語意色，不直接使用色票，也不寫孤立的色碼或尺寸。
+- 主題以 `<html data-theme="light|sepia|dark">` 切換，未設定時為亮色。
+- `src/styles/tokens.test.ts` 會檢查三種主題的文字對比至少 4.5、控制項至少 3。
+
 ### Primitive Token
 
-| 類別 | Token | 值 | 備註 |
-|---|---|---|---|
-| 色彩 | 待補 | 待補 | 完整色票（含各階明度） |
-| 字級 | 待補 | 待補 | type scale |
-| 字重／行高 | 待補 | 待補 | |
-| 間距 | 待補 | 待補 | spacing scale |
-| 圓角 | 待補 | 待補 | |
-| 陰影 | 待補 | 待補 | |
-| z-index | 待補 | 待補 | |
-| 動效 | 待補 | 待補 | 時間與曲線 |
+| 類別 | Token 與值 |
+|---|---|
+| 色票：綠 | `green-50` #eef7f2；`green-100` #d6ecdf；`green-200` #aedbc2；`green-300` #7fcfab；`green-400` #4fae85；`green-500` #328f69；`green-600` #277a5a；`green-700` #1f6b4f；`green-800` #17513c；`green-900` #0f3728；`green-950` #0b1f16 |
+| 色票：中性 | `neutral-0` #ffffff；`neutral-50` #f0f4f1；`neutral-100` #e3eae6；`neutral-200` #cdd7d1；`neutral-300` #b0bdb6；`neutral-400` #9dada5；`neutral-500` #718179；`neutral-600` #52625a；`neutral-700` #3a4842；`neutral-800` #2a3631；`neutral-850` #1b2521；`neutral-900` #17231e；`neutral-950` #101714 |
+| 色票：米黃 | `sand-50` #fbf5e8；`sand-100` #f1e7d4；`sand-200` #e8dcc5；`sand-300` #d6c6a8；`sand-500` #85745a；`sand-600` #625440；`sand-900` #332a1c |
+| 色票：紅、琥珀 | `red-300` #ff9d90；`red-700` #a32a20；`red-950` #2a0c08；`amber-300` #f0c060；`amber-800` #744c06 |
+| 字體 | `font-ui` system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "微軟正黑體", sans-serif；`font-serif` "Songti TC", "Noto Serif TC", "PMingLiU", "新細明體", serif |
+| 字級 | `text-caption` 0.75rem；`text-sub` 0.8125rem；`text-label` 0.875rem；`text-body` 1rem；`text-subtitle` 1.125rem；`text-title` 1.5rem；`text-display` 1.875rem |
+| 字重、行高 | `weight-regular` 400；`weight-medium` 500；`weight-semibold` 600；`weight-bold` 700；`leading-tight` 1.3；`leading-ui` 1.5 |
+| 內文預設 | `reading-font` var(--font-serif)；`reading-size` 20px；`reading-leading` 1.7；`reading-margin` 28px |
+| 間距 | `space-4` 4px；`space-8` 8px；`space-12` 12px；`space-16` 16px；`space-20` 20px；`space-24` 24px；`space-32` 32px；`space-40` 40px；`space-48` 48px；`space-64` 64px；`space-page` var(--space-20)；`tap-size` 44px |
+| 安全區域 | `safe-top` env(safe-area-inset-top, 0px)；`safe-bottom` env(safe-area-inset-bottom, 0px) |
+| 圓角 | `radius-cover` 8px；`radius-control` 12px；`radius-card` 16px；`radius-sheet` 24px；`radius-full` 999px |
+| 陰影 | `shadow-card` 0 2px 8px rgb(0 0 0 / 0.06)；`shadow-cover` 0 4px 12px rgb(0 0 0 / 0.18)；`shadow-float` 0 4px 16px rgb(0 0 0 / 0.14)；`shadow-sheet` 0 -8px 32px rgb(0 0 0 / 0.16) |
+| 層級 | `z-toolbar` 10；`z-sheet` 20；`z-toast` 30 |
+| 動效 | `duration-fast` 120ms；`duration-base` 200ms；`ease-out` cubic-bezier(0.2, 0, 0, 1) |
 
 ### Semantic Token
 
-| Token | 對應 primitive | 用途 |
-|---|---|---|
-| color.primary | 待補 | 待補 |
-| color.surface | 待補 | 待補 |
-| color.danger | 待補 | 待補 |
-| space.page | 待補 | 待補 |
+| Token | 用途 | 亮色 | 護眼 | 暗色 |
+|---|---|---|---|---|
+| `color-bg` | 頁面底色 | neutral-50 | sand-100 | neutral-950 |
+| `color-surface` | 卡片、面板、工具列 | neutral-0 | sand-50 | neutral-850 |
+| `color-muted` | 次要按鈕、未選取的選項 | neutral-100 | sand-200 | neutral-800 |
+| `color-text` | 主要文字 | neutral-900 | sand-900 | neutral-100 |
+| `color-text-sub` | 次要文字、停用文字 | neutral-600 | sand-600 | neutral-400 |
+| `color-track` | 滑桿與進度條軌道（裝飾） | neutral-200 | sand-300 | neutral-700 |
+| `color-border` | 輸入框邊線 | neutral-500 | sand-500 | neutral-500 |
+| `color-accent` | 主按鈕、已選取、進度 | green-700 | green-700 | green-300 |
+| `color-accent-hover` | 強調色滑過 | green-800 | green-800 | green-200 |
+| `color-accent-active` | 強調色按下 | green-900 | green-900 | green-100 |
+| `color-on-accent` | 強調色上的文字 | neutral-0 | neutral-0 | green-950 |
+| `color-danger` | 刪除、錯誤 | red-700 | red-700 | red-300 |
+| `color-on-danger` | 危險色上的文字 | neutral-0 | neutral-0 | red-950 |
+| `color-warning` | 提醒 | amber-800 | amber-800 | amber-300 |
+| `color-focus` | 鍵盤焦點框 | green-600 | green-600 | green-300 |
+| `color-scrim` | 面板後方遮罩 | rgb(0 0 0 / 0.4) | rgb(0 0 0 / 0.4) | rgb(0 0 0 / 0.6) |
 
-### 實際 token 檔位置
-
-- 專案內真實 token 檔路徑：待補（例如 `src/styles/tokens.css`、`tailwind.config.ts` 主題、`theme.ts`）。若專案尚無可跑框架，可留空，僅以上表為準。
-- 人工核准：待補（核准人／日期）
+- 人工核准：Desmond／2026-12-29
 
 ## S4 元件庫 Inventory
 

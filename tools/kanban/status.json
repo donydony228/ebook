@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T22:30:09.884Z",
+  "updatedAt": "2026-12-29T22:32:33.113Z",
   "broken": [],
   "counts": {
-    "backlog": 39,
+    "backlog": 38,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 6
+    "done": 7
   },
   "implementing": [],
   "verify": [],
@@ -172,6 +172,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】產出 2-3 個 style tile，比較色彩、字體、圓角、陰影、密度與亮暗氣質；以 iPhone 長時間閱讀中文為主要情境。遵循 ai/skills/design-craft.md。\n\n【非目標】不畫完整版面。\n\n【驗收標準】每個變體可在瀏覽器並排比較；人工選定一個並寫入 design-system.md 的 S2。\n\n【驗證方法】各變體截圖與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
+    },
+    {
+      "id": "TASK-009",
+      "title": "S3：Design Token",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "UI 設計系統",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "S3 定案。元件只用 tokens.css 的語意變數。",
+      "claimedAt": "2026-12-29T22:31:15.447Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-008"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】由選定風格定義 primitive 與 semantic token，含亮色、暗色、護眼三種主題的語意色，並產出專案實際使用的 CSS token 檔。\n\n【非目標】不做元件。\n\n【驗收標準】token 完整列入 design-system.md；三種主題的內文對比皆達 WCAG AA；人工核准。\n\n【驗證方法】對比計算結果、token 展示頁截圖。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
     }
   ],
   "backlog": [
@@ -222,32 +250,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
-    },
-    {
-      "id": "TASK-009",
-      "title": "S3：Design Token",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "UI 設計系統",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-008"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】由選定風格定義 primitive 與 semantic token，含亮色、暗色、護眼三種主題的語意色，並產出專案實際使用的 CSS token 檔。\n\n【非目標】不做元件。\n\n【驗收標準】token 完整列入 design-system.md；三種主題的內文對比皆達 WCAG AA；人工核准。\n\n【驗證方法】對比計算結果、token 展示頁截圖。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
     },
     {
       "id": "TASK-010",

@@ -26,6 +26,7 @@
 | `src/` | 前端程式 | 入口 `src/main.ts`，頁面為根目錄 `index.html` |
 | `shared/` | 前後端共用型別 | 書籍模型 `shared/book.ts`、API 契約 `shared/api.ts` |
 | `migrations/` | D1 結構 | 只新增檔案，不改已發布的項目 |
+| `src/styles/tokens.css` | 色彩、字級、間距等設計數值 | 規則見 `ai/context/design-system.md` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |

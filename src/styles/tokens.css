@@ -1,0 +1,181 @@
+/* Design token：樣式數值的唯一來源。元件只用「語意」區的變數，不直接用色票。
+   用途說明見 ai/context/design-system.md 的 S3。 */
+
+:root {
+  /* 色票 */
+  --green-50: #eef7f2;
+  --green-100: #d6ecdf;
+  --green-200: #aedbc2;
+  --green-300: #7fcfab;
+  --green-400: #4fae85;
+  --green-500: #328f69;
+  --green-600: #277a5a;
+  --green-700: #1f6b4f;
+  --green-800: #17513c;
+  --green-900: #0f3728;
+  --green-950: #0b1f16;
+
+  --neutral-0: #ffffff;
+  --neutral-50: #f0f4f1;
+  --neutral-100: #e3eae6;
+  --neutral-200: #cdd7d1;
+  --neutral-300: #b0bdb6;
+  --neutral-400: #9dada5;
+  --neutral-500: #718179;
+  --neutral-600: #52625a;
+  --neutral-700: #3a4842;
+  --neutral-800: #2a3631;
+  --neutral-850: #1b2521;
+  --neutral-900: #17231e;
+  --neutral-950: #101714;
+
+  --sand-50: #fbf5e8;
+  --sand-100: #f1e7d4;
+  --sand-200: #e8dcc5;
+  --sand-300: #d6c6a8;
+  --sand-500: #85745a;
+  --sand-600: #625440;
+  --sand-900: #332a1c;
+
+  --red-300: #ff9d90;
+  --red-700: #a32a20;
+  --red-950: #2a0c08;
+  --amber-300: #f0c060;
+  --amber-800: #744c06;
+
+  /* 字體 */
+  --font-ui:
+    system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "微軟正黑體", sans-serif;
+  --font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", "新細明體", serif;
+
+  /* 字級；rem 讓介面跟隨使用者的系統字級 */
+  --text-caption: 0.75rem; /* 12 */
+  --text-sub: 0.8125rem; /* 13 */
+  --text-label: 0.875rem; /* 14 */
+  --text-body: 1rem; /* 16 */
+  --text-subtitle: 1.125rem; /* 18 */
+  --text-title: 1.5rem; /* 24 */
+  --text-display: 1.875rem; /* 30 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.3;
+  --leading-ui: 1.5;
+
+  /* 閱讀內文預設值；由外觀設定覆寫 */
+  --reading-font: var(--font-serif);
+  --reading-size: 20px;
+  --reading-leading: 1.7;
+  --reading-margin: 28px;
+
+  /* 間距 */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-page: var(--space-20);
+  --tap-size: 44px;
+
+  /* iPhone 瀏海與底部橫條 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 圓角 */
+  --radius-cover: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --radius-full: 999px;
+
+  /* 陰影：只用於浮起的元素，不與邊框疊用 */
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-cover: 0 4px 12px rgb(0 0 0 / 0.18);
+  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.14);
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.16);
+
+  /* 層級；<dialog> 由瀏覽器置頂，不需要 */
+  --z-toolbar: 10;
+  --z-sheet: 20;
+  --z-toast: 30;
+
+  /* 動效 */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+  }
+}
+
+/* 語意色：三種閱讀主題。在 <html> 設定 data-theme 切換 */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: var(--neutral-50);
+  --color-surface: var(--neutral-0);
+  --color-muted: var(--neutral-100);
+  --color-text: var(--neutral-900);
+  --color-text-sub: var(--neutral-600);
+  --color-track: var(--neutral-200);
+  --color-border: var(--neutral-500);
+  --color-accent: var(--green-700);
+  --color-accent-hover: var(--green-800);
+  --color-accent-active: var(--green-900);
+  --color-on-accent: var(--neutral-0);
+  --color-danger: var(--red-700);
+  --color-on-danger: var(--neutral-0);
+  --color-warning: var(--amber-800);
+  --color-focus: var(--green-600);
+  --color-scrim: rgb(0 0 0 / 0.4);
+}
+
+[data-theme="sepia"] {
+  color-scheme: light;
+  --color-bg: var(--sand-100);
+  --color-surface: var(--sand-50);
+  --color-muted: var(--sand-200);
+  --color-text: var(--sand-900);
+  --color-text-sub: var(--sand-600);
+  --color-track: var(--sand-300);
+  --color-border: var(--sand-500);
+  --color-accent: var(--green-700);
+  --color-accent-hover: var(--green-800);
+  --color-accent-active: var(--green-900);
+  --color-on-accent: var(--neutral-0);
+  --color-danger: var(--red-700);
+  --color-on-danger: var(--neutral-0);
+  --color-warning: var(--amber-800);
+  --color-focus: var(--green-600);
+  --color-scrim: rgb(0 0 0 / 0.4);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: var(--neutral-950);
+  --color-surface: var(--neutral-850);
+  --color-muted: var(--neutral-800);
+  --color-text: var(--neutral-100);
+  --color-text-sub: var(--neutral-400);
+  --color-track: var(--neutral-700);
+  --color-border: var(--neutral-500);
+  --color-accent: var(--green-300);
+  --color-accent-hover: var(--green-200);
+  --color-accent-active: var(--green-100);
+  --color-on-accent: var(--green-950);
+  --color-danger: var(--red-300);
+  --color-on-danger: var(--red-950);
+  --color-warning: var(--amber-300);
+  --color-focus: var(--green-300);
+  --color-scrim: rgb(0 0 0 / 0.6);
+}

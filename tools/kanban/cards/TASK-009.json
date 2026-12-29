@@ -2,17 +2,19 @@
   "id": "TASK-009",
   "title": "S3：Design Token",
   "content": "【目標與範圍】由選定風格定義 primitive 與 semantic token，含亮色、暗色、護眼三種主題的語意色，並產出專案實際使用的 CSS token 檔。\n\n【非目標】不做元件。\n\n【驗收標準】token 完整列入 design-system.md；三種主題的內文對比皆達 WCAG AA；人工核准。\n\n【驗證方法】對比計算結果、token 展示頁截圖。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "S3 定案。元件只用 tokens.css 的語意變數。",
+  "claimedAt": "2026-12-29T22:31:15.447Z",
   "approvalRequired": true,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.734Z",
+  "updatedAt": "2026-12-29T22:32:33.059Z",
   "epic": "專案設置",
   "userStory": "UI 設計系統",
   "track": "frontend",
@@ -27,11 +29,11 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
     "test": false,
@@ -50,9 +52,15 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 87 項測試，其中 76 項檢查主題一致性與對比",
+      "Chrome 截圖檢查 mockups/tokens.html: 三種主題、字級、間距、圓角、陰影顯示正常",
+      "比對 tokens.css 與 design-system.md: 沒有未列入文件的 token"
+    ],
+    "findings": [
+      "[Claude] Desmond 於 2026-12-29 檢視展示頁後核准 token。"
+    ],
+    "residual": "iPhone 的明體字體與實機色彩尚未確認。"
   },
   "comments": []
 }
