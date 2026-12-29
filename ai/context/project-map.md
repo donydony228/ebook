@@ -1,32 +1,45 @@
 # 專案地圖
 
-狀態：範本佔位符。
-
-在專案導入（intake）時填寫這份文件。
+狀態：已填寫（TASK-001，2026-12-29）。
 
 ## 產品
 
-- 名稱：
-- 使用者：
-- 核心工作流程：
+- 名稱：電子書（ebook）
+- 使用者：只有擁有者本人
+- 核心工作流程：電腦匯入 PDF／EPUB／TXT／Markdown → 雲端同步 → iPhone 離線閱讀
+- 決策背景：見 `ai/context/decisions.md`
 
 ## 技術棧
 
-- 前端：
-- 後端：
-- 資料庫：
-- 身分驗證：
-- 測試：
-- 部署：
+- 前端：Vite + 原生 TypeScript，不用前端框架
+- 後端：Cloudflare Workers，與前端同網域，API 路徑為 `/api/*`
+- 資料庫：D1、R2（TASK-002、TASK-005 建立）；裝置端用 IndexedDB（TASK-004）
+- 身分驗證：單人存取金鑰（TASK-006）
+- 測試：Vitest，在 Node 執行
+- Lint 與格式：Biome
+- 部署：Cloudflare（TASK-002 建立）
 
 ## 重要目錄
 
 | 路徑 | 用途 | 備註 |
 |---|---|---|
-| 待補 | 待補 | 待補 |
+| `src/` | 前端程式 | 入口 `src/main.ts`，頁面為根目錄 `index.html` |
+| `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
+| `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |
+| `.cloudflare/` | build 產物與產生的型別 | 不進 git；前端產物不在 `dist/` |
+| `tools/kanban/` | 治理看板 | http://127.0.0.1:4430 |
+| `ai/` | 流程、情境與產出物 | |
+
+測試檔與原始碼放在一起，命名為 `*.test.ts`。
 
 ## 常用指令
 
 | 指令 | 用途 | 備註 |
 |---|---|---|
-| 待補 | 待補 | 待補 |
+| `npm run dev` | 同時啟動頁面與 API | |
+| `npm run check` | lint、型別、測試、build | 完成任務前必跑 |
+| `npm run format` | 自動修正格式 | |
+| `npm run preview` | 預覽 build 結果 | 先跑 `npm run build`；不可與 `dev` 同時啟動，兩者共用本機資料庫會互鎖 |
+| `npm run kanban` | 啟動看板 | |
+
+舊版程式只作參考：`git show fa1ea57:<路徑>`。
