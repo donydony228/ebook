@@ -33,6 +33,7 @@
 | `src/import.ts` | 匯入流程與解析器介面 | 匯入時傳入 `src/parsers/index.ts` 的 `parsers` |
 | `src/import-panel.ts` | 拖放區與逐本匯入進度 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-匯入.md` |
 | `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | PDF 與 EPUB 由 TASK-014、015 加入 |
+| `src/reader.ts` | 分頁閱讀畫面，以及頁面與閱讀位置的換算 | 規則見 `ai/artifacts/專案設置/screen-spec-閱讀.md` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `.github/workflows/deploy.yml`、`.github/smoke.sh` | 自動檢查、部署與部署後檢查 | |

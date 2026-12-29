@@ -2,17 +2,19 @@
   "id": "TASK-031",
   "title": "閱讀器架構基礎：分頁與內容顯示",
   "content": "【目標與範圍】建立閱讀畫面、內容區塊顯示、CSS 多欄分頁，以及「頁面與閱讀位置」的雙向換算。可參考 fa1ea57 的 src/reader.js。\n\n【非目標】不做手勢、目錄、原頁模式與外觀設定介面。\n\n【驗收標準】內容不裁切、不重疊；標題、圖片與長段落正常分頁；改變尺寸後仍停在同一段落；長章節開啟時不明顯卡頓。\n\n【驗證方法】位置換算測試、三種手機尺寸與桌面截圖、長章節效能紀錄。\n\n【具體風險】檔案處理：這裡顯示來自外部檔案的內容，若繞過純資料區塊直接輸出 HTML，會重新引入腳本注入。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-032 取代底部的暫時按鈕；TASK-033、034 使用 reader() 的 goTo() 與 position()；TASK-037 改變 CSS 變數後呼叫 goTo(position())。",
+  "claimedAt": "2026-12-29T23:48:40.401Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.819Z",
+  "updatedAt": "2026-12-29T23:54:18.162Z",
   "epic": "閱讀器",
   "userStory": "翻頁操作",
   "track": "frontend",
@@ -42,16 +44,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -61,9 +63,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 162 項測試，新增 12 項閱讀器瀏覽器測試",
+      "WebKit 27.2（與 iPhone Safari 相同的引擎）: 12 項閱讀器測試全部通過",
+      "375、390、430、1200 寬逐字檢查: 每個字都完整出現在唯一一頁，每頁的位置可換算回同一頁；改變尺寸後仍看得到同一句",
+      "實際頁面: 匯入《紅樓夢》後開啟、跨章翻頁與返回，Chrome 與 WebKit 皆正常；截圖見 screen-spec",
+      "開啟耗時（電腦，含跳到章末）: 3 萬字 16 ms、35 萬字 WebKit 98 ms／Chrome 163 ms；每次翻頁低於 1 ms",
+      "變異測試: 11 個全部抓到，未修改的對照組通過"
+    ],
+    "findings": [
+      "[Claude] 自審：內容只經 h() 以純文字輸出，書中的標記不會成為元素；圖片來自裝置端並於換章與關閉時釋放。",
+      "[Claude] 實測發現並修正：Safari 不支援 break-after: avoid，標題會落單；長章名會撐寬窄螢幕並擠掉頁碼；標題行高過小時字框會超出頁首。"
+    ],
+    "residual": "尚未在 iPhone 實機測試，耗時為電腦數據。WebKit 測試是手動執行，沒有加入自動檢查。Safari 無痕模式不能把書檔存進裝置，匯入會失敗。閱讀位置尚未保存，重新開書會回到書首（TASK-034）。"
   },
   "comments": []
 }

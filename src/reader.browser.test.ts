@@ -1,0 +1,298 @@
+import './styles/tokens.css';
+import './styles/base.css';
+import { afterEach, expect, test, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import type { Block, Book, BookContent } from '../shared/book';
+import { reader, type TextPosition } from './reader';
+
+const book: Book = {
+  id: 'b',
+  format: 'txt',
+  title: '書',
+  author: '',
+  reflowable: true,
+  addedAt: 0,
+  updatedAt: 0,
+};
+const p = (text: string): Block => ({ type: 'paragraph', spans: [{ text }] });
+const heading = (text: string): Block => ({ type: 'heading', level: 2, spans: [{ text }] });
+const sentence = (n: number) => `第${n}句，很久以前有一個人住在海邊的小鎮，他每天都去看海。`;
+const long = (n: number, from = 0) =>
+  Array.from({ length: n }, (_, i) => sentence(from + i)).join('');
+
+const MIXED: Block[] = [
+  heading('第一回　開始'),
+  ...Array.from({ length: 12 }, (_, i) => p(long(1 + (i % 4), i * 10))),
+  { type: 'quote', spans: [{ text: long(6) }] },
+  { type: 'listItem', marker: '•', depth: 0, spans: [{ text: long(2) }] },
+  {
+    type: 'listItem',
+    marker: '12.',
+    depth: 1,
+    spans: [{ text: '乙', bold: true }, { text: long(1) }],
+  },
+  { type: 'divider' },
+  { type: 'code', spans: [{ text: `const a = 1;\n\n  ${'x'.repeat(300)}\nend` }] },
+  heading('小節'),
+  p(`${long(40)}`),
+  p(`https://example.test/${'a'.repeat(400)}`),
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'English  words ' },
+      { text: 'bold ', bold: true, italic: true },
+      { text: 'end. '.repeat(80) },
+    ],
+  },
+];
+const contentOf = (...chapters: Block[][]): BookContent => ({
+  chapters: chapters.map((blocks, i) => ({ title: `章${i + 1}`, blocks })),
+  toc: [],
+});
+
+let view: ReturnType<typeof reader> | undefined;
+const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+async function open(
+  content: BookContent,
+  options: { position?: TextPosition; files?: Record<string, Blob> } = {},
+) {
+  view = reader({
+    book,
+    content,
+    storage: { getFile: async (_id, name) => options.files?.[name] },
+    ...(options.position && { position: options.position }),
+    onClose: () => {},
+  });
+  document.body.append(view.el);
+  await frame();
+  return view;
+}
+afterEach(() => {
+  view?.destroy();
+  document.body.replaceChildren();
+});
+
+const labelText = () => document.querySelector('.reader__label')?.textContent ?? '';
+const pages = () =>
+  labelText()
+    .match(/(\d+)／(\d+)$/)
+    ?.slice(1)
+    .map(Number) as [number, number];
+const viewBox = () => (document.querySelector('.reader__view') as Element).getBoundingClientRect();
+
+/** 目前頁面上完整可見的字；有字被切到就失敗 */
+function visibleText(): string {
+  const box = viewBox();
+  const walker = document.createTreeWalker(
+    document.querySelector('.reader__flow') as Element,
+    NodeFilter.SHOW_TEXT,
+  );
+  let text = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const value = node.nodeValue ?? '';
+    for (let i = 0; i < value.length; i++) {
+      const range = document.createRange();
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const r = range.getClientRects()[0];
+      if (!r || r.width === 0 || r.right <= box.left + 1 || r.left >= box.right - 1) continue;
+      const inside =
+        r.left >= box.left - 1 &&
+        r.right <= box.right + 1 &&
+        r.top >= box.top - 1 &&
+        r.bottom <= box.bottom + 1;
+      if (!inside)
+        throw new Error(`「${value[i]}」被裁切：${JSON.stringify(r)} ${JSON.stringify(box)}`);
+      text += value[i];
+    }
+  }
+  return text;
+}
+const squash = (s: string) => s.replace(/\s/g, '');
+const textOf = (blocks: Block[]) =>
+  blocks.map((b) => ('spans' in b ? b.spans.map((s) => s.text).join('') : '')).join('');
+
+test.each([
+  [375, 667],
+  [390, 844],
+  [430, 932],
+  [1200, 760],
+])('%i×%i：每個字都完整出現一次，頁面與位置可互相換算', async (width, height) => {
+  await page.viewport(width, height);
+  const r = await open(contentOf(MIXED));
+  const [, count] = pages();
+  expect(count).toBeGreaterThan(3);
+  let all = '';
+  for (let n = 1; n <= count; n++) {
+    expect(pages()[0]).toBe(n);
+    const here = visibleText();
+    expect(here).not.toBe('');
+    all += here;
+    const position = r.position();
+    // 位置指向的字就是這一頁的第一個字
+    const block = MIXED[position.block] as Block;
+    if ('spans' in block)
+      expect(
+        squash(here).startsWith(squash(textOf([block]).slice(position.offset)).slice(0, 5)),
+      ).toBe(true);
+    r.goTo(position);
+    expect(pages()[0]).toBe(n);
+    r.next();
+  }
+  expect(squash(all)).toBe(squash(textOf(MIXED)));
+});
+
+test('改變尺寸後仍看得到同一句，來回縮放不偏移', async () => {
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(400))]));
+  for (let i = 0; i < 9; i++) r.next();
+  const before = r.position();
+  const start = visibleText().slice(0, 12);
+  for (const [w, h] of [
+    [844, 390],
+    [320, 568],
+    [1200, 760],
+    [390, 844],
+  ] as const) {
+    await page.viewport(w, h);
+    await frame();
+    expect(visibleText()).toContain(start);
+    expect(r.position()).toEqual(before);
+  }
+  expect(visibleText().startsWith(start)).toBe(true);
+  // 字級改變時由呼叫端重新定位
+  document.documentElement.style.setProperty('--reading-size', '32px');
+  r.goTo(before);
+  expect(visibleText()).toContain(start);
+  document.documentElement.style.removeProperty('--reading-size');
+});
+
+test('可跨章翻頁，書首與書末停住', async () => {
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(60))], [], [p('終')]));
+  const [previous, following] = [...document.querySelectorAll('button')].slice(-2) as [
+    HTMLButtonElement,
+    HTMLButtonElement,
+  ];
+  expect(previous.disabled).toBe(true);
+  r.prev();
+  expect(labelText()).toMatch(/^章1　1／/);
+  const [, count] = pages();
+  for (let i = 0; i < count; i++) following.click();
+  expect(labelText()).toBe('章2　1／1'); // 沒有內容的章節
+  following.click();
+  expect(labelText()).toBe('章3　1／1');
+  expect(following.disabled).toBe(true);
+  r.next();
+  expect(labelText()).toBe('章3　1／1');
+  previous.click();
+  previous.click();
+  expect(labelText()).toBe(`章1　${count}／${count}`);
+});
+
+test('很長的章名不會撐寬畫面', async () => {
+  await page.viewport(375, 667);
+  await open({ chapters: [{ title: '很長的章名'.repeat(20), blocks: [p('甲')] }], toc: [] });
+  expect(viewBox().width).toBe(375);
+  const last = [...document.querySelectorAll('button')].at(-1);
+  expect(last?.getBoundingClientRect().right).toBeLessThanOrEqual(375);
+  const count = document.querySelector('.reader__label :last-child') as HTMLElement;
+  expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth || count.offsetWidth);
+  expect(count.getBoundingClientRect().right).toBeLessThan(
+    document.querySelectorAll('button')[1]?.getBoundingClientRect().left ?? 0,
+  );
+});
+
+test('從指定位置開啟；位置失效時退到同章開頭', async () => {
+  await page.viewport(390, 844);
+  const text = long(300);
+  const at = (chapter: number, block: number, offset: number): TextPosition => ({
+    kind: 'text',
+    chapter,
+    block,
+    offset,
+  });
+  const offset = text.indexOf('第200句');
+  const r = await open(contentOf([p('甲')], [p('乙'), p(text)]), { position: at(1, 1, offset) });
+  expect(visibleText()).toContain('第200句');
+  r.goTo(at(1, 9, 5));
+  expect(r.position()).toEqual(at(1, 0, 0));
+  expect(labelText()).toMatch(/^章2　1／/);
+  r.goTo(at(7, 0, 0));
+  expect(r.position()).toEqual(at(0, 0, 0));
+});
+
+test('圖片不超出頁面，載入後停在原位；讀不到時顯示替代文字', async () => {
+  await page.viewport(390, 844);
+  const canvas = Object.assign(document.createElement('canvas'), { width: 600, height: 3000 });
+  canvas.getContext('2d')?.fillRect(0, 0, 600, 3000);
+  const png = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b as Blob)));
+  const image = (imageId: string): Block => ({ type: 'image', imageId, alt: `圖${imageId}` });
+  const revoke = vi.spyOn(URL, 'revokeObjectURL');
+  const text = long(300);
+  const r = await open(contentOf([p(long(3)), image('1'), image('2'), p(text)]), {
+    files: { 'image:1': png },
+    position: { kind: 'text', chapter: 0, block: 3, offset: text.indexOf('第150句') },
+  });
+  const [img, missing] = [...document.querySelectorAll('img')] as [
+    HTMLImageElement,
+    HTMLImageElement,
+  ];
+  await vi.waitFor(() => expect(img.naturalWidth).toBe(600));
+  await frame();
+  expect(visibleText()).toContain('第150句');
+  expect(missing.alt).toBe('圖2');
+  expect(missing.getAttribute('src')).toBeNull();
+
+  r.goTo({ kind: 'text', chapter: 0, block: 1, offset: 0 });
+  await vi.waitFor(() => {
+    const shown = document.querySelector('img')?.getBoundingClientRect() as DOMRect;
+    const box = viewBox();
+    expect(shown.height).toBeGreaterThan(300);
+    expect(shown.top).toBeGreaterThanOrEqual(box.top - 1);
+    expect(shown.bottom).toBeLessThanOrEqual(box.bottom + 1);
+    expect(shown.left).toBeGreaterThanOrEqual(box.left);
+    expect(shown.right).toBeLessThanOrEqual(box.right);
+  });
+  r.destroy();
+  expect(revoke).toHaveBeenCalledTimes(2);
+});
+
+test('標題不會單獨留在頁尾', async () => {
+  await page.viewport(390, 844);
+  const blocks = Array.from({ length: 40 }, (_, i) => [
+    p(long(1 + (i % 5))),
+    heading(`標題${i}`),
+  ]).flat();
+  const r = await open(contentOf([...blocks, p('完')]));
+  const [, count] = pages();
+  for (let n = 1; n <= count; n++) {
+    expect(visibleText()).not.toMatch(/標題\d+$/);
+    r.next();
+  }
+});
+
+test('書中的標記只當文字，畫面不會被捲動', async () => {
+  const text = '<img src=x onerror=alert(1)><script>alert(1)</script>';
+  await open(contentOf([p(text), p(long(200))]));
+  const flow = document.querySelector('.reader__flow') as HTMLElement;
+  expect(flow.querySelector('img, script')).toBeNull();
+  expect(flow.firstElementChild?.textContent).toBe(text);
+  flow.lastElementChild?.scrollIntoView({ block: 'end', inline: 'end' });
+  expect((document.querySelector('.reader__view') as HTMLElement).scrollLeft).toBe(0);
+});
+
+test('長章節開啟與翻頁不明顯卡頓', async () => {
+  await page.viewport(390, 844);
+  const text = Array.from({ length: 3000 }, (_, i) => p(long(4, i))); // 約 35 萬字
+  const start = performance.now();
+  const r = await open(contentOf(text));
+  const opened = performance.now() - start;
+  r.goTo({ kind: 'text', chapter: 0, block: 1500, offset: 3 });
+  const turning = performance.now();
+  for (let i = 0; i < 20; i++) r.next();
+  const turned = (performance.now() - turning) / 20;
+  console.info(`開啟 ${Math.round(opened)} ms，每次翻頁 ${turned.toFixed(1)} ms，${pages()[1]} 頁`);
+  expect(opened).toBeLessThan(2000);
+  expect(turned).toBeLessThan(50);
+});

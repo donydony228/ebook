@@ -1,0 +1,110 @@
+.reader {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); /* 長章名不可撐寬畫面 */
+  height: 100dvh;
+  padding-top: calc(var(--safe-top) + var(--space-24));
+}
+/* clip 完全不能捲動，朗讀或選字移到其他頁的文字時才不會停在兩頁之間 */
+.reader__view {
+  width: 100%;
+  max-width: 760px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 var(--reading-margin);
+  overflow: clip;
+  container-type: size;
+  outline: none;
+}
+.reader__flow {
+  height: 100%;
+  columns: 1;
+  column-fill: auto;
+  column-gap: calc(2 * var(--reading-margin)); /* 下一頁正好落在可視範圍外 */
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  overflow-wrap: anywhere;
+}
+.reader__flow > * {
+  margin-bottom: 0.5em;
+}
+.reader__flow > :last-child {
+  margin-bottom: 0;
+}
+.reader__flow p {
+  text-align: justify;
+  text-indent: 2em;
+}
+.reader__flow :is(h1, h2, h3, h4, h5, h6) {
+  /* Safari 不支援 break-after: avoid，所以標題自帶兩行空間，再讓內文疊回來 */
+  --next-lines: calc(2 * var(--reading-size) * var(--reading-leading));
+  margin-block: 1em calc(-1 * var(--next-lines));
+  padding-bottom: calc(1em + var(--next-lines));
+  font-size: 1.1em;
+  line-height: var(--leading-ui); /* 明體字框較高，更小會在頁首被裁切 */
+  break-after: avoid;
+  break-inside: avoid;
+}
+.reader__flow > :first-child {
+  margin-top: 0;
+}
+.reader__flow h1 {
+  font-size: 1.5em;
+}
+.reader__flow h2 {
+  font-size: 1.3em;
+}
+.reader__flow blockquote {
+  padding-left: 1em;
+  color: var(--color-text-sub);
+}
+.reader__flow pre {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+}
+.reader__flow .reader__item {
+  padding-left: calc((var(--depth) + 1) * 1.5em);
+  text-indent: 0;
+}
+.reader__item::before {
+  content: attr(data-marker);
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: -1.5em;
+}
+.reader__flow img {
+  display: block;
+  max-width: 100%;
+  max-height: 100cqh;
+  margin-inline: auto;
+  break-inside: avoid;
+}
+.reader__flow hr {
+  width: 30%;
+  margin: 1.5em auto;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+.reader__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-16) calc(var(--safe-bottom) + var(--space-12));
+}
+.reader__label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.reader__label :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader__label :last-child {
+  flex: none;
+}

@@ -3,6 +3,9 @@
   grid-template-columns: 280px 1fr;
   height: 100dvh;
 }
+.library[hidden] {
+  display: none;
+}
 .library__side {
   display: flex;
   flex-direction: column;
