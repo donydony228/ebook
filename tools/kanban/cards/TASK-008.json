@@ -2,17 +2,19 @@
   "id": "TASK-008",
   "title": "S2：視覺風格方向",
   "content": "【目標與範圍】產出 2-3 個 style tile，比較色彩、字體、圓角、陰影、密度與亮暗氣質；以 iPhone 長時間閱讀中文為主要情境。遵循 ai/skills/design-craft.md。\n\n【非目標】不畫完整版面。\n\n【驗收標準】每個變體可在瀏覽器並排比較；人工選定一個並寫入 design-system.md 的 S2。\n\n【驗證方法】各變體截圖與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "S2 定案為 C。TASK-009 從 style-tiles.html 的 .c 提煉 token。",
+  "claimedAt": "2026-12-29T22:26:29.637Z",
   "approvalRequired": true,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.730Z",
+  "updatedAt": "2026-12-29T22:30:09.830Z",
   "epic": "專案設置",
   "userStory": "UI 設計系統",
   "track": "frontend",
@@ -27,11 +29,11 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
     "test": false,
@@ -40,7 +42,7 @@
   "links": {
     "featureSpec": "",
     "screenSpec": "",
-    "mockupDecision": "",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "Chrome 截圖檢查亮色、護眼、暗色: 修正封面過小與圖示錯誤；修正後以護眼主題重新檢查，版面正常",
+      "對比計算（3 風格 × 3 主題）: 最低 5.28，全部達 AA 的 4.5"
+    ],
+    "findings": [
+      "[Claude] Desmond 於 2026-12-29 從三個風格中選定 C 書房綠。"
+    ],
+    "residual": "只在桌面 Chrome 檢視過，尚未在 iPhone 確認明體字體；見 TASK-040。"
   },
   "comments": []
 }

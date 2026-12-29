@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電子書風格比較（TASK-008）</title>
+<style>
+*{box-sizing:border-box;margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:root{--hei:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei','微軟正黑體',sans-serif;--ming:'Songti TC','Noto Serif TC','PMingLiU','新細明體',serif}
+body{font:16px/1.6 var(--hei);background:#dcdcdc;color:#1a1a1a}
+/* 比較頁外框 */
+.top{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 24px;background:#1a1a1a;color:#fff}
+.top h1{font-size:16px;font-weight:600;margin-right:auto}
+.top div{display:flex;gap:4px}
+.top button{min-height:44px;padding:0 16px;border-radius:8px;font-size:14px}
+.top button[aria-pressed=true]{background:#fff;color:#1a1a1a;font-weight:600}
+.scroll{overflow-x:auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(3,360px);gap:32px;width:max-content;margin:0 auto}
+.head h2{font-size:24px;line-height:1.3;font-weight:700}
+.head p{font-size:14px;color:#444;margin-top:4px}
+.cap{grid-column:1/-1;font-size:14px;font-weight:600;color:#444;margin-top:16px}
+/* 三個風格 × 三種主題 */
+.v{--font:var(--hei);--read:var(--hei);--size:20px;color:var(--text);background:var(--bg);font-family:var(--font)}
+.a{--r-cover:0;--r-card:0;--r-pill:999px;--r-btn:0;--r-sheet:0;--shadow-cover:none;--sheet-shadow:0 -4px 24px rgb(0 0 0/.12);
+  --bg:#fff;--surface:#fff;--muted:#f2f2f2;--text:#111;--sub:#636363;--accent:#a92b20;--on:#fff}
+.b{--font:var(--ming);--read:var(--ming);--r-cover:0;--r-card:0;--r-pill:0;--r-btn:0;--r-sheet:0;--shadow-cover:none;--sheet-shadow:none;
+  --bg:#f1efe9;--surface:#f1efe9;--muted:#e2dfd6;--text:#1b1a17;--sub:#5a564d;--accent:#1b1a17;--on:#f1efe9}
+.c{--read:var(--ming);--r-cover:8px;--r-card:16px;--r-pill:12px;--r-btn:12px;--r-sheet:24px;--shadow-cover:0 4px 12px rgb(0 0 0/.18);--sheet-shadow:0 -8px 32px rgb(0 0 0/.16);
+  --bg:#f0f4f1;--surface:#fff;--muted:#e3eae6;--text:#17231e;--sub:#52625a;--accent:#1f6b4f;--on:#fff}
+[data-theme=sepia] .a{--bg:#f7eedd;--surface:#f7eedd;--muted:#eadec7;--text:#33271a;--sub:#655540;--accent:#98291d;--on:#fff}
+[data-theme=sepia] .b{--bg:#ebdfc7;--surface:#ebdfc7;--muted:#dccdaf;--text:#2e2416;--sub:#594b35;--accent:#2e2416;--on:#ebdfc7}
+[data-theme=sepia] .c{--bg:#f1e7d4;--surface:#fbf5e8;--muted:#e8dcc5;--text:#332a1c;--sub:#625440;--accent:#2f6146;--on:#fff}
+[data-theme=dark] .a{--bg:#121212;--surface:#1c1c1c;--muted:#2b2b2b;--text:#e3e3e3;--sub:#a6a6a6;--accent:#ff8f80;--on:#1a0a08}
+[data-theme=dark] .b{--bg:#181715;--surface:#181715;--muted:#2c2a26;--text:#d8d4ca;--sub:#a29d91;--accent:#d8d4ca;--on:#181715}
+[data-theme=dark] .c{--bg:#101714;--surface:#1b2521;--muted:#2a3631;--text:#dfe8e3;--sub:#9dada5;--accent:#7fcfab;--on:#0b1f16}
+/* 手機 */
+.phone{position:relative;height:720px;border-radius:32px;overflow:hidden;box-shadow:0 0 0 8px #1a1a1a}
+.v :focus-visible,.top :focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.ic{display:inline-grid;place-items:center;width:44px;height:44px}
+.ic [d^="M5 12h.01"]{stroke-width:3}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:var(--sub);font-size:13px;line-height:1.5}
+/* 書庫 */
+.lib{padding:32px 20px 0}
+.lib header{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
+.lib h3{font-size:30px;line-height:1.3;font-weight:500}
+.b h3{font-weight:700}.c h3{font-weight:700}
+.lib h4{font-size:16px;font-weight:700;margin:24px 0 12px}
+.hero{display:flex;gap:16px;padding:16px;width:100%;text-align:left;background:var(--muted);border-radius:var(--r-card)}
+.b .hero{background:none;padding:16px 0;border-block:1px solid var(--text)}
+.c .hero{background:var(--surface);box-shadow:0 2px 8px rgb(0 0 0/.06)}
+.hero .cover{width:80px;flex:none}
+.hero b{display:block;font-size:18px;line-height:1.3;margin:4px 0}
+.cover{width:100%;aspect-ratio:2/3;border-radius:var(--r-cover);box-shadow:var(--shadow-cover);display:grid;place-items:center;font:700 18px/1.3 var(--ming);writing-mode:vertical-rl;color:var(--ink);background:var(--paper);letter-spacing:0}
+.b .cover{filter:grayscale(1);outline:1px solid var(--text);outline-offset:-1px}
+.bar{height:4px;background:color-mix(in srgb,var(--text) 16%,transparent);margin-top:12px;border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.books{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px}
+.books b{display:block;font-size:14px;line-height:1.3;font-weight:600;margin-top:8px}
+/* 閱讀 */
+.read{height:100%;padding:72px 28px 0;font-family:var(--read)}
+.read h3{font-size:24px;line-height:1.3;font-weight:700;margin-bottom:24px}
+.read p{font-size:var(--size);line-height:1.7;text-indent:2em;text-align:justify;margin-bottom:8px}
+.read .txt{height:548px;overflow:hidden}
+.foot{position:absolute;inset:auto 0 20px;text-align:center;color:var(--sub);font:12px/1.5 var(--font)}
+.tap{position:absolute;inset:0;width:100%;height:100%}
+.bars>*{position:absolute;left:0;right:0;background:var(--surface);z-index:1}
+.off .bars{display:none}
+.tb{top:0;display:flex;align-items:center;padding:12px 8px 4px;font-size:16px;font-weight:600}
+.tb span{flex:1;text-align:center}
+.bb{bottom:0;padding:12px 20px 16px}
+.a .tb,.a .bb{box-shadow:0 0 16px rgb(0 0 0/.1)}
+.b .tb{border-bottom:1px solid var(--text)}.b .bb{border-top:1px solid var(--text)}
+.c .bars .tb{inset:12px 12px auto;padding:4px;border-radius:16px;box-shadow:0 4px 16px rgb(0 0 0/.14)}
+.c .bars .bb{inset:auto 12px 12px;border-radius:20px;box-shadow:0 4px 16px rgb(0 0 0/.14);padding:12px 16px 4px}
+.nav{display:flex;justify-content:space-around;margin-top:4px}
+.nav button{display:grid;justify-items:center;min-width:64px;font-size:12px;line-height:1.3;padding-bottom:4px}
+.nav .ic{height:36px}
+.pos{display:flex;justify-content:space-between}
+/* 滑桿 */
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),color-mix(in srgb,var(--text) 18%,transparent) var(--p))}
+input[type=range]::-moz-range-track{height:4px;background:color-mix(in srgb,var(--text) 18%,transparent)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.4)}
+.b input[type=range]::-webkit-slider-thumb{width:12px;border-radius:0;background:var(--text);box-shadow:none}
+.c input[type=range]::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 4px var(--surface)}
+/* 設定面板 */
+.set .read{padding-top:32px}
+.sheet{position:absolute;inset:auto 0 0;background:var(--surface);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:var(--sheet-shadow);padding:12px 20px 24px}
+.b .sheet{border-top:2px solid var(--text)}
+.sheet header{display:flex;align-items:center;font-size:16px;font-weight:700;margin:0 -12px 0 0}
+.sheet header span{flex:1}
+.lab{font-size:13px;font-weight:600;margin:12px 0 4px}
+.row{display:flex;align-items:center;gap:12px}
+.sz{flex:none;width:44px;height:44px;border-radius:50%;background:var(--muted);font-weight:500}
+.b .sz{background:none;border:1px solid var(--text);border-radius:0}
+.c .sz{border-radius:12px}
+.chips{display:flex;gap:8px}
+.chips button{flex:1;min-height:44px;padding:0 8px;border-radius:var(--r-pill);background:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.chips i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgb(128 128 128/.6)}
+.chips [aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:600}
+.b .chips{gap:0;border:1px solid var(--text)}.b .chips button{background:none}.b .chips [aria-pressed=true]{background:var(--text)}
+.c .chips [aria-pressed=true]{background:var(--accent);color:var(--on)}
+/* 基調 */
+.tone{padding:24px;border-radius:16px}
+.sw{display:flex;height:48px;margin-bottom:16px}.sw i{flex:1;box-shadow:inset 0 0 0 1px rgb(128 128 128/.3)}
+.tone h3{font-size:24px;line-height:1.3;font-weight:700}
+.btns{display:flex;gap:12px;margin-top:16px}
+.btns button{min-height:48px;padding:0 20px;border-radius:var(--r-btn);font-size:14px;font-weight:700;background:var(--muted)}
+.btns .pri{background:var(--accent);color:var(--on)}
+.btns button:hover{filter:brightness(.94)}
+.btns :disabled{color:var(--sub);background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 24%,transparent);font-weight:400;cursor:not-allowed}
+</style>
+</head>
+<body data-theme="light">
+<div class="top"><h1>電子書風格比較</h1><div role="group" aria-label="閱讀主題" id="themes"></div></div>
+<div class="scroll"><div class="grid" id="grid"></div></div>
+<script>
+const V=[
+ ['a','A　清爽白','最接近 Kobo app：純白、直角封面、黑色膠囊選項、一點磚紅'],
+ ['b','B　紙墨','像 Kobo 電子紙閱讀器：灰白紙色、明體、細線分隔、沒有彩色'],
+ ['c','C　書房綠','同樣的操作，較柔和：圓角、浮動工具列、深綠強調色'],
+];
+const T=[['light','亮色','#fff'],['sepia','護眼','#f0dfbf'],['dark','暗色','#121212']];
+const I={more:'M5 12h.01M12 12h.01M19 12h.01',back:'M15 5l-7 7 7 7',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',page:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',x:'M6 6l12 12M18 6L6 18'};
+const ic=(n,l)=>`<button class="ic" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${I[n]}"/></svg></button>`;
+const svg=n=>`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg></span>`;
+const cover=(t,p,k)=>`<div class="cover" style="--paper:${p};--ink:${k}" aria-hidden="true">${t}</div>`;
+const B=[['西遊記','#c8542b','#fff3df','吳承恩','12%'],['浮生六記','#d9d2bf','#3b3a30','沈復','讀完'],['聊齋誌異','#22344a','#e9dcc0','蒲松齡','未讀'],['儒林外史','#6d7f5e','#fbf7e8','吳敬梓','67%'],['老殘遊記','#e6b94a','#3a2a10','劉鶚','8%'],['鏡花緣','#a8556b','#fff0ee','李汝珍','未讀']];
+const P=['此開卷第一回也。作者自云：因曾歷過一番夢幻之後，故將真事隱去，而借「通靈」之說，撰此《石頭記》一書也，故曰「甄士隱」云云。','但書中所記何事何人？自又云：「今風塵碌碌，一事無成，忽念及當日所有之女子，一一細考較去，覺其行止見識皆出於我之上。何我堂堂鬚眉，誠不若彼裙釵哉？」','列位看官：你道此書從何而來？說起根由，雖近荒唐，細按則深有趣味。待在下將此來歷註明，方使閱者了然不惑。'];
+const range=(l,v,min,max,c='')=>`<input type="range" class="${c}" aria-label="${l}" min="${min}" max="${max}" value="${v}" style="--p:${(v-min)/(max-min)*100}%">`;
+const text=`<h3>第一回</h3>${P.map(p=>`<p>${p}</p>`).join('')}`;
+const S={
+ 書庫:()=>`<div class="lib"><header><h3>書庫</h3>${ic('search','搜尋')}</header><h4>繼續閱讀</h4>
+  <button class="hero">${cover('紅樓夢','#7b1e22','#f4e3c1')}<span style="flex:1"><b>紅樓夢</b><span class="sub">曹雪芹</span><span class="bar" style="display:block;margin-top:24px"><i style="width:42%"></i></span><span class="sub">第一回　42%</span></span></button>
+  <h4>所有書籍</h4><div class="books">${B.map(b=>`<div>${cover(b[0],b[1],b[2])}<b>${b[0]}</b><span class="sub">${b[4]}</span></div>`).join('')}</div></div>`,
+ '閱讀（點內文可收起工具列）':()=>`<div class="read"><div class="txt">${text}</div></div><div class="foot">第一回　42%</div><button class="tap" aria-label="顯示或隱藏工具列"></button>
+  <div class="bars"><div class="tb">${ic('back','返回書庫')}<span>紅樓夢</span>${ic('more','更多')}</div>
+  <div class="bb"><div class="pos sub"><span>第一回</span><span>42%</span></div>${range('閱讀進度',42,0,100)}<div class="nav"><button>${svg('list')}目錄</button><button><span class="ic" style="font-size:20px">Aa</span>外觀</button><button>${svg('page')}原頁</button></div></div></div>`,
+ '外觀設定（可實際操作主題與字級）':()=>`<div class="read"><div class="txt">${text}</div></div><div class="sheet"><header><span>閱讀外觀</span>${ic('x','關閉')}</header>
+  <div class="lab" style="margin-top:0">主題</div><div class="chips themes"></div>
+  <div class="lab">字級</div><div class="row"><span class="sz ic" style="font-size:14px">字</span>${range('字級',20,16,30,'fs')}<span class="sz ic" style="font-size:24px">字</span></div>
+  <div class="lab">字體</div><div class="chips fonts"><button data-f="hei" style="font-family:var(--hei)">黑體</button><button data-f="ming" style="font-family:var(--ming)">明體</button></div>
+  <div class="lab">行距</div><div class="chips"><button>緊</button><button aria-pressed="true">適中</button><button>鬆</button></div></div>`,
+};
+const grid=document.getElementById('grid');
+grid.innerHTML=V.map(v=>`<div class="head"><h2>${v[1]}</h2><p>${v[2]}</p></div>`).join('')
+ +Object.entries(S).map(([n,f])=>`<div class="cap">${n}</div>`+V.map(v=>`<div class="v phone ${v[0]} ${n.startsWith('外觀')?'set':''}" data-v="${v[0]}">${f()}</div>`).join('')).join('')
+ +`<div class="cap">色彩、字體與按鈕</div>`+V.map(v=>`<div class="v tone ${v[0]}" data-v="${v[0]}"><div class="sw">${['bg','surface','muted','sub','text','accent'].map(c=>`<i style="background:var(--${c})"></i>`).join('')}</div><h3>滿紙荒唐言</h3><p>一把辛酸淚。都云作者痴，誰解其中味？</p><p class="sub">次要文字　曹雪芹　42%</p><div class="btns"><button class="pri">匯入書籍</button><button>取消</button><button disabled>停用</button></div></div>`).join('');
+const chips=T.map(t=>`<button data-t="${t[0]}"><i style="background:${t[2]}"></i>${t[1]}</button>`).join('');
+document.querySelectorAll('.themes,#themes').forEach(e=>e.innerHTML=chips);
+const setTheme=t=>{document.body.dataset.theme=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+const all=v=>document.querySelectorAll(`[data-v=${v}]`);
+const setFont=(v,f)=>all(v).forEach(e=>{e.style.setProperty('--read',`var(--${f})`);e.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))});
+setTheme(new URLSearchParams(location.search).get('theme')||'light');setFont('a','hei');setFont('b','ming');setFont('c','ming');
+grid.addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v,b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f)setFont(v,b.dataset.f);else if(b.classList.contains('tap'))b.parentElement.classList.toggle('off');
+ else if(b.closest('.chips')&&!b.dataset.t)b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)setTheme(t.dataset.t)});
+grid.addEventListener('input',e=>{const r=e.target;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');
+ if(r.classList.contains('fs'))all(r.closest('[data-v]').dataset.v).forEach(x=>x.style.setProperty('--size',r.value+'px'))});
+</script>
+</body>
+</html>
