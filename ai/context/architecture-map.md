@@ -87,6 +87,7 @@
 - 發布後的 migration 不修改，只新增檔案。migration 比程式先上線，必須與上一版程式相容。
 - 前端一律用 `src/api.ts` 的 `api()` 呼叫 `/api/*`，不直接用 `fetch`；它負責解鎖、重送與錯誤分類。
 - 使用者選「稍後」解鎖後，同步狀態（TASK-024）須提供「解鎖」按鈕，呼叫 `src/api.ts` 的 `unlock()`。
+- 新格式只需實作 `src/import.ts` 的 `Parser`：頻繁 `await step(進度)`，已知原因拋 `ImportError`。大小、取消、書名與寫入由 `importBook()` 處理，解析器不自行寫入。
 
 ## 應避免的模式
 

@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T23:32:51.897Z",
+  "updatedAt": "2026-12-29T23:35:42.489Z",
   "broken": [],
   "counts": {
-    "backlog": 33,
+    "backlog": 32,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 12
+    "done": 13
   },
   "implementing": [],
   "verify": [],
@@ -340,20 +340,20 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
-    }
-  ],
-  "backlog": [
+    },
     {
       "id": "TASK-013",
       "title": "匯入架構基礎：流程、取消與錯誤",
-      "stage": "backlog",
+      "stage": "done",
       "epic": "書籍匯入與解析",
       "userStory": "匯入失敗與取消",
-      "agent": "",
-      "reviewers": [],
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
       "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
+      "progressNote": "完成。TASK-014 至 016 各自實作 Parser，並建立 parsers 對照表傳給 importBook()。",
+      "claimedAt": "2026-12-29T23:33:24.640Z",
       "risk": "medium",
       "track": "frontend",
       "dependsOn": [
@@ -379,7 +379,9 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立統一的解析器介面與匯入流程：依檔案內容判斷格式、檢查大小、回報進度、取消，完整成功後才一次寫入。\n\n【非目標】不實作各格式解析，不做正式畫面。\n\n【驗收標準】不支援、損壞、加密、過大與空間不足各有清楚的中文原因；取消或失敗後不留下資料；解析時畫面不凍結。\n\n【驗證方法】以假解析器做單元測試，涵蓋每種失敗與取消時點。\n\n【具體風險】檔案處理：未限制大小的檔案可能耗盡記憶體；非原子寫入會留下損壞書籍。"
-    },
+    }
+  ],
+  "backlog": [
     {
       "id": "TASK-014",
       "title": "PDF 解析器",

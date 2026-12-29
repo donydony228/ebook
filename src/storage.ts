@@ -98,15 +98,23 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
   }
 
   return {
-    async saveBook(book: Book, content: BookContent, files: Partial<Record<FileName, Blob>>) {
+    /** signal 取消時復原整筆寫入；已經寫完才取消則視為成功 */
+    async saveBook(
+      book: Book,
+      content: BookContent,
+      files: Partial<Record<FileName, Blob>>,
+      signal?: AbortSignal,
+    ) {
       await write(['books', 'content', 'files'], async (tx) => {
         await tx.objectStore('files').delete(filesOf(book.id));
         await tx.objectStore('books').put(book);
         await tx.objectStore('content').put({ ...content, bookId: book.id });
         for (const [file, blob] of Object.entries(files)) {
+          signal?.throwIfAborted();
           if (blob)
             await tx.objectStore('files').put({ bookId: book.id, name: file as FileName, blob });
         }
+        signal?.throwIfAborted();
       });
     },
 

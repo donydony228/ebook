@@ -2,17 +2,19 @@
   "id": "TASK-013",
   "title": "匯入架構基礎：流程、取消與錯誤",
   "content": "【目標與範圍】建立統一的解析器介面與匯入流程：依檔案內容判斷格式、檢查大小、回報進度、取消，完整成功後才一次寫入。\n\n【非目標】不實作各格式解析，不做正式畫面。\n\n【驗收標準】不支援、損壞、加密、過大與空間不足各有清楚的中文原因；取消或失敗後不留下資料；解析時畫面不凍結。\n\n【驗證方法】以假解析器做單元測試，涵蓋每種失敗與取消時點。\n\n【具體風險】檔案處理：未限制大小的檔案可能耗盡記憶體；非原子寫入會留下損壞書籍。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-014 至 016 各自實作 Parser，並建立 parsers 對照表傳給 importBook()。",
+  "claimedAt": "2026-12-29T23:33:24.640Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.748Z",
+  "updatedAt": "2026-12-29T23:35:42.485Z",
   "epic": "書籍匯入與解析",
   "userStory": "匯入失敗與取消",
   "track": "frontend",
@@ -44,9 +46,9 @@
     "product": false,
     "ui": false,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -61,9 +63,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 128 項測試，新增 10 項；真實 Chrome 測試解析時畫面持續更新與立即取消，連跑 5 次穩定",
+      "變異測試: 10 個變異全部被抓到，未修改的對照組通過"
+    ],
+    "findings": [
+      "[Claude] 自審：檔案大小在讀取前檢查；解析後的內容、封面、圖片與檔案數也受雲端契約上限約束；寫入為單一交易，取消或失敗時復原。"
+    ],
+    "residual": "尚無真正的解析器，記憶體用量須在 TASK-014、015 以大檔驗證。單次耗時過長的運算（例如對整本書跑一個正則）仍會卡住畫面，解析器須自行分段。"
   },
   "comments": []
 }
