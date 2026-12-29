@@ -2,17 +2,19 @@
   "id": "TASK-005",
   "title": "雲端資料結構與 API 契約",
   "content": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同步 Story。\n\n【具體風險】資料庫遷移：初始結構設計錯誤，之後修改須搬移既有雲端資料；目前沒有舊資料。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。契約在 ai/context/architecture-map.md 與 shared/api.ts。",
+  "claimedAt": "2026-12-29T22:23:20.504Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.718Z",
+  "updatedAt": "2026-12-29T22:25:12.393Z",
   "epic": "專案設置",
   "userStory": "核心資料模型與存取保護",
   "track": "backend",
@@ -47,9 +49,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "cf d1 migrations apply --local（兩個全新資料庫，其一重複套用）: 皆成功；重複套用時無待執行項目",
+      "lint、typecheck、test、build: 全數通過，共 11 項測試，其中 2 項驗證資料庫規則"
+    ],
+    "findings": [
+      "[Claude] 自審：契約涵蓋上傳、下載、清單、更新、刪除、進度與用量；衝突以時間戳判定，增量同步以伺服器 seq 判定，不依賴裝置時鐘。"
+    ],
+    "residual": "端點尚未實作（TASK-006、019、020）。單檔上限 95 MB，更大的書需改用分段上傳。遠端 D1 尚未建立，由 TASK-002 處理。"
   },
   "comments": []
 }

@@ -1,15 +1,40 @@
 {
-  "updatedAt": "2026-12-29T22:22:01.090Z",
+  "updatedAt": "2026-12-29T22:25:12.518Z",
   "broken": [],
   "counts": {
-    "backlog": 42,
+    "backlog": 40,
     "blocked": 0,
     "ready": 0,
-    "implementing": 0,
+    "implementing": 1,
     "verify": 0,
-    "done": 3
+    "done": 4
   },
-  "implementing": [],
+  "implementing": [
+    {
+      "id": "TASK-007",
+      "title": "S1：元件與樣式方案",
+      "stage": "implementing",
+      "epic": "專案設置",
+      "userStory": "UI 設計系統",
+      "agent": "Claude",
+      "reviewers": [],
+      "blockedReason": "",
+      "progressNote": "已提出三個方案，等待人工選定",
+      "claimedAt": "2026-12-29T22:25:12.511Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】在已定案的 Vite + 原生 TypeScript 下，比較 2-3 種元件策略與樣式方案，附優劣與建議，由人工選定後寫入 ai/context/design-system.md 的 S1。\n\n【非目標】不重新討論前端框架，不做視覺設計。\n\n【驗收標準】S1 欄位填寫完整，且有人工選定紀錄。\n\n【驗證方法】檢查文件與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
+    }
+  ],
   "verify": [],
   "blocked": [],
   "ready": [],
@@ -92,6 +117,32 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】定義跨格式共用的書籍、章節、內容區塊（純資料，不存原始 HTML）、圖片與閱讀位置型別；建立 IndexedDB 結構、版本升級與存取函式。閱讀位置以章節＋區塊＋字元偏移表示，不依賴頁碼。接續 TASK-001。\n\n【非目標】不寫解析器、不寫同步；不搬移舊版 app 的資料。\n\n【驗收標準】書籍可存取與刪除；寫入中斷不留半成品；由舊版結構升級時資料保留；空間不足時回報可辨識的錯誤。\n\n【驗證方法】單元測試涵蓋存取、交易中斷與版本升級。\n\n【具體風險】資料庫遷移：之後改結構時若升級寫錯，裝置上的書與尚未同步的進度會遺失。"
+    },
+    {
+      "id": "TASK-005",
+      "title": "雲端資料結構與 API 契約",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "核心資料模型與存取保護",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。契約在 ai/context/architecture-map.md 與 shared/api.ts。",
+      "claimedAt": "2026-12-29T22:23:20.504Z",
+      "risk": "medium",
+      "track": "backend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同"
     }
   ],
   "backlog": [
@@ -120,30 +171,6 @@
       "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
     },
     {
-      "id": "TASK-005",
-      "title": "雲端資料結構與 API 契約",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "核心資料模型與存取保護",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "backend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同"
-    },
-    {
       "id": "TASK-006",
       "title": "後端：單人存取金鑰驗證",
       "stage": "backlog",
@@ -166,30 +193,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
-    },
-    {
-      "id": "TASK-007",
-      "title": "S1：元件與樣式方案",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "UI 設計系統",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】在已定案的 Vite + 原生 TypeScript 下，比較 2-3 種元件策略與樣式方案，附優劣與建議，由人工選定後寫入 ai/context/design-system.md 的 S1。\n\n【非目標】不重新討論前端框架，不做視覺設計。\n\n【驗收標準】S1 欄位填寫完整，且有人工選定紀錄。\n\n【驗證方法】檢查文件與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
     },
     {
       "id": "TASK-008",

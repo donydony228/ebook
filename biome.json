@@ -6,6 +6,7 @@
       "src/**",
       "shared/**",
       "worker/**",
+      "migrations/**/*.{ts,json}",
       "index.html",
       "*.json",
       "*.jsonc",

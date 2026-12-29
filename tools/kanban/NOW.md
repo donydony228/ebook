@@ -3,17 +3,19 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-29T22:22:01.090Z`
+更新時間：`2026-12-29T22:25:12.518Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 42 | 0 | 0 | 0 | 0 | 3 |
+| 40 | 0 | 0 | 1 | 0 | 4 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
-_目前沒有 agent 在實作。_
+- **TASK-007** S1：元件與樣式方案 — agent: `Claude` · claimed 2026-12-29T22:25:12.511Z
+  - 進度：已提出三個方案，等待人工選定
+  - Epic / Story：專案設置 → UI 設計系統
 
 ## 驗證中（verify）— 可多人加入
 
