@@ -5,6 +5,8 @@ export default defineConfig({
     name: 'ebook',
     compatibilityDate: '2026-12-01',
     entrypoint: 'worker/index.ts',
+    // 舊版本可能保留更換前的 ACCESS_KEY，不可讓它們有自己的公開網址
+    previewUrls: false,
     env: {
       // 只宣告名稱；值的設定方式見 README「存取金鑰」
       ACCESS_KEY: bindings.secret(),

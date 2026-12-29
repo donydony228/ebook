@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T22:43:33.316Z",
+  "updatedAt": "2026-12-29T22:50:32.360Z",
   "broken": [],
   "counts": {
-    "backlog": 35,
+    "backlog": 34,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
-    "done": 9
+    "done": 10
   },
   "implementing": [],
   "verify": [
@@ -22,7 +22,7 @@
         "Claude"
       ],
       "blockedReason": "",
-      "progressNote": "前端完成，停在 verify。TASK-006 與 TASK-002 完成後，做真實端點與 iPhone 檢查，再標 done。",
+      "progressNote": "已在本機以真實端點驗證解鎖流程。只剩 TASK-002 部署後的 iPhone 檢查。",
       "claimedAt": "2026-12-29T22:42:17.267Z",
       "risk": "medium",
       "track": "frontend",
@@ -145,6 +145,35 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同"
+    },
+    {
+      "id": "TASK-006",
+      "title": "後端：單人存取金鑰驗證",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "核心資料模型與存取保護",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude",
+        "architect",
+        "security-reviewer",
+        "test-engineer"
+      ],
+      "blockedReason": "",
+      "progressNote": "Desmond 於 2026-12-29 核准驗證設計與殘留風險。",
+      "claimedAt": "2026-12-29T22:45:14.614Z",
+      "risk": "high",
+      "track": "backend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
     },
     {
       "id": "TASK-007",
@@ -295,7 +324,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "部署後須檢查（來自 TASK-006 審查）：未帶 cookie 的 /api/usage 回 401，回 500 代表金鑰設定錯誤；不能只看 /api/health。更換金鑰後舊 cookie 回 401，舊版本網址無法連線。回滾文件須寫明不可回滾到更換金鑰前的版本。",
       "claimedAt": "",
       "risk": "high",
       "track": "backend",
@@ -309,30 +338,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
-    },
-    {
-      "id": "TASK-006",
-      "title": "後端：單人存取金鑰驗證",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "核心資料模型與存取保護",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "high",
-      "track": "backend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
     },
     {
       "id": "TASK-013",

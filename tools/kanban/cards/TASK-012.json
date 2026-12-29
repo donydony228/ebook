@@ -10,11 +10,11 @@
     "Claude"
   ],
   "blockedReason": "",
-  "progressNote": "前端完成，停在 verify。TASK-006 與 TASK-002 完成後，做真實端點與 iPhone 檢查，再標 done。",
+  "progressNote": "已在本機以真實端點驗證解鎖流程。只剩 TASK-002 部署後的 iPhone 檢查。",
   "claimedAt": "2026-12-29T22:42:17.267Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:43:33.310Z",
+  "updatedAt": "2026-12-29T22:49:57.506Z",
   "epic": "專案設置",
   "userStory": "核心資料模型與存取保護",
   "track": "frontend",
@@ -57,7 +57,7 @@
     "findings": [
       "[Claude] 自審：金鑰只出現在 POST 內文；測試確認不留在網址、cookie、localStorage、sessionStorage、IndexedDB 或 DOM。"
     ],
-    "residual": "只用模擬伺服器測試。須等 TASK-006 完成後以真實端點驗證，TASK-002 部署後在 iPhone 檢查貼上金鑰、鍵盤不遮住欄位，以及重開 app 不再詢問。"
+    "residual": "尚未在 iPhone 檢查：貼上金鑰、鍵盤不遮住欄位、重開 app 不再詢問。"
   },
   "comments": []
 }

@@ -1,2 +1,2 @@
-# 複製成 .dev.vars 後供本機開發使用。這是假值，不可用於正式環境。
-ACCESS_KEY=local-dev-only-not-a-real-key
+# 本機開發用的金鑰，產生方式見 README「開始開發」。這裡刻意留空，避免有人使用公開的範例值。
+ACCESS_KEY=

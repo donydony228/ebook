@@ -8,7 +8,7 @@
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars
+echo "ACCESS_KEY=$(openssl rand -hex 32)" > .dev.vars
 npm run dev
 ```
 
@@ -20,7 +20,7 @@ npm run dev
 
 | 環境 | 存放位置 |
 |---|---|
-| 本機 | `.dev.vars`，不進 git，使用範例的假值即可 |
+| 本機 | `.dev.vars`，不進 git，由上方指令產生，不可與正式金鑰相同 |
 | 正式 | Cloudflare Worker secret，另外自行存一份在密碼管理器 |
 
 **不要這樣做：**
@@ -47,4 +47,8 @@ npm run dev
 
 3. 在每台裝置重新輸入新金鑰。
 
-懷疑金鑰外洩時，立刻執行以上步驟更換。
+懷疑金鑰外洩或裝置遺失時，立刻執行以上步驟更換。所有裝置都會登出，無法只登出其中一台。
+
+**更換後不要回滾到更換前的版本**，舊金鑰可能會重新生效。必須回滾時，回滾後立刻再更換一次金鑰。
+
+金鑰至少要 32 字元。未設定或過短時，除了 `/api/health`，其他 API 都回 500。
