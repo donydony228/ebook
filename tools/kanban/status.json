@@ -1,16 +1,43 @@
 {
-  "updatedAt": "2026-12-29T22:41:12.870Z",
+  "updatedAt": "2026-12-29T22:43:33.316Z",
   "broken": [],
   "counts": {
-    "backlog": 36,
+    "backlog": 35,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 0,
+    "verify": 1,
     "done": 9
   },
   "implementing": [],
-  "verify": [],
+  "verify": [
+    {
+      "id": "TASK-012",
+      "title": "前端：裝置解鎖畫面",
+      "stage": "verify",
+      "epic": "專案設置",
+      "userStory": "核心資料模型與存取保護",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "前端完成，停在 verify。TASK-006 與 TASK-002 完成後，做真實端點與 iPhone 檢查，再標 done。",
+      "claimedAt": "2026-12-29T22:42:17.267Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-解鎖.md",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
+    }
+  ],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -306,30 +333,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以高熵隨機金鑰換取長效的 HttpOnly、Secure、SameSite=Strict cookie；除 /api/health 與解鎖端點外，所有 API 都須驗證。更換金鑰後舊裝置全部失效。接續 TASK-003、TASK-005。\n\n【非目標】不做帳號、註冊、email 或密碼重設。\n\n【驗收標準】沒有或錯誤的 cookie 一律 401；金鑰以固定時間比較且不寫入紀錄；非同源的寫入請求被拒；新端點預設受保護。\n\n【驗證方法】整合測試涵蓋正確、錯誤、過期、竄改、換金鑰與跨來源請求。\n\n【具體風險】身分驗證＋密鑰：這是唯一一道門，任一"
-    },
-    {
-      "id": "TASK-012",
-      "title": "前端：裝置解鎖畫面",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "核心資料模型與存取保護",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
     },
     {
       "id": "TASK-013",

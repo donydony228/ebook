@@ -326,6 +326,12 @@ button.card:active {
   margin-top: var(--space-8);
   overflow-wrap: anywhere;
 }
+.dialog .field {
+  margin-top: var(--space-16);
+}
+.dialog .field__error {
+  margin-top: 0;
+}
 .dialog__actions {
   display: flex;
   justify-content: flex-end;

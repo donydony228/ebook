@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-29T22:41:12.870Z`
+更新時間：`2026-12-29T22:43:33.316Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 36 | 0 | 0 | 0 | 0 | 9 |
+| 35 | 0 | 0 | 0 | 1 | 9 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -17,7 +17,9 @@ _目前沒有 agent 在實作。_
 
 ## 驗證中（verify）— 可多人加入
 
-_目前沒有待驗證卡片。_
+- **TASK-012** 前端：裝置解鎖畫面 — 實作 agent: `Claude` · reviewers: `Claude`
+  - 備註：前端完成，停在 verify。TASK-006 與 TASK-002 完成後，做真實端點與 iPhone 檢查，再標 done。
+  - 加入方式：`POST /api/cards/TASK-012/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
 
 ## 阻塞（blocked）
 

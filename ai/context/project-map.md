@@ -29,6 +29,7 @@
 | `src/styles/tokens.css` | 色彩、字級、間距等設計數值 | 規則見 `ai/context/design-system.md` |
 | `src/ui/` | 共用元件 | 清單見 `ai/context/design-system.md` 的 S4 |
 | `dev/` | 只供開發的展示頁 | 不進正式版本 |
+| `src/api.ts`、`src/unlock.ts` | API 呼叫與解鎖對話框 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-解鎖.md` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |

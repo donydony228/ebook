@@ -25,7 +25,7 @@
 | 方法與路徑 | 用途 | 成功 |
 |---|---|---|
 | `GET /api/health` | 健康檢查 | 200 |
-| `POST /api/unlock` | 以存取金鑰換取 cookie | 204 |
+| `POST /api/unlock` | 以存取金鑰換取 cookie；金鑰錯誤回 401 | 204 |
 | `PUT /api/books/:id/files/:sha256` | 上傳一個檔案，須帶 `Content-Length` | 204 |
 | `GET /api/books/:id/files/:sha256` | 下載一個檔案 | 200 |
 | `GET /api/books/:id/files` | 取得這本書的檔案清單 | 200 |
@@ -82,6 +82,8 @@
 - 新端點預設需要解鎖；例外只有 `health` 與 `unlock`。
 - 每次 D1 寫入與 `seq` 遞增放在同一個 `batch`。
 - 發布後的 migration 不修改，只新增檔案。
+- 前端一律用 `src/api.ts` 的 `api()` 呼叫 `/api/*`，不直接用 `fetch`；它負責解鎖、重送與錯誤分類。
+- 使用者選「稍後」解鎖後，同步狀態（TASK-024）須提供「解鎖」按鈕，呼叫 `src/api.ts` 的 `unlock()`。
 
 ## 應避免的模式
 
