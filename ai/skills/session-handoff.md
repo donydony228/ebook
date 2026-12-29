@@ -22,17 +22,17 @@
 5. 開始改 code 前，確認看板狀態已更新（不要只在聊天裡說「我開始做了」）。
 6. Session 結束前更新 `progressNote`；做不完就 release 或 blocked。
 
-## API 速查（server：`npm run kanban` → 127.0.0.1:4420）
+## API 速查（server：`npm run kanban` → 127.0.0.1:4430）
 
 ```bash
-curl -s http://127.0.0.1:4420/api/status
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/claim \
+curl -s http://127.0.0.1:4430/api/status
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/claim \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Grok","note":"本 session 要做的事"}'
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/join-verify \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/join-verify \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Codex","finding":"發現…"}'
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/release \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/release \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Claude","note":"已完成 A；B 留給下個 session"}'
 ```

@@ -1,0 +1,70 @@
+{
+  "id": "TASK-037",
+  "title": "外觀面板：字級、行距與邊距",
+  "content": "【目標與範圍】建立閱讀器內的外觀面板與共用設定儲存，提供字級、行距與邊距調整並即時預覽。\n\n【非目標】不做每本書獨立設定，設定不跨裝置同步。\n\n【驗收標準】調整後停在同一段落；重新開啟後保留設定；最大字級不破版；可一鍵恢復預設；原頁模式停用不適用的選項。\n\n【驗證方法】設定儲存測試、最小與最大組合截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只保存本機偏好。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.843Z",
+  "epic": "閱讀外觀設定",
+  "userStory": "字級、行距與邊距",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012",
+    "TASK-031"
+  ],
+  "order": 37,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

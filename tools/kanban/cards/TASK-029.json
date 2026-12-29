@@ -1,0 +1,59 @@
+{
+  "id": "TASK-029",
+  "title": "編輯書籍資訊",
+  "content": "【目標與範圍】修改書名與作者，或從圖片檔更換封面，並交由既有同步機制送出。\n\n【非目標】不編輯書籍內文，不自動搜尋網路書籍資料。\n\n【驗收標準】書名不可空白；封面會縮到固定大小；非圖片檔會被拒；離線修改可用並於之後同步。\n\n【驗證方法】表單與封面縮圖測試、各狀態截圖。\n\n【具體風險】檔案處理：只接受使用者自選的圖片，並重新編碼後才保存；範圍小，影響限於封面。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.810Z",
+  "epic": "書庫管理",
+  "userStory": "編輯書籍資訊",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-023",
+    "TASK-026"
+  ],
+  "order": 29,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

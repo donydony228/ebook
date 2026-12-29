@@ -1,0 +1,58 @@
+{
+  "id": "TASK-039",
+  "title": "跟隨系統深色模式",
+  "content": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.851Z",
+  "epic": "閱讀外觀設定",
+  "userStory": "跟隨系統深色模式",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-038"
+  ],
+  "order": 39,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

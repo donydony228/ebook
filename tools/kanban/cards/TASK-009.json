@@ -1,0 +1,58 @@
+{
+  "id": "TASK-009",
+  "title": "S3：Design Token",
+  "content": "【目標與範圍】由選定風格定義 primitive 與 semantic token，含亮色、暗色、護眼三種主題的語意色，並產出專案實際使用的 CSS token 檔。\n\n【非目標】不做元件。\n\n【驗收標準】token 完整列入 design-system.md；三種主題的內文對比皆達 WCAG AA；人工核准。\n\n【驗證方法】對比計算結果、token 展示頁截圖。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": true,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.734Z",
+  "epic": "專案設置",
+  "userStory": "UI 設計系統",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-008"
+  ],
+  "order": 9,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

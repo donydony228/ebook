@@ -1,0 +1,58 @@
+{
+  "id": "TASK-032",
+  "title": "翻頁手勢、點擊與鍵盤",
+  "content": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.822Z",
+  "epic": "閱讀器",
+  "userStory": "翻頁操作",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-031"
+  ],
+  "order": 32,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

@@ -1,0 +1,59 @@
+{
+  "id": "TASK-030",
+  "title": "刪除書籍",
+  "content": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.814Z",
+  "epic": "書庫管理",
+  "userStory": "刪除書籍",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-023",
+    "TASK-026"
+  ],
+  "order": 30,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

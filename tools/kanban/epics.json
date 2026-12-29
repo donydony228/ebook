@@ -2,19 +2,171 @@
   "epics": [
     {
       "name": "專案設置",
-      "definition": "所有功能 Epic 的共同地基：Vite + 原生 TypeScript 的純前端 PWA 骨架、本機資料模型與 UI 設計系統。全部完成前，其他 Epic 不得推進到 ready 之後。",
+      "definition": "所有功能 Epic 的共同地基：Vite + 原生 TypeScript 的 PWA、Cloudflare（Workers + D1 + R2）後端、單人存取金鑰、共用資料模型與 UI 設計系統。全部完成前，其他 Epic 不得推進到 ready 之後。",
       "stories": [
         {
           "name": "技術骨架初始化",
-          "definition": "Vite + TypeScript 專案、目錄結構、build／lint／test 管線，以及 GitHub Pages 自動部署。"
+          "definition": "Vite + TypeScript 專案、目錄結構、build／lint／test 管線，前端與 API 由 Cloudflare Workers 同網域部署。"
         },
         {
-          "name": "核心資料模型與本機儲存",
-          "definition": "跨格式（PDF／EPUB／TXT／Markdown）共用的書籍、章節與閱讀位置模型，以及 IndexedDB 結構與版本升級機制。"
+          "name": "環境變數與金鑰設定",
+          "definition": "本機與正式環境的金鑰存放規範、範例設定檔，確保金鑰不進 git 與前端程式。"
+        },
+        {
+          "name": "核心資料模型與存取保護",
+          "definition": "跨格式共用的書籍、章節與閱讀位置模型（IndexedDB、D1、R2），以及每台裝置只需輸入一次的單人存取金鑰驗證；不做帳號與註冊。"
         },
         {
           "name": "UI 設計系統",
           "definition": "依 S1 框架 → S2 風格 → S3 design token → S4 元件庫 → S5 版面五階段展開，各階段由人工核准，定案寫入 ai/context/design-system.md。"
+        }
+      ]
+    },
+    {
+      "name": "書籍匯入與解析",
+      "definition": "以電腦為主要匯入裝置，將 PDF（文字型）、EPUB、TXT、Markdown 轉為統一的章節內容。掃描型 PDF 的 OCR 屬第二階段，不在本階段範圍。",
+      "stories": [
+        {
+          "name": "匯入文字型 PDF",
+          "definition": "抽出段落、章節與封面，並保留原檔供原頁模式使用；掃描型 PDF 本階段只能看原頁。"
+        },
+        {
+          "name": "匯入 EPUB",
+          "definition": "讀取章節、目錄、圖片、封面、書名與作者；不支援有 DRM 保護的書。"
+        },
+        {
+          "name": "匯入 TXT / Markdown",
+          "definition": "自動判斷文字編碼，並依標題切分章節。"
+        },
+        {
+          "name": "匯入失敗與取消",
+          "definition": "壞檔、加密、過大或不支援的檔案會顯示原因；可中途取消，且不留下半成品。"
+        },
+        {
+          "name": "電腦拖放與批次匯入",
+          "definition": "一次拖入多本並逐本顯示進度，一本失敗不影響其他本。"
+        }
+      ]
+    },
+    {
+      "name": "雲端同步",
+      "definition": "電腦匯入的書自動出現在手機，書籍、書籍資料與閱讀進度跨裝置一致；本機優先，斷網時仍可使用。",
+      "stories": [
+        {
+          "name": "書籍上傳與下載",
+          "definition": "電腦匯入後自動上傳，手機開啟 app 就看得到並可下載。"
+        },
+        {
+          "name": "閱讀進度同步",
+          "definition": "換裝置後從上次位置繼續；不一致時以最後閱讀的為準。"
+        },
+        {
+          "name": "書籍資料與刪除同步",
+          "definition": "修改書籍資訊或刪除書籍會反映到所有裝置。"
+        },
+        {
+          "name": "斷線補傳與同步狀態",
+          "definition": "離線變更於連線後自動補傳，並顯示同步中、完成或失敗重試。"
+        }
+      ]
+    },
+    {
+      "name": "書庫管理",
+      "definition": "瀏覽、尋找與整理已匯入的書籍。",
+      "stories": [
+        {
+          "name": "書架瀏覽",
+          "definition": "顯示封面、書名與閱讀進度，最近閱讀的排前面；含沒有書時的引導。"
+        },
+        {
+          "name": "搜尋與排序",
+          "definition": "依書名、作者搜尋，依最近閱讀、加入時間或書名排序。"
+        },
+        {
+          "name": "閱讀狀態篩選",
+          "definition": "依未讀、在讀、讀完篩選，狀態由閱讀進度自動判斷。"
+        },
+        {
+          "name": "編輯書籍資訊",
+          "definition": "修改書名、作者，或更換封面。"
+        },
+        {
+          "name": "刪除書籍",
+          "definition": "確認後從雲端與所有裝置移除。"
+        }
+      ]
+    },
+    {
+      "name": "閱讀器",
+      "definition": "以 iPhone 為主要閱讀裝置的翻頁閱讀體驗，涵蓋重排與 PDF 原頁模式。",
+      "stories": [
+        {
+          "name": "翻頁操作",
+          "definition": "手機滑動或點擊兩側、電腦用鍵盤翻頁；點中間可隱藏工具列。"
+        },
+        {
+          "name": "目錄跳轉",
+          "definition": "開啟章節目錄、標示目前章節，並點選跳轉。"
+        },
+        {
+          "name": "記住閱讀位置",
+          "definition": "重新開書回到上次的段落；改字級或旋轉螢幕後位置不跑掉。"
+        },
+        {
+          "name": "PDF 原頁模式",
+          "definition": "在重排與原始版面之間切換，原頁可雙指縮放與拖曳。"
+        },
+        {
+          "name": "進度條快速跳頁",
+          "definition": "拖曳進度條到書中任意位置，並顯示百分比。"
+        }
+      ]
+    },
+    {
+      "name": "閱讀外觀設定",
+      "definition": "調整文字排版與色彩主題，讓長時間閱讀更舒適。",
+      "stories": [
+        {
+          "name": "字級、行距與邊距",
+          "definition": "即時預覽調整結果，並記住設定。"
+        },
+        {
+          "name": "閱讀主題",
+          "definition": "亮色、暗色與護眼（米黃）三種主題。"
+        },
+        {
+          "name": "跟隨系統深色模式",
+          "definition": "iPhone 切換深淺色時，app 自動跟著變。"
+        },
+        {
+          "name": "字體選擇",
+          "definition": "在黑體與明體之間切換，使用裝置內建字體。"
+        }
+      ]
+    },
+    {
+      "name": "離線安裝與儲存管理",
+      "definition": "安裝到 iPhone 主畫面、離線閱讀，以及管理裝置與雲端空間。",
+      "stories": [
+        {
+          "name": "離線開啟與閱讀",
+          "definition": "沒有網路也能開啟 app，並閱讀已下載的書。"
+        },
+        {
+          "name": "安裝到 iPhone 主畫面",
+          "definition": "提供圖示、全螢幕顯示，以及加入主畫面的操作指引。"
+        },
+        {
+          "name": "逐本下載與移除",
+          "definition": "選擇哪些書放在手機；移除下載後，雲端仍保留。"
+        },
+        {
+          "name": "儲存空間顯示",
+          "definition": "顯示裝置與雲端已用空間，接近雲端免費額度時提醒。"
+        },
+        {
+          "name": "版本更新提示",
+          "definition": "有新版時提示重新載入，不在閱讀途中強制更新。"
         }
       ]
     }

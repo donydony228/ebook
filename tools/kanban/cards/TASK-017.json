@@ -1,0 +1,60 @@
+{
+  "id": "TASK-017",
+  "title": "匯入畫面：拖放與批次",
+  "content": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本混合格式時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.762Z",
+  "epic": "書籍匯入與解析",
+  "userStory": "電腦拖放與批次匯入",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-014",
+    "TASK-015",
+    "TASK-016"
+  ],
+  "order": 17,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

@@ -1,0 +1,58 @@
+{
+  "id": "TASK-034",
+  "title": "保存與恢復閱讀位置",
+  "content": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.831Z",
+  "epic": "閱讀器",
+  "userStory": "記住閱讀位置",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-031"
+  ],
+  "order": 34,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

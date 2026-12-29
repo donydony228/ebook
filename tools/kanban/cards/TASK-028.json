@@ -1,0 +1,58 @@
+{
+  "id": "TASK-028",
+  "title": "閱讀狀態篩選",
+  "content": "【目標與範圍】由進度自動判斷未讀、在讀與讀完，並可與搜尋、排序併用。\n\n【非目標】不提供手動標記狀態。\n\n【驗收標準】未開過為未讀；到達書末為讀完；其餘為在讀；各篩選的空狀態清楚。\n\n【驗證方法】狀態判斷與組合篩選的單元測試。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.807Z",
+  "epic": "書庫管理",
+  "userStory": "閱讀狀態篩選",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-027"
+  ],
+  "order": 28,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

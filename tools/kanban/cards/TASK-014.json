@@ -1,0 +1,58 @@
+{
+  "id": "TASK-014",
+  "title": "PDF 解析器",
+  "content": "【目標與範圍】以 PDF.js 抽出段落、大綱章節與首頁封面，保留原檔；掃描型標示為只能看原頁。重用 fa1ea57 的 src/parser.js 段落重組邏輯並補測試。\n\n【非目標】不做 OCR，不保證多欄、表格與公式的重排品質。\n\n【驗收標準】中文、英文與中英混排樣本的段落順序正確；沒有大綱仍可閱讀；加密檔回報原因；掃描檔不出現空白重排頁。\n\n【驗證方法】以可散布的樣本 PDF 做自動測試，並人工比對重排結果。\n\n【具體風險】檔案處理：惡意或異常 PDF 可能觸發 PDF.js 漏洞或耗盡記憶體；須使用已修補版本並關閉不需要的執行功能。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.752Z",
+  "epic": "書籍匯入與解析",
+  "userStory": "匯入文字型 PDF",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-013"
+  ],
+  "order": 14,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

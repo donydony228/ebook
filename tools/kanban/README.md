@@ -40,7 +40,7 @@ node tools/kanban/server.mjs
 npm run kanban
 ```
 
-瀏覽器開 <http://127.0.0.1:4420>（server 只 bind 127.0.0.1，port 4420 被占用時會直接報錯，不自動換 port；若啟動失敗，先用 `lsof -i :4420` 找出佔用的程序）。
+瀏覽器開 <http://127.0.0.1:4430>（server 只 bind 127.0.0.1，port 4430 被占用時會直接報錯，不自動換 port；若啟動失敗，先用 `lsof -i :4430` 找出佔用的程序）。
 
 ## 怎麼操作
 

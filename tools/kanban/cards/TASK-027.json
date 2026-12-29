@@ -1,0 +1,58 @@
+{
+  "id": "TASK-027",
+  "title": "書籍搜尋與排序",
+  "content": "【目標與範圍】依書名與作者即時搜尋，並依最近閱讀、加入時間或書名排序。\n\n【非目標】不做書內全文搜尋。\n\n【驗收標準】搜尋不分大小寫與全半形；排序選擇會記住；查無結果時可一鍵清除。\n\n【驗證方法】搜尋與排序邏輯的單元測試、查無結果截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.802Z",
+  "epic": "書庫管理",
+  "userStory": "搜尋與排序",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-026"
+  ],
+  "order": 27,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

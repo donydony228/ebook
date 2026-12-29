@@ -1,0 +1,57 @@
+{
+  "id": "TASK-021",
+  "title": "前端：書籍自動上傳與下載",
+  "content": "【目標與範圍】匯入成功後把書籍加入上傳佇列；其他裝置取得書籍清單，並可下載解析後內容與原檔。\n\n【非目標】不提供選擇性管理介面（見 TASK-043）。\n\n【驗收標準】匯入後不需手動操作即上傳；下載完成並檢查完整性後才標示可離線閱讀；中斷後可重試；手機不需重新解析。\n\n【驗證方法】以本機 Worker 做整合測試，含上傳與下載中斷。\n\n【具體風險】網路存取：不完整的下載若被當成完整書籍，離線時才會發現無法閱讀。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.776Z",
+  "epic": "雲端同步",
+  "userStory": "書籍上傳與下載",
+  "track": "integration",
+  "dependsOn": [
+    "TASK-019"
+  ],
+  "order": 21,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

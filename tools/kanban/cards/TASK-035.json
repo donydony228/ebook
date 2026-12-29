@@ -1,0 +1,60 @@
+{
+  "id": "TASK-035",
+  "title": "PDF 原頁模式與縮放",
+  "content": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.835Z",
+  "epic": "閱讀器",
+  "userStory": "PDF 原頁模式",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-014",
+    "TASK-032",
+    "TASK-034"
+  ],
+  "order": 35,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

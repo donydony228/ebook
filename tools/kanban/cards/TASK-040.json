@@ -1,0 +1,58 @@
+{
+  "id": "TASK-040",
+  "title": "字體選擇：黑體與明體",
+  "content": "【目標與範圍】在外觀面板切換黑體與明體，使用裝置內建中文字體並設定替代順序。\n\n【非目標】不下載網路字體，不支援自行上傳字體。\n\n【驗收標準】iPhone 與電腦上兩種字體有明顯差異；切換後停在同一段落；不發出字體下載請求。\n\n【驗證方法】iPhone 與電腦截圖、網路請求檢查。\n\n【具體風險】未識別出高風險清單中的任一類；不載入外部資源。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.855Z",
+  "epic": "閱讀外觀設定",
+  "userStory": "字體選擇",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-037"
+  ],
+  "order": 40,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

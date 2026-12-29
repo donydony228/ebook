@@ -35,7 +35,7 @@
 4. 決定：claim 一張 ready、接手可釋放的 implementing、或 `join-verify` 加入驗證。
 5. 更新卡片的 `agent` / `reviewers` / `progressNote` / `stage` 後再改程式。
 
-現場 API（看板 server 開著時）：`GET http://127.0.0.1:4420/api/status`；
+現場 API（看板 server 開著時）：`GET http://127.0.0.1:4430/api/status`；
 領卡 `POST /api/cards/:id/claim`；加入驗證 `POST /api/cards/:id/join-verify`。
 
 ## 必要流程

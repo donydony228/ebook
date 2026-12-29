@@ -1,0 +1,58 @@
+{
+  "id": "TASK-024",
+  "title": "同步狀態顯示",
+  "content": "【目標與範圍】顯示離線、同步中、已同步與失敗，並可查看原因與手動重試。\n\n【非目標】不做詳細的同步歷史紀錄。\n\n【驗收標準】狀態與佇列實際情況一致；閱讀時不干擾；不只用顏色區分狀態。\n\n【驗證方法】各狀態的元件測試與手機、電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅讀取佇列狀態並觸發既有重試。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.786Z",
+  "epic": "雲端同步",
+  "userStory": "斷線補傳與同步狀態",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-018"
+  ],
+  "order": 24,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

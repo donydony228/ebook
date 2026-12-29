@@ -1,0 +1,69 @@
+{
+  "id": "TASK-018",
+  "title": "雲端同步架構基礎：變更佇列",
+  "content": "【目標與範圍】建立本機優先的變更佇列、API client、拉取雲端變更、退避重試與衝突規則：先寫本機，再於連線後補傳。\n\n【非目標】不做各類資料的具體同步，不做畫面，不依賴 iPhone 背景執行。\n\n【驗收標準】關閉 app 後佇列仍在；重送不產生重複資料；401 時暫停並要求解鎖；暫時錯誤會重試，永久錯誤會停止並可查。\n\n【驗證方法】模擬斷線、逾時、重送、401 與中途關閉的測試。\n\n【具體風險】網路存取：佇列遺漏或順序錯誤，會讓進度或書籍變更遺失，或覆蓋較新的資料。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.765Z",
+  "epic": "雲端同步",
+  "userStory": "斷線補傳與同步狀態",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012"
+  ],
+  "order": 18,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

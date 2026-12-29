@@ -10,7 +10,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const HOST = '127.0.0.1';
-const PORT = 4420;
+const PORT = 4430;
 
 const ROOT = import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname);
 const CARDS_DIR = path.join(ROOT, 'cards');

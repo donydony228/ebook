@@ -1,0 +1,55 @@
+{
+  "id": "TASK-002",
+  "title": "Cloudflare 資源與自動部署",
+  "content": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若誤設公開，書檔會外流。",
+  "stage": "backlog",
+  "risk": "high",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.707Z",
+  "epic": "專案設置",
+  "userStory": "技術骨架初始化",
+  "track": "backend",
+  "dependsOn": [],
+  "order": 2,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

@@ -1,0 +1,57 @@
+{
+  "id": "TASK-022",
+  "title": "前端：閱讀進度同步",
+  "content": "【目標與範圍】把本機閱讀位置合併後送出，開書或回到 app 時取得較新的位置。\n\n【非目標】不做多裝置即時同步，不保留進度歷史。\n\n【驗收標準】換裝置後回到同一段落；以最後閱讀時間決定勝負；閱讀途中不會突然跳頁，而是提示是否前往較新的位置；翻頁不會每次都發出請求。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線衝突與裝置時間偏差。\n\n【具體風險】網路存取：裝置時間不準時，舊進度可能覆蓋新進度。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.779Z",
+  "epic": "雲端同步",
+  "userStory": "閱讀進度同步",
+  "track": "integration",
+  "dependsOn": [
+    "TASK-020"
+  ],
+  "order": 22,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

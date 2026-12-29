@@ -1,0 +1,58 @@
+{
+  "id": "TASK-016",
+  "title": "TXT 與 Markdown 解析器",
+  "content": "【目標與範圍】判斷 UTF-8、UTF-16、Big5 與 GB18030 編碼，並依 Markdown 標題或常見的「第 N 章」格式切分章節，輸出共用內容區塊。\n\n【非目標】不執行 Markdown 內的 HTML，不載入遠端圖片。\n\n【驗收標準】四種編碼的樣本不出現亂碼；沒有章節標題時全書仍可閱讀；內嵌 HTML 只當文字顯示。\n\n【驗證方法】各編碼、有無章節與內嵌 HTML 的單元測試。\n\n【具體風險】檔案處理：Markdown 可夾帶 HTML，若當成網頁內容輸出會造成腳本注入。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.758Z",
+  "epic": "書籍匯入與解析",
+  "userStory": "匯入 TXT / Markdown",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-013"
+  ],
+  "order": 16,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

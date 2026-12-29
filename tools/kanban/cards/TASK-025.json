@@ -1,0 +1,63 @@
+{
+  "id": "TASK-025",
+  "title": "雙裝置同步端到端驗證",
+  "content": "【目標與範圍】以正式環境串接電腦與 iPhone，驗證匯入、上傳、下載、進度、編輯、刪除與斷線補傳，並修正串接問題。\n\n【非目標】不新增同步功能。\n\n【驗收標準】電腦匯入三類格式的書後，iPhone 可看到、下載並取得正確內容；進度與刪除雙向一致。\n\n【驗證方法】自動化雙瀏覽器測試，以及需人工協助的 iPhone 實機紀錄。\n\n【具體風險】跨服務：前端、Workers、D1 與 R2 的狀態不一致，可能只在正式環境出現。測試須使用專用書籍，避免誤刪。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.791Z",
+  "epic": "雲端同步",
+  "userStory": "書籍上傳與下載",
+  "track": "integration",
+  "dependsOn": [
+    "TASK-014",
+    "TASK-015",
+    "TASK-016",
+    "TASK-021",
+    "TASK-022",
+    "TASK-023",
+    "TASK-024"
+  ],
+  "order": 25,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

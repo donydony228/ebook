@@ -1,0 +1,58 @@
+{
+  "id": "TASK-045",
+  "title": "版本更新提示",
+  "content": "【目標與範圍】偵測到新版時顯示可關閉的提示，由使用者決定何時重新載入。\n\n【非目標】不強制更新，不顯示更新內容。\n\n【驗收標準】閱讀途中不自動重載；更新後回到原閱讀位置；關閉所有視窗再開啟時使用新版；資料結構升級前後都能正常開啟。\n\n【驗證方法】以前後兩個 build 做更新測試。\n\n【具體風險】未識別出高風險清單中的任一類；快取的主要風險由 TASK-041 承擔。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.871Z",
+  "epic": "離線安裝與儲存管理",
+  "userStory": "版本更新提示",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-041"
+  ],
+  "order": 45,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

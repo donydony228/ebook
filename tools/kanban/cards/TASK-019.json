@@ -1,0 +1,57 @@
+{
+  "id": "TASK-019",
+  "title": "後端：書籍檔案上傳與下載 API",
+  "content": "【目標與範圍】依契約實作原檔、解析後內容與封面的 R2 上傳與下載，以串流處理，全部完成後書籍才在列表出現。\n\n【非目標】不產生公開下載連結，不在伺服器解析書籍。\n\n【驗收標準】未解鎖一律 401；檔案路徑由伺服器產生；超過大小上限被拒；上傳中斷可重試，且不出現不完整的書；回應不可被公開快取。\n\n【驗證方法】本機 D1／R2 整合測試，含越權、過大、中斷與大檔測試。\n\n【具體風險】檔案處理＋網路存取＋權限：端點漏驗證會讓書檔外流；未限制大小可能超出免費額度並產生費用。",
+  "stage": "backlog",
+  "risk": "high",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.769Z",
+  "epic": "雲端同步",
+  "userStory": "書籍上傳與下載",
+  "track": "backend",
+  "dependsOn": [
+    "TASK-018"
+  ],
+  "order": 19,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

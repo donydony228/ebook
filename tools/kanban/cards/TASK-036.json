@@ -1,0 +1,58 @@
+{
+  "id": "TASK-036",
+  "title": "進度條與百分比",
+  "content": "【目標與範圍】顯示全書百分比，並可拖曳進度條跳到任意位置；拖曳時預覽章節名稱。\n\n【非目標】不顯示剩餘閱讀時間。\n\n【驗收標準】放開後才跳轉；可返回跳轉前的位置；螢幕閱讀器可讀取數值；重排與原頁模式都可用。\n\n【驗證方法】位置換算測試、操作截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機位置。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.839Z",
+  "epic": "閱讀器",
+  "userStory": "進度條快速跳頁",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-034"
+  ],
+  "order": 36,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

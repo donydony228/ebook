@@ -1,0 +1,69 @@
+{
+  "id": "TASK-031",
+  "title": "閱讀器架構基礎：分頁與內容顯示",
+  "content": "【目標與範圍】建立閱讀畫面、內容區塊顯示、CSS 多欄分頁，以及「頁面與閱讀位置」的雙向換算。可參考 fa1ea57 的 src/reader.js。\n\n【非目標】不做手勢、目錄、原頁模式與外觀設定介面。\n\n【驗收標準】內容不裁切、不重疊；標題、圖片與長段落正常分頁；改變尺寸後仍停在同一段落；長章節開啟時不明顯卡頓。\n\n【驗證方法】位置換算測試、三種手機尺寸與桌面截圖、長章節效能紀錄。\n\n【具體風險】檔案處理：這裡顯示來自外部檔案的內容，若繞過純資料區塊直接輸出 HTML，會重新引入腳本注入。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.819Z",
+  "epic": "閱讀器",
+  "userStory": "翻頁操作",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012"
+  ],
+  "order": 31,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

@@ -1,0 +1,56 @@
+{
+  "id": "TASK-004",
+  "title": "共用書籍模型與 IndexedDB",
+  "content": "【目標與範圍】定義跨格式共用的書籍、章節、內容區塊（純資料，不存原始 HTML）、圖片與閱讀位置型別；建立 IndexedDB 結構、版本升級與存取函式。閱讀位置以章節＋區塊＋字元偏移表示，不依賴頁碼。接續 TASK-001。\n\n【非目標】不寫解析器、不寫同步；不搬移舊版 app 的資料。\n\n【驗收標準】書籍可存取與刪除；寫入中斷不留半成品；由舊版結構升級時資料保留；空間不足時回報可辨識的錯誤。\n\n【驗證方法】單元測試涵蓋存取、交易中斷與版本升級。\n\n【具體風險】資料庫遷移：之後改結構時若升級寫錯，裝置上的書與尚未同步的進度會遺失。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.714Z",
+  "epic": "專案設置",
+  "userStory": "核心資料模型與存取保護",
+  "track": "frontend",
+  "dependsOn": [],
+  "order": 4,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

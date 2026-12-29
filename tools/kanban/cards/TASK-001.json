@@ -1,0 +1,63 @@
+{
+  "id": "TASK-001",
+  "title": "專案骨架：Vite + TypeScript + Workers",
+  "content": "【目標與範圍】建立 Vite + 原生 TypeScript 前端與 Cloudflare Worker（靜態資源與 /api 同網域），含目錄結構、lint、型別檢查、Vitest 與 npm scripts，並填寫 ai/context/project-map.md。舊版程式可用 git show fa1ea57:<路徑> 參考。\n\n【非目標】不做任何產品功能、不建立雲端資源、不引入前端框架。\n\n【驗收標準】npm run dev 可同時開啟頁面與 /api/health；build、lint、typecheck、test 全數通過。\n\n【驗證方法】執行上述指令並保留輸出。\n\n【具體風險】未識別出高風險清單中的任一類；僅新增開發依賴，須確認套件來源。",
+  "stage": "done",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
+  "blockedReason": "",
+  "progressNote": "完成。TASK-002 需要 Cloudflare 帳號；TASK-003、TASK-004 可先做。",
+  "claimedAt": "2026-12-29T22:16:58.679Z",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:19:22.196Z",
+  "epic": "專案設置",
+  "userStory": "技術骨架初始化",
+  "track": "n/a",
+  "dependsOn": [],
+  "order": 1,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [
+      "npm ci && npm run check（乾淨目錄）: lint、typecheck、3 項測試、build 全數通過",
+      "npm run dev / npm run preview: 首頁 200；/api/health 200 {ok:true}；未知 API 回 JSON 404，含瀏覽器導覽請求",
+      "npm audit: 0 vulnerabilities"
+    ],
+    "findings": [
+      "[Claude] 自審：未發現功能或安全問題。Cloudflare Vite 外掛 2.x 不讀 wrangler.jsonc，改用 cloudflare.config.ts；typescript-eslint 不支援 TS 7，改用 Biome。"
+    ],
+    "residual": "dev 與 preview 不可同時啟動（共用本機資料庫會互鎖）。尚未部署到 Cloudflare，由 TASK-002 處理。首頁只是佔位畫面。"
+  },
+  "comments": []
+}

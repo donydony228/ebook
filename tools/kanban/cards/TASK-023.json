@@ -1,0 +1,57 @@
+{
+  "id": "TASK-023",
+  "title": "前端：書籍資料與刪除同步",
+  "content": "【目標與範圍】把書名、作者、封面與刪除變更加入佇列，並套用其他裝置的變更。\n\n【非目標】不做編輯與刪除的畫面（見 TASK-029、TASK-030）。\n\n【驗收標準】任一裝置的修改會反映到另一台；離線刪除於連線後生效；已刪除的書不會因舊裝置上線而復活。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線編輯與刪除衝突。\n\n【具體風險】檔案處理：錯誤套用刪除標記，會移除裝置上仍需要的書。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.782Z",
+  "epic": "雲端同步",
+  "userStory": "書籍資料與刪除同步",
+  "track": "integration",
+  "dependsOn": [
+    "TASK-020"
+  ],
+  "order": 23,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

@@ -1,0 +1,57 @@
+{
+  "id": "TASK-020",
+  "title": "後端：書籍資料、進度與刪除 API",
+  "content": "【目標與範圍】依契約實作書籍列表、增量變更、書名作者封面更新、閱讀進度更新、刪除，以及雲端用量查詢。\n\n【非目標】不做垃圾桶或版本還原。\n\n【驗收標準】較舊的進度不覆蓋較新的；刪除留下標記，離線裝置不會讓書復活；刪除 R2 中途失敗可安全重試；輸入全部驗證。\n\n【驗證方法】D1／R2 整合測試，含衝突、重送、刪除中斷與錯誤輸入。\n\n【具體風險】權限＋檔案處理：刪除會永久移除 R2 書檔且無法還原；條件寫錯可能刪到其他書。",
+  "stage": "backlog",
+  "risk": "high",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.772Z",
+  "epic": "雲端同步",
+  "userStory": "書籍資料與刪除同步",
+  "track": "backend",
+  "dependsOn": [
+    "TASK-018"
+  ],
+  "order": 20,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

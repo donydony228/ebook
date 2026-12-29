@@ -1,0 +1,55 @@
+{
+  "id": "TASK-005",
+  "title": "雲端資料結構與 API 契約",
+  "content": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同步 Story。\n\n【具體風險】資料庫遷移：初始結構設計錯誤，之後修改須搬移既有雲端資料；目前沒有舊資料。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.718Z",
+  "epic": "專案設置",
+  "userStory": "核心資料模型與存取保護",
+  "track": "backend",
+  "dependsOn": [],
+  "order": 5,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

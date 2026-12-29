@@ -1,0 +1,69 @@
+{
+  "id": "TASK-013",
+  "title": "匯入架構基礎：流程、取消與錯誤",
+  "content": "【目標與範圍】建立統一的解析器介面與匯入流程：依檔案內容判斷格式、檢查大小、回報進度、取消，完整成功後才一次寫入。\n\n【非目標】不實作各格式解析，不做正式畫面。\n\n【驗收標準】不支援、損壞、加密、過大與空間不足各有清楚的中文原因；取消或失敗後不留下資料；解析時畫面不凍結。\n\n【驗證方法】以假解析器做單元測試，涵蓋每種失敗與取消時點。\n\n【具體風險】檔案處理：未限制大小的檔案可能耗盡記憶體；非原子寫入會留下損壞書籍。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.748Z",
+  "epic": "書籍匯入與解析",
+  "userStory": "匯入失敗與取消",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012"
+  ],
+  "order": 13,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

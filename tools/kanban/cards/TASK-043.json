@@ -1,0 +1,60 @@
+{
+  "id": "TASK-043",
+  "title": "逐本下載與移除下載",
+  "content": "【目標與範圍】在書庫逐本下載、顯示進度，並可只移除這台裝置上的內容。\n\n【非目標】不做自動下載規則，不從雲端刪除。\n\n【驗收標準】移除後書仍在書架且可重新下載；尚未上傳完成的書不可移除；下載可取消；閱讀進度保留。\n\n【驗證方法】端到端測試，含尚未上傳與下載中斷。\n\n【具體風險】檔案處理：若移除尚未上傳完成的書，唯一一份內容會永久遺失。",
+  "stage": "backlog",
+  "risk": "medium",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.866Z",
+  "epic": "離線安裝與儲存管理",
+  "userStory": "逐本下載與移除",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-021",
+    "TASK-026",
+    "TASK-041"
+  ],
+  "order": 43,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

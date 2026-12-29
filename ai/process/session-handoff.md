@@ -58,22 +58,22 @@ API（server 開著時）：
 
 ```bash
 # 領取
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/claim \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/claim \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Grok","note":"本 session：實作 X，驗證指令 Y"}'
 
 # 強制接手（前一個 session 死掉時）
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/claim \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/claim \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Codex","force":true,"note":"接手：從 progressNote 第 2 點繼續"}'
 
 # 做不完、釋放回 ready
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/release \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/release \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Claude","note":"已完成 A/B；C 未做。下個 session 從 C 開始。"}'
 
 # 釋放他人領取的卡需要 force（agent 不符會回 403）
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/release \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/release \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Claude","force":true,"note":"原持有者已離線"}'
 ```
@@ -92,11 +92,11 @@ curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/release \
 **Grok、Codex、Claude 可同時加入**，不要互斥：
 
 ```bash
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/join-verify \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/join-verify \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Codex","finding":"缺 integration test for /login"}'
 
-curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/join-verify \
+curl -s -X POST http://127.0.0.1:4430/api/cards/TASK-001/join-verify \
   -H 'Content-Type: application/json' \
   -d '{"agent":"Grok","finding":"XSS 風險：user bio 未 escape"}'
 ```
@@ -132,7 +132,7 @@ curl -s -X POST http://127.0.0.1:4420/api/cards/TASK-001/join-verify \
 ## 現場狀態 API
 
 ```bash
-curl -s http://127.0.0.1:4420/api/status | jq .
+curl -s http://127.0.0.1:4430/api/status | jq .
 ```
 
 回傳 implementing / verify / blocked / ready 列表、`nextClaim`、計數與 handoff 規則。

@@ -1,0 +1,58 @@
+{
+  "id": "TASK-044",
+  "title": "儲存空間顯示",
+  "content": "【目標與範圍】在設定頁顯示裝置與雲端已用空間、各書大小，並於接近雲端免費額度時提醒。\n\n【非目標】不自動刪書，不處理付費升級。\n\n【驗收標準】雲端用量取自 TASK-020 的 API；裝置用量標示為估計值；達額度 80% 時提醒；離線時顯示上次數值與時間。\n\n【驗證方法】用量計算與門檻測試、各狀態截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取已受保護的用量資料。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.867Z",
+  "epic": "離線安裝與儲存管理",
+  "userStory": "儲存空間顯示",
+  "track": "integration",
+  "dependsOn": [
+    "TASK-020",
+    "TASK-043"
+  ],
+  "order": 44,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

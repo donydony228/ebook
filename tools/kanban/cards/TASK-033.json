@@ -1,0 +1,58 @@
+{
+  "id": "TASK-033",
+  "title": "目錄與章節跳轉",
+  "content": "【目標與範圍】開啟章節目錄、標示目前章節，並點選跳轉；支援多層目錄。\n\n【非目標】不編輯目錄。\n\n【驗收標準】跳轉位置正確；長目錄開啟時捲到目前章節；沒有目錄的書顯示合理說明；可用鍵盤關閉。\n\n【驗證方法】多層、超長與無目錄的測試與截圖。\n\n【具體風險】未識別出高風險清單中的任一類；目錄標題以文字輸出。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.827Z",
+  "epic": "閱讀器",
+  "userStory": "目錄跳轉",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-031"
+  ],
+  "order": 33,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

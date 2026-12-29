@@ -7,7 +7,7 @@ Commands: status, show ID, create --file JSON, update ID --file JSON,
           claim ID --agent NAME --note TEXT, verify ID --agent NAME,
           release ID --agent NAME, done ID, evidence ID --command TEXT --result TEXT,
           import --file JSON
-Options: --note TEXT, --finding TEXT, --full, --url http://127.0.0.1:4420
+Options: --note TEXT, --finding TEXT, --full, --url http://127.0.0.1:4430
 update accepts a partial card; nested objects merge, arrays replace.
 import accepts complete cards with explicit IDs and versions (one bulk PUT).
 No automatic conflict retry. Evidence is recorded, never executed.`;
@@ -16,7 +16,7 @@ try {
   const { values: v, positionals: p } = parseArgs({ allowPositionals: true, options: {
     file: { type: 'string' }, agent: { type: 'string' }, note: { type: 'string' },
     finding: { type: 'string' }, command: { type: 'string' }, result: { type: 'string' },
-    url: { type: 'string', default: 'http://127.0.0.1:4420' }, full: { type: 'boolean' },
+    url: { type: 'string', default: 'http://127.0.0.1:4430' }, full: { type: 'boolean' },
     help: { type: 'boolean' }
   }});
   const [cmd, id] = p;

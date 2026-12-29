@@ -1,0 +1,58 @@
+{
+  "id": "TASK-008",
+  "title": "S2：視覺風格方向",
+  "content": "【目標與範圍】產出 2-3 個 style tile，比較色彩、字體、圓角、陰影、密度與亮暗氣質；以 iPhone 長時間閱讀中文為主要情境。遵循 ai/skills/design-craft.md。\n\n【非目標】不畫完整版面。\n\n【驗收標準】每個變體可在瀏覽器並排比較；人工選定一個並寫入 design-system.md 的 S2。\n\n【驗證方法】各變體截圖與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": true,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.730Z",
+  "epic": "專案設置",
+  "userStory": "UI 設計系統",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-007"
+  ],
+  "order": 8,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

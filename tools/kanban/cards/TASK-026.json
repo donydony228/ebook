@@ -1,0 +1,69 @@
+{
+  "id": "TASK-026",
+  "title": "書架瀏覽",
+  "content": "【目標與範圍】依 S5 定案版面顯示封面、書名、作者、進度與下載狀態，預設以最近閱讀排序。\n\n【非目標】不做搜尋、編輯與刪除。\n\n【驗收標準】沒有封面時有替代樣式；空書庫引導使用者到電腦匯入；200 本書時捲動仍順暢；涵蓋載入與錯誤狀態。\n\n【驗證方法】元件測試、200 本假資料檢查、手機與電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；書名一律以文字輸出，避免腳本注入。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.794Z",
+  "epic": "書庫管理",
+  "userStory": "書架瀏覽",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012"
+  ],
+  "order": 26,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

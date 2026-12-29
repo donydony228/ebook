@@ -1,0 +1,58 @@
+{
+  "id": "TASK-038",
+  "title": "閱讀主題：亮色、暗色與護眼",
+  "content": "【目標與範圍】以 S3 的語意 token 提供三種主題，並套用到書庫與閱讀器。\n\n【非目標】不提供自訂顏色，不反轉 PDF 原頁或圖片顏色。\n\n【驗收標準】切換時立即生效；啟動時不閃白；三種主題的文字對比皆達 WCAG AA。\n\n【驗證方法】三種主題的主要畫面截圖與對比檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只變更樣式。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.847Z",
+  "epic": "閱讀外觀設定",
+  "userStory": "閱讀主題",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-037"
+  ],
+  "order": 38,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}

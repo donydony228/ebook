@@ -30,7 +30,7 @@ test('installer seeds an empty board and updates tool code with backup, preservi
 test('CLI against isolated real server: preservation, evidence, gates, conflicts and import', async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'probare-cli-'));
   const source = await readFile(new URL('./server.mjs', import.meta.url), 'utf8');
-  await writeFile(path.join(dir, 'server.mjs'), source.replace('const PORT = 4420;', 'const PORT = 0;')
+  await writeFile(path.join(dir, 'server.mjs'), source.replace('const PORT = 4430;', 'const PORT = 0;')
     .replace('server.listen(PORT, HOST, () => {', 'server.listen(PORT, HOST, () => { console.log("TEST_PORT=" + server.address().port);'));
   await writeFile(path.join(dir, 'epics.json'), '{"epics":[]}');
   const server = spawn(process.execPath, [path.join(dir, 'server.mjs')], { stdio: ['ignore', 'pipe', 'pipe'] });

@@ -1,0 +1,58 @@
+{
+  "id": "TASK-042",
+  "title": "安裝到 iPhone 主畫面",
+  "content": "【目標與範圍】設定 app 名稱、圖示與全螢幕顯示，並在 iPhone Safari 顯示加入主畫面的步驟。\n\n【非目標】不上架 App Store，不做推播。\n\n【驗收標準】從主畫面開啟時沒有瀏覽器列；內容不被瀏海或底部橫條遮住；已安裝後不顯示指引；指引可關閉；提醒安裝後需在 app 內解鎖一次。\n\n【驗證方法】iPhone 實機安裝紀錄與截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只涉及安裝資訊與說明。",
+  "stage": "backlog",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "",
+  "reviewers": [],
+  "blockedReason": "",
+  "progressNote": "",
+  "claimedAt": "",
+  "approvalRequired": false,
+  "createdAt": "2026-12-29",
+  "updatedAt": "2026-12-29T22:15:30.863Z",
+  "epic": "離線安裝與儲存管理",
+  "userStory": "安裝到 iPhone 主畫面",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-041"
+  ],
+  "order": 42,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": false
+  },
+  "gates": {
+    "product": false,
+    "ui": false,
+    "architecture": false,
+    "security": false,
+    "test": false,
+    "code_review": false
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [],
+    "findings": [],
+    "residual": ""
+  },
+  "comments": []
+}
