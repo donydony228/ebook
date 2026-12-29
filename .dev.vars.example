@@ -1,0 +1,2 @@
+# 複製成 .dev.vars 後供本機開發使用。這是假值，不可用於正式環境。
+ACCESS_KEY=local-dev-only-not-a-real-key

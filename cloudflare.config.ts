@@ -1,10 +1,14 @@
-import { defineConfig } from 'cf/config';
+import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig({
   worker: {
     name: 'ebook',
     compatibilityDate: '2026-12-01',
     entrypoint: 'worker/index.ts',
+    env: {
+      // 只宣告名稱；值的設定方式見 README「存取金鑰」
+      ACCESS_KEY: bindings.secret(),
+    },
     assets: {
       notFoundHandling: 'single-page-application',
       // API 一律進 Worker，否則瀏覽器直接開啟 /api/* 會拿到 index.html

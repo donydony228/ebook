@@ -2,17 +2,19 @@
   "id": "TASK-003",
   "title": "金鑰存放規範與範例設定",
   "content": "【目標與範圍】提供 .dev.vars.example、.gitignore 規則、產生隨機存取金鑰的指令，以及設定正式環境 secret 與更換金鑰的步驟。接續 TASK-001。\n\n【非目標】不實作驗證邏輯。\n\n【驗收標準】照文件可在新環境完成設定；git 與前端 build 產物都不含金鑰；範例檔只有假值。\n\n【驗證方法】以測試用假金鑰 build 後搜尋 dist；git check-ignore 檢查。\n\n【具體風險】密鑰：設定檔誤入 git，或金鑰被打包進前端，會讓保護失效。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。正式金鑰於 TASK-002 部署後設定。",
+  "claimedAt": "2026-12-29T22:20:02.186Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.711Z",
+  "updatedAt": "2026-12-29T22:22:00.983Z",
   "epic": "專案設置",
   "userStory": "環境變數與金鑰設定",
   "track": "n/a",
@@ -47,9 +49,15 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "以假金鑰 build 後搜尋 .cloudflare 與 dist: 未出現金鑰",
+      "git check-ignore: .dev.vars、.dev.vars.production、.env 被忽略；範例檔可提交",
+      "依 README 建立 .dev.vars 後啟動 dev: Worker 可讀到 ACCESS_KEY"
+    ],
+    "findings": [
+      "[Claude] 自審：金鑰名稱為 ACCESS_KEY，以 bindings.secret() 宣告；值不進設定檔與前端。"
+    ],
+    "residual": "正式環境的 secret 尚未實際設定，須等 TASK-002 建立 Worker；README 的正式金鑰步驟依官方文件撰寫，未實際執行。"
   },
   "comments": []
 }
