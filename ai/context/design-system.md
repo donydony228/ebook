@@ -2,17 +2,18 @@
 
 由 Epic 0「專案設置」的「UI 設計系統」User Story 分五階段（框架 → 風格 → design token → 元件庫 → 版面）逐步填寫。**這份文件是後續所有功能 Epic 做 UI 時的單一事實來源**：任何前端任務開工前都要先讀它，能用既有 token／元件就必須用；缺的元件要照既有風格補做並登記回這裡（見 `ai/skills/project-kickoff.md` 步驟 6 與 `ai/skills/ui-mockup-gate.md`）。
 
-狀態：S1 進行中。
+狀態：S1 已定案，下一步 S2（TASK-008）。
 
 使用者指定方向（2026-12-29）：UI 儘量參考 Kobo 這類常見的手機閱讀器。S2 風格變體與 S5 版面都以此為前提。
 
 ## S1 底層框架
 
-- UI 框架：待補（例如 React / Vue / SvelteKit）
-- 元件庫策略：待補（採用現成 / 自建；若採用，列出來源如 shadcn/ui、MUI、Ant Design）
-- 樣式方案：待補（例如 Tailwind、CSS-in-JS、CSS Modules）
-- 選定理由：待補
-- 人工核准：待補（核准人／日期）
+- UI 框架：無，原生 TypeScript 直接操作 DOM
+- 元件庫策略：自建，以瀏覽器內建元件為底（`<dialog>`、`<input type="range">`、`<button>` 等），不引入元件套件
+- 樣式方案：原生 CSS；風格值一律用 CSS 變數，三種閱讀主題以切換變數達成
+- 選定理由：元件少且需貼近 Kobo 類閱讀器的外觀；離線包最小、無額外依賴；內建元件已處理大部分鍵盤與無障礙操作
+- 未選方案：自製 + Tailwind（多一套工具，沒有框架時類別字串難整理）；現成 Web Components（離線包較大，需覆寫原有風格）
+- 人工核准：Desmond／2026-12-29
 
 ## S2 風格方向
 

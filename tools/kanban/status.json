@@ -1,40 +1,15 @@
 {
-  "updatedAt": "2026-12-29T22:25:12.518Z",
+  "updatedAt": "2026-12-29T22:26:04.016Z",
   "broken": [],
   "counts": {
     "backlog": 40,
     "blocked": 0,
     "ready": 0,
-    "implementing": 1,
+    "implementing": 0,
     "verify": 0,
-    "done": 4
+    "done": 5
   },
-  "implementing": [
-    {
-      "id": "TASK-007",
-      "title": "S1：元件與樣式方案",
-      "stage": "implementing",
-      "epic": "專案設置",
-      "userStory": "UI 設計系統",
-      "agent": "Claude",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "已提出三個方案，等待人工選定",
-      "claimedAt": "2026-12-29T22:25:12.511Z",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】在已定案的 Vite + 原生 TypeScript 下，比較 2-3 種元件策略與樣式方案，附優劣與建議，由人工選定後寫入 ai/context/design-system.md 的 S1。\n\n【非目標】不重新討論前端框架，不做視覺設計。\n\n【驗收標準】S1 欄位填寫完整，且有人工選定紀錄。\n\n【驗證方法】檢查文件與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
-    }
-  ],
+  "implementing": [],
   "verify": [],
   "blocked": [],
   "ready": [],
@@ -143,6 +118,32 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】定義 D1 資料表（書籍資料、進度、刪除標記、更新時間）、R2 檔案命名，以及同步 API 的路徑、欄位、錯誤格式與大小限制，寫入 ai/context/architecture-map.md；建立初始 migration 與共用型別。接續 TASK-004。\n\n【非目標】不實作 API 端點。\n\n【驗收標準】migration 可在本機 D1 重複建立；契約涵蓋上傳、下載、列表、更新、刪除、進度與用量；已查證並記錄 Workers 請求大小與 CPU 限制，以及大檔上傳策略。\n\n【驗證方法】執行本機 migration；檢查契約對應所有同"
+    },
+    {
+      "id": "TASK-007",
+      "title": "S1：元件與樣式方案",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "UI 設計系統",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "S1 定案。TASK-008 的 style tile 以 Kobo 類手機閱讀器為參考。",
+      "claimedAt": "2026-12-29T22:25:12.511Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】在已定案的 Vite + 原生 TypeScript 下，比較 2-3 種元件策略與樣式方案，附優劣與建議，由人工選定後寫入 ai/context/design-system.md 的 S1。\n\n【非目標】不重新討論前端框架，不做視覺設計。\n\n【驗收標準】S1 欄位填寫完整，且有人工選定紀錄。\n\n【驗證方法】檢查文件與核准紀錄。\n\n【具體風險】未識別出高風險清單中的任一類；因設計方向須由人工選定，標記為需核准。"
     }
   ],
   "backlog": [
