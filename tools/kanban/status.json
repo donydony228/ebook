@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T22:19:22.249Z",
+  "updatedAt": "2026-12-29T22:22:01.090Z",
   "broken": [],
   "counts": {
-    "backlog": 44,
+    "backlog": 42,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 1
+    "done": 3
   },
   "implementing": [],
   "verify": [],
@@ -40,6 +40,58 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立 Vite + 原生 TypeScript 前端與 Cloudflare Worker（靜態資源與 /api 同網域），含目錄結構、lint、型別檢查、Vitest 與 npm scripts，並填寫 ai/context/project-map.md。舊版程式可用 git show fa1ea57:<路徑> 參考。\n\n【非目標】不做任何產品功能、不建立雲端資源、不引入前端框架。\n\n【驗收標準】npm run dev 可同時開啟頁面與 /api/health；build、lint、typecheck、test 全數通過。\n\n【驗證方法】"
+    },
+    {
+      "id": "TASK-003",
+      "title": "金鑰存放規範與範例設定",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "環境變數與金鑰設定",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。正式金鑰於 TASK-002 部署後設定。",
+      "claimedAt": "2026-12-29T22:20:02.186Z",
+      "risk": "medium",
+      "track": "n/a",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】提供 .dev.vars.example、.gitignore 規則、產生隨機存取金鑰的指令，以及設定正式環境 secret 與更換金鑰的步驟。接續 TASK-001。\n\n【非目標】不實作驗證邏輯。\n\n【驗收標準】照文件可在新環境完成設定；git 與前端 build 產物都不含金鑰；範例檔只有假值。\n\n【驗證方法】以測試用假金鑰 build 後搜尋 dist；git check-ignore 檢查。\n\n【具體風險】密鑰：設定檔誤入 git，或金鑰被打包進前端，會讓保護失效。"
+    },
+    {
+      "id": "TASK-004",
+      "title": "共用書籍模型與 IndexedDB",
+      "stage": "done",
+      "epic": "專案設置",
+      "userStory": "核心資料模型與存取保護",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。型別在 shared/book.ts，存取在 src/storage.ts。",
+      "claimedAt": "2026-12-29T22:20:02.306Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】定義跨格式共用的書籍、章節、內容區塊（純資料，不存原始 HTML）、圖片與閱讀位置型別；建立 IndexedDB 結構、版本升級與存取函式。閱讀位置以章節＋區塊＋字元偏移表示，不依賴頁碼。接續 TASK-001。\n\n【非目標】不寫解析器、不寫同步；不搬移舊版 app 的資料。\n\n【驗收標準】書籍可存取與刪除；寫入中斷不留半成品；由舊版結構升級時資料保留；空間不足時回報可辨識的錯誤。\n\n【驗證方法】單元測試涵蓋存取、交易中斷與版本升級。\n\n【具體風險】資料庫遷移：之後改結構時若升級寫錯，裝置上的書與尚未同步的進度會遺失。"
     }
   ],
   "backlog": [
@@ -66,54 +118,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
-    },
-    {
-      "id": "TASK-003",
-      "title": "金鑰存放規範與範例設定",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "環境變數與金鑰設定",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "n/a",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】提供 .dev.vars.example、.gitignore 規則、產生隨機存取金鑰的指令，以及設定正式環境 secret 與更換金鑰的步驟。接續 TASK-001。\n\n【非目標】不實作驗證邏輯。\n\n【驗收標準】照文件可在新環境完成設定；git 與前端 build 產物都不含金鑰；範例檔只有假值。\n\n【驗證方法】以測試用假金鑰 build 後搜尋 dist；git check-ignore 檢查。\n\n【具體風險】密鑰：設定檔誤入 git，或金鑰被打包進前端，會讓保護失效。"
-    },
-    {
-      "id": "TASK-004",
-      "title": "共用書籍模型與 IndexedDB",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "核心資料模型與存取保護",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】定義跨格式共用的書籍、章節、內容區塊（純資料，不存原始 HTML）、圖片與閱讀位置型別；建立 IndexedDB 結構、版本升級與存取函式。閱讀位置以章節＋區塊＋字元偏移表示，不依賴頁碼。接續 TASK-001。\n\n【非目標】不寫解析器、不寫同步；不搬移舊版 app 的資料。\n\n【驗收標準】書籍可存取與刪除；寫入中斷不留半成品；由舊版結構升級時資料保留；空間不足時回報可辨識的錯誤。\n\n【驗證方法】單元測試涵蓋存取、交易中斷與版本升級。\n\n【具體風險】資料庫遷移：之後改結構時若升級寫錯，裝置上的書與尚未同步的進度會遺失。"
     },
     {
       "id": "TASK-005",

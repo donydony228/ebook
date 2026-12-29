@@ -22,8 +22,12 @@
     "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/workers-types": "^5.20261225.1",
     "cf": "^1.4.0",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "idb": "^8.0.4"
   }
 }

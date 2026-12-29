@@ -13,8 +13,8 @@
 
 - 前端：Vite + 原生 TypeScript，不用前端框架
 - 後端：Cloudflare Workers，與前端同網域，API 路徑為 `/api/*`
-- 資料庫：D1、R2（TASK-002、TASK-005 建立）；裝置端用 IndexedDB（TASK-004）
-- 身分驗證：單人存取金鑰（TASK-006）
+- 資料庫：D1、R2（TASK-002、TASK-005 建立）；裝置端用 IndexedDB（`src/storage.ts`）
+- 身分驗證：單人存取金鑰（TASK-006）；設定與更換步驟見 `README.md`
 - 測試：Vitest，在 Node 執行
 - Lint 與格式：Biome
 - 部署：Cloudflare（TASK-002 建立）
@@ -24,6 +24,8 @@
 | 路徑 | 用途 | 備註 |
 |---|---|---|
 | `src/` | 前端程式 | 入口 `src/main.ts`，頁面為根目錄 `index.html` |
+| `shared/` | 前後端共用型別 | 書籍模型 `shared/book.ts` |
+| `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |
 | `.cloudflare/` | build 產物與產生的型別 | 不進 git；前端產物不在 `dist/` |
