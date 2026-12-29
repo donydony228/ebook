@@ -3,7 +3,7 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-29T22:54:48.451Z`
+更新時間：`2026-12-29T23:07:25.805Z`
 
 ## 計數
 
@@ -23,7 +23,7 @@ _目前沒有 agent 在實作。_
 
 ## 阻塞（blocked）
 
-- **TASK-002** Cloudflare 資源與自動部署 — 原因：等待 Desmond 依 DEPLOY.md 第 1 到 6 步設定 Cloudflare 帳號、R2、API token 與 GitHub 環境。
+- **TASK-002** Cloudflare 資源與自動部署 — 原因：等待 Desmond 完成 DEPLOY.md 第 5、6 步：API token 與 GitHub 環境。
 
 ## 就緒可領（ready）
 

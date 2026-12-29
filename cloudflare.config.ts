@@ -10,8 +10,7 @@ export default defineConfig({
     env: {
       // 只宣告名稱；值的設定方式見 README「存取金鑰」
       ACCESS_KEY: bindings.secret(),
-      // 首次部署建立後補上 id，見 DEPLOY.md
-      DB: bindings.d1({ name: 'ebook' }),
+      DB: bindings.d1({ name: 'ebook', id: 'c13270e3-fb79-4a64-9765-a2c77f51df31' }),
       BOOKS: bindings.r2({ name: 'ebook-books' }),
     },
     assets: {

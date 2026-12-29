@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T22:54:48.451Z",
+  "updatedAt": "2026-12-29T23:07:25.805Z",
   "broken": [],
   "counts": {
     "backlog": 33,
@@ -47,8 +47,8 @@
       "userStory": "技術骨架初始化",
       "agent": "Claude",
       "reviewers": [],
-      "blockedReason": "等待 Desmond 依 DEPLOY.md 第 1 到 6 步設定 Cloudflare 帳號、R2、API token 與 GitHub 環境。",
-      "progressNote": "本機部分完成。接手：確認首次部署後，把 D1 id 填進 cloudflare.config.ts 並執行 migration。部署後須實測：未帶 cookie 的 /api/usage 回 401；更換金鑰後舊 cookie 回 401、舊版本網址無法連線，且之後 CI 仍能部署；R2 無公開網址；測試失敗時不部署。完成前需架構、安全、測試審查與人工核准。",
+      "blockedReason": "等待 Desmond 完成 DEPLOY.md 第 5、6 步：API token 與 GitHub 環境。",
+      "progressNote": "首次部署完成：Worker、D1（已套用 migration）與 R2 都已建立。接手：GitHub 設定好後推送，確認自動部署。仍須實測：更換金鑰後舊 cookie 回 401，且之後 CI 仍能部署；測試失敗時不部署。完成前需架構、安全、測試審查與人工核准。",
       "claimedAt": "2026-12-29T22:51:51.707Z",
       "risk": "high",
       "track": "backend",
@@ -529,7 +529,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "Desmond 於 2026-12-29 核准加入：總用量超過 10 GB 就拒絕上傳，避免產生 R2 儲存費用。",
       "claimedAt": "",
       "risk": "high",
       "track": "backend",
@@ -544,7 +544,7 @@
         "verificationReport": "",
         "pr": ""
       },
-      "contentPreview": "【目標與範圍】依契約實作原檔、解析後內容與封面的 R2 上傳與下載，以串流處理，全部完成後書籍才在列表出現。\n\n【非目標】不產生公開下載連結，不在伺服器解析書籍。\n\n【驗收標準】未解鎖一律 401；檔案路徑由伺服器產生；超過大小上限被拒；上傳中斷可重試，且不出現不完整的書；回應不可被公開快取。\n\n【驗證方法】本機 D1／R2 整合測試，含越權、過大、中斷與大檔測試。\n\n【具體風險】檔案處理＋網路存取＋權限：端點漏驗證會讓書檔外流；未限制大小可能超出免費額度並產生費用。"
+      "contentPreview": "【目標與範圍】依契約實作原檔、解析後內容與封面的 R2 上傳與下載，以串流處理，全部完成後書籍才在列表出現。\n\n【非目標】不產生公開下載連結，不在伺服器解析書籍。\n\n【驗收標準】未解鎖一律 401；檔案路徑由伺服器產生；超過大小上限被拒；上傳後雲端總用量會超過 10 GB（`FREE_STORAGE_BYTES`）時拒絕，並回傳可與單檔過大區分的錯誤碼，用量須計入已上傳但尚未登記的檔案；上傳中斷可重試，且不出現不完整的書；回應不可被公開快取。\n\n【驗證方法】本機 D1／R2 整合測試，含越權、過大、總用量剛好等於與超過 10 GB、中斷與大檔測試。\n\n【"
     },
     {
       "id": "TASK-020",

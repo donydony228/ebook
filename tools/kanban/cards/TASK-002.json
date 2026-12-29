@@ -7,12 +7,12 @@
   "owner": "Desmond",
   "agent": "Claude",
   "reviewers": [],
-  "blockedReason": "等待 Desmond 依 DEPLOY.md 第 1 到 6 步設定 Cloudflare 帳號、R2、API token 與 GitHub 環境。",
-  "progressNote": "本機部分完成。接手：確認首次部署後，把 D1 id 填進 cloudflare.config.ts 並執行 migration。部署後須實測：未帶 cookie 的 /api/usage 回 401；更換金鑰後舊 cookie 回 401、舊版本網址無法連線，且之後 CI 仍能部署；R2 無公開網址；測試失敗時不部署。完成前需架構、安全、測試審查與人工核准。",
+  "blockedReason": "等待 Desmond 完成 DEPLOY.md 第 5、6 步：API token 與 GitHub 環境。",
+  "progressNote": "首次部署完成：Worker、D1（已套用 migration）與 R2 都已建立。接手：GitHub 設定好後推送，確認自動部署。仍須實測：更換金鑰後舊 cookie 回 401，且之後 CI 仍能部署；測試失敗時不部署。完成前需架構、安全、測試審查與人工核准。",
   "claimedAt": "2026-12-29T22:51:51.707Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:54:48.447Z",
+  "updatedAt": "2026-12-29T23:07:25.800Z",
   "epic": "專案設置",
   "userStory": "技術骨架初始化",
   "track": "backend",
@@ -50,10 +50,12 @@
     "commands": [
       "乾淨複本模擬 CI（npm ci、npm run check、cf deploy --prebuilt --dry-run）: 全數通過，共 118 項測試",
       "故意加入失敗測試: npm run check 結束碼 1；deploy 工作以 needs: check 相依",
-      "部署後檢查腳本: 正常時通過；沒有金鑰（500）與連不上時都失敗"
+      "部署後檢查腳本: 正常時通過；沒有金鑰（500）與連不上時都失敗",
+      "正式網址檢查: 首頁與 health 200；未解鎖的 GET、HEAD 401；錯誤金鑰與偽造 cookie 401；跨來源 403；版本網址 404",
+      "R2 公開存取檢查: r2.dev 為關閉，沒有自訂網域"
     ],
     "findings": [],
-    "residual": "尚未建立任何雲端資源，workflow 尚未在 GitHub 執行過。API token 可部署程式，等同能間接存取書籍。舊版 GitHub Pages 網站仍在線上，須由使用者停用。"
+    "residual": "自動部署尚未在 GitHub 執行過。API token 可部署程式，等同能間接存取書籍。Cloudflare 不會把 HTTP 導向 HTTPS；.dev 網域由瀏覽器強制 HTTPS，日後改用自訂網域時須另外強制。舊版 GitHub Pages 網站仍在線上，須由使用者停用。"
   },
   "comments": []
 }

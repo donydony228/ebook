@@ -18,21 +18,22 @@ npx cf auth login
 
 ### 2. 產生金鑰並首次部署
 
-產生 256 位元的隨機金鑰並複製，立刻存進密碼管理器：
+產生 256 位元的隨機金鑰，並複製到剪貼簿。金鑰存在暫存檔，這個檔名不會進 git：
 
 ```bash
-openssl rand -hex 32 | pbcopy
+(umask 077; printf 'ACCESS_KEY=%s\n' "$(openssl rand -hex 32)" > .env.first-deploy)
+cut -d= -f2 .env.first-deploy | tr -d '\n' | pbcopy
 ```
 
-以暫存檔帶入金鑰。這個檔名不會進 git，部署後立刻刪除：
+**先把剪貼簿的金鑰貼進密碼管理器並儲存**，它應該是 64 個英數字元。確認存好後再部署，成功後會自動刪除暫存檔：
 
 ```bash
-(umask 077; printf 'ACCESS_KEY=%s\n' "$(pbpaste)" > .env.first-deploy)
-npx cf deploy --secrets-file .env.first-deploy
-rm .env.first-deploy
+npx cf deploy --secrets-file .env.first-deploy && rm .env.first-deploy
 ```
 
 這會建立 Worker `ebook`、D1 資料庫 `ebook` 與 R2 bucket `ebook-books`，並顯示正式網址。
+
+如果建立資源時回 500，稍後重跑部署指令即可，金鑰不變。資料庫仍建立失敗時，改用 `npx cf d1 create --name ebook`，完成第 3 步後再部署。
 
 ### 3. 記錄資料庫 id 並建立資料表
 
