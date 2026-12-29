@@ -114,6 +114,8 @@ test('依內容判斷格式，不受副檔名影響', async () => {
     ['文字', 'x.constructor', null],
     [bytes(0xff, 0xfe, 0x2c, 0x7b, 0x0a, 0x00), 'utf16.txt', 'txt'],
     [bytes(0x2c, 0x7b, 0x0a, 0x00, 0x41, 0x00), 'utf16-無BOM.txt', 'txt'],
+    // 全形空格的空位元組在另一側
+    [bytes(0x00, 0x30, 0x2c, 0x7b, 0x0a, 0x00), 'utf16-全形空格.txt', 'txt'],
     [bytes(0x89, 0x50, 0x00, 0x00, 0x0d), '圖片.txt', null],
   ] as const)
     expect([name, await detectFormat(file(data as BlobPart, name))]).toEqual([name, expected]);

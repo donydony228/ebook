@@ -2,17 +2,19 @@
   "id": "TASK-016",
   "title": "TXT 與 Markdown 解析器",
   "content": "【目標與範圍】判斷 UTF-8、UTF-16、Big5 與 GB18030 編碼，並依 Markdown 標題或常見的「第 N 章」格式切分章節，輸出共用內容區塊。\n\n【非目標】不執行 Markdown 內的 HTML，不載入遠端圖片。\n\n【驗收標準】四種編碼的樣本不出現亂碼；沒有章節標題時全書仍可閱讀；內嵌 HTML 只當文字顯示。\n\n【驗證方法】各編碼、有無章節與內嵌 HTML 的單元測試。\n\n【具體風險】檔案處理：Markdown 可夾帶 HTML，若當成網頁內容輸出會造成腳本注入。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-017 匯入時把 src/parsers/index.ts 的 parsers 傳給 importBook()。",
+  "claimedAt": "2026-12-29T23:38:06.760Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.758Z",
+  "updatedAt": "2026-12-29T23:41:41.983Z",
   "epic": "書籍匯入與解析",
   "userStory": "匯入 TXT / Markdown",
   "track": "frontend",
@@ -33,9 +35,9 @@
     "product": false,
     "ui": false,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,16 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 145 項測試，新增 17 項；真實 Chrome 匯入約 10 MB 的 TXT，單次停頓低於 500 ms，連跑 3 次穩定",
+      "變異測試: 8 個變異；1 個起初未被抓到，補測試後全部抓到",
+      "公版書實測: 紅樓夢（UTF-8、Big5、GB18030）、西遊記（UTF-8、UTF-16LE）、傲慢與偏見（UTF-8），無替代字元；120 回、100 回與 61 章全部列入目錄"
+    ],
+    "findings": [
+      "[Claude] 自審：輸出只有純文字區塊，不使用 innerHTML、不發出網路請求；HTML 與 javascript: 連結只剩文字，圖片只留替代文字；惡意重複符號與超長行不會卡住或堆疊溢位。",
+      "[Claude] 實測發現並修正：滿行之後沒有空行的章名原本會併入上一段；含全形空格的 UTF-16 原本會誤判位元組順序。"
+    ],
+    "residual": "章節與換行以規則推測，非常見格式可能漏切或誤切；原檔的重複章名會照列，段末剛好滿行且沒有縮排或空行時，兩段會合併。Markdown 只支援常用語法，表格以等寬原文顯示。解析器尚未被畫面引用，是否拆成獨立檔案載入須在 TASK-017 的 build 確認。"
   },
   "comments": []
 }

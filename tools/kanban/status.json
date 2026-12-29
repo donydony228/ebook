@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T23:35:42.489Z",
+  "updatedAt": "2026-12-29T23:41:41.988Z",
   "broken": [],
   "counts": {
-    "backlog": 32,
+    "backlog": 31,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 13
+    "done": 14
   },
   "implementing": [],
   "verify": [],
@@ -379,6 +379,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立統一的解析器介面與匯入流程：依檔案內容判斷格式、檢查大小、回報進度、取消，完整成功後才一次寫入。\n\n【非目標】不實作各格式解析，不做正式畫面。\n\n【驗收標準】不支援、損壞、加密、過大與空間不足各有清楚的中文原因；取消或失敗後不留下資料；解析時畫面不凍結。\n\n【驗證方法】以假解析器做單元測試，涵蓋每種失敗與取消時點。\n\n【具體風險】檔案處理：未限制大小的檔案可能耗盡記憶體；非原子寫入會留下損壞書籍。"
+    },
+    {
+      "id": "TASK-016",
+      "title": "TXT 與 Markdown 解析器",
+      "stage": "done",
+      "epic": "書籍匯入與解析",
+      "userStory": "匯入 TXT / Markdown",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-017 匯入時把 src/parsers/index.ts 的 parsers 傳給 importBook()。",
+      "claimedAt": "2026-12-29T23:38:06.760Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-013"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】判斷 UTF-8、UTF-16、Big5 與 GB18030 編碼，並依 Markdown 標題或常見的「第 N 章」格式切分章節，輸出共用內容區塊。\n\n【非目標】不執行 Markdown 內的 HTML，不載入遠端圖片。\n\n【驗收標準】四種編碼的樣本不出現亂碼；沒有章節標題時全書仍可閱讀；內嵌 HTML 只當文字顯示。\n\n【驗證方法】各編碼、有無章節與內嵌 HTML 的單元測試。\n\n【具體風險】檔案處理：Markdown 可夾帶 HTML，若當成網頁內容輸出會造成腳本注入。"
     }
   ],
   "backlog": [
@@ -433,32 +461,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身分讀取或刪除雲端書籍；壓縮檔可能惡意膨脹耗盡記憶體。"
-    },
-    {
-      "id": "TASK-016",
-      "title": "TXT 與 Markdown 解析器",
-      "stage": "backlog",
-      "epic": "書籍匯入與解析",
-      "userStory": "匯入 TXT / Markdown",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-013"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】判斷 UTF-8、UTF-16、Big5 與 GB18030 編碼，並依 Markdown 標題或常見的「第 N 章」格式切分章節，輸出共用內容區塊。\n\n【非目標】不執行 Markdown 內的 HTML，不載入遠端圖片。\n\n【驗收標準】四種編碼的樣本不出現亂碼；沒有章節標題時全書仍可閱讀；內嵌 HTML 只當文字顯示。\n\n【驗證方法】各編碼、有無章節與內嵌 HTML 的單元測試。\n\n【具體風險】檔案處理：Markdown 可夾帶 HTML，若當成網頁內容輸出會造成腳本注入。"
     },
     {
       "id": "TASK-017",

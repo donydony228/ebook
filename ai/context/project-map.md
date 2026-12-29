@@ -30,7 +30,8 @@
 | `src/ui/` | 共用元件 | 清單見 `ai/context/design-system.md` 的 S4 |
 | `dev/` | 只供開發的展示頁 | 不進正式版本 |
 | `src/api.ts`、`src/unlock.ts` | API 呼叫與解鎖對話框 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-解鎖.md` |
-| `src/import.ts` | 匯入流程與解析器介面 | 各格式解析器由 TASK-014 至 016 加入 |
+| `src/import.ts` | 匯入流程與解析器介面 | 匯入時傳入 `src/parsers/index.ts` 的 `parsers` |
+| `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | PDF 與 EPUB 由 TASK-014、015 加入 |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `.github/workflows/deploy.yml`、`.github/smoke.sh` | 自動檢查、部署與部署後檢查 | |

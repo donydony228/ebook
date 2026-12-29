@@ -36,6 +36,7 @@ export type Block = (
 };
 
 export interface Chapter {
+  /** 供目錄與工具列使用，沒有標題時為空字串；畫面上的標題是 blocks 裡的 heading，不要重複顯示 */
   title: string;
   blocks: Block[];
 }

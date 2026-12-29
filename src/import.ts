@@ -65,6 +65,26 @@ function yieldToBrowser(): Promise<void> {
 
 const EPUB_MARKS = ['mimetypeapplication/epub+zip', 'META-INF/container.xml'];
 
+/**
+ * 辨識 UTF-16；沒有 BOM 時以換行的位元組順序判斷。
+ * 不能只看空位元組落在哪一側，因為全形空格（U+3000）正好相反。
+ */
+export function utf16Encoding(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return 'utf-16le';
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be';
+  let little = 0;
+  let big = 0;
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
+    const [a, b] = [bytes[i], bytes[i + 1]];
+    if (a === 0 && b === 0) return null; // 文字檔不會有空字元
+    // 換行遠比其他英文符號可靠
+    if (b === 0) little += a === 0x0a ? 1000 : 1;
+    if (a === 0) big += b === 0x0a ? 1000 : 1;
+  }
+  if (little === big) return null;
+  return little > big ? 'utf-16le' : 'utf-16be';
+}
+
 /** 依內容判斷；純文字沒有特徵，才參考副檔名 */
 export async function detectFormat(file: File): Promise<BookFormat | null> {
   const read = async (start: number, end?: number) =>
@@ -84,10 +104,9 @@ export async function detectFormat(file: File): Promise<BookFormat | null> {
   const extension = file.name.toLowerCase().match(/\.([^.]+)$/)?.[1] ?? '';
   const format = { txt: 'txt', text: 'txt', md: 'md', markdown: 'md' } as const;
   if (!Object.hasOwn(format, extension)) return null;
-  const hasBom = head.startsWith('\xff\xfe') || head.startsWith('\xfe\xff');
-  // UTF-16 的空位元組只會落在奇數或偶數其中一邊；兩邊都有代表不是文字檔
-  const zeros = new Set([...bytes.keys()].filter((i) => bytes[i] === 0).map((i) => i % 2));
-  return hasBom || zeros.size < 2 ? format[extension as keyof typeof format] : null;
+  // 有空位元組卻不是 UTF-16，代表不是文字檔
+  if (bytes.includes(0) && !utf16Encoding(bytes)) return null;
+  return format[extension as keyof typeof format];
 }
 
 const clean = (text = '') => text.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 500);
