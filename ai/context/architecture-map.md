@@ -84,7 +84,7 @@
 
 - 新端點加在 `worker/index.ts` 的 `protectedRoutes`，執行到該處時已通過驗證；例外只有 `health` 與 `unlock`。
 - 每次 D1 寫入與 `seq` 遞增放在同一個 `batch`。
-- 發布後的 migration 不修改，只新增檔案。
+- 發布後的 migration 不修改，只新增檔案。migration 比程式先上線，必須與上一版程式相容。
 - 前端一律用 `src/api.ts` 的 `api()` 呼叫 `/api/*`，不直接用 `fetch`；它負責解鎖、重送與錯誤分類。
 - 使用者選「稍後」解鎖後，同步狀態（TASK-024）須提供「解鎖」按鈕，呼叫 `src/api.ts` 的 `unlock()`。
 

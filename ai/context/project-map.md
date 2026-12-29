@@ -17,7 +17,7 @@
 - 身分驗證：單人存取金鑰（TASK-006）；設定與更換步驟見 `README.md`
 - 測試：Vitest，在 Node 執行
 - Lint 與格式：Biome
-- 部署：Cloudflare（TASK-002 建立）
+- 部署：推送 `main` 後由 GitHub Actions 檢查並部署到 Cloudflare；首次設定與回滾見 `DEPLOY.md`
 
 ## 重要目錄
 
@@ -32,6 +32,7 @@
 | `src/api.ts`、`src/unlock.ts` | API 呼叫與解鎖對話框 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-解鎖.md` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
+| `.github/workflows/deploy.yml`、`.github/smoke.sh` | 自動檢查、部署與部署後檢查 | |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |
 | `.cloudflare/` | build 產物與產生的型別 | 不進 git；前端產物不在 `dist/` |
 | `tools/kanban/` | 治理看板 | http://127.0.0.1:4430 |

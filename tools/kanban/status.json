@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-29T22:50:32.360Z",
+  "updatedAt": "2026-12-29T22:54:48.451Z",
   "broken": [],
   "counts": {
-    "backlog": 34,
-    "blocked": 0,
+    "backlog": 33,
+    "blocked": 1,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
@@ -38,7 +38,32 @@
       "contentPreview": "【目標與範圍】首次使用時輸入存取金鑰並解鎖；驗證失效時重新要求輸入，之後回到原畫面。接續 TASK-006、TASK-010。\n\n【非目標】不做帳號或忘記金鑰流程。\n\n【驗收標準】每台裝置成功後不再詢問；可貼上金鑰；區分金鑰錯誤與無網路；離線時不阻擋閱讀已下載的書；金鑰不存入瀏覽器儲存空間。\n\n【驗證方法】元件測試，以及 iPhone 主畫面 app 實機檢查。\n\n【具體風險】身分驗證：若把金鑰留在網址、紀錄或瀏覽器儲存空間，可能外洩；判斷錯誤也可能把使用者鎖在離線書籍之外。"
     }
   ],
-  "blocked": [],
+  "blocked": [
+    {
+      "id": "TASK-002",
+      "title": "Cloudflare 資源與自動部署",
+      "stage": "blocked",
+      "epic": "專案設置",
+      "userStory": "技術骨架初始化",
+      "agent": "Claude",
+      "reviewers": [],
+      "blockedReason": "等待 Desmond 依 DEPLOY.md 第 1 到 6 步設定 Cloudflare 帳號、R2、API token 與 GitHub 環境。",
+      "progressNote": "本機部分完成。接手：確認首次部署後，把 D1 id 填進 cloudflare.config.ts 並執行 migration。部署後須實測：未帶 cookie 的 /api/usage 回 401；更換金鑰後舊 cookie 回 401、舊版本網址無法連線，且之後 CI 仍能部署；R2 無公開網址；測試失敗時不部署。完成前需架構、安全、測試審查與人工核准。",
+      "claimedAt": "2026-12-29T22:51:51.707Z",
+      "risk": "high",
+      "track": "backend",
+      "dependsOn": [],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
+    }
+  ],
   "ready": [],
   "nextClaim": null,
   "done": [
@@ -315,30 +340,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-002",
-      "title": "Cloudflare 資源與自動部署",
-      "stage": "backlog",
-      "epic": "專案設置",
-      "userStory": "技術骨架初始化",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "部署後須檢查（來自 TASK-006 審查）：未帶 cookie 的 /api/usage 回 401，回 500 代表金鑰設定錯誤；不能只看 /api/health。更換金鑰後舊 cookie 回 401，舊版本網址無法連線。回滾文件須寫明不可回滾到更換金鑰前的版本。",
-      "claimedAt": "",
-      "risk": "high",
-      "track": "backend",
-      "dependsOn": [],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】建立 D1、R2 與 Workers 設定，推送 main 後由 GitHub Actions 測試並部署；移除舊的 GitHub Pages 流程。接續 TASK-001。\n\n【非目標】不建立預覽環境，不設定自訂網域。\n\n【驗收標準】推送後正式網址可開啟且 /api/health 正常；測試失敗時不部署；R2 沒有公開存取；文件寫明回滾方式。\n\n【驗證方法】部署紀錄、正式網址檢查、R2 公開存取檢查。\n\n【具體風險】基礎設施＋密鑰：CI 會持有可改動 Cloudflare 資源的 API token，外洩或權限過大可刪除全部書籍；R2 若"
-    },
     {
       "id": "TASK-013",
       "title": "匯入架構基礎：流程、取消與錯誤",

@@ -1,0 +1,69 @@
+# 每次推送與 PR 都檢查；只有 main 通過檢查後才部署。設定步驟見 DEPLOY.md。
+# 儲存庫是公開的，執行紀錄任何人都看得到：網址與帳號 ID 放在 secret，讓 GitHub 自動遮蔽。
+name: 檢查與部署
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: 'false'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx cf deploy --prebuilt --dry-run
+
+  deploy:
+    needs: check
+    # 完成 DEPLOY.md 的設定後，才把 DEPLOY_ENABLED 設為 true
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 只有 main 能使用這個環境的 secret
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # 這個工作持有 token，不使用快取，避免執行到被竄改的內容
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx cf build
+      - name: 更新資料庫結構
+        run: |
+          id=$(jq -er '.env.DB.id' .cloudflare/output/v1/workers/default/worker.config.json)
+          npx cf d1 migrations apply "$id"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 部署
+        run: npx cf deploy --prebuilt --provision=false --tag "${GITHUB_SHA::7}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 檢查正式網址
+        run: bash .github/smoke.sh
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
