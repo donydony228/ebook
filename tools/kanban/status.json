@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-29T23:41:41.988Z",
+  "updatedAt": "2026-12-29T23:48:08.763Z",
   "broken": [],
   "counts": {
-    "backlog": 31,
+    "backlog": 30,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 14
+    "done": 15
   },
   "implementing": [],
   "verify": [],
@@ -407,6 +407,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】判斷 UTF-8、UTF-16、Big5 與 GB18030 編碼，並依 Markdown 標題或常見的「第 N 章」格式切分章節，輸出共用內容區塊。\n\n【非目標】不執行 Markdown 內的 HTML，不載入遠端圖片。\n\n【驗收標準】四種編碼的樣本不出現亂碼；沒有章節標題時全書仍可閱讀；內嵌 HTML 只當文字顯示。\n\n【驗證方法】各編碼、有無章節與內嵌 HTML 的單元測試。\n\n【具體風險】檔案處理：Markdown 可夾帶 HTML，若當成網頁內容輸出會造成腳本注入。"
+    },
+    {
+      "id": "TASK-017",
+      "title": "匯入畫面：拖放與批次",
+      "stage": "done",
+      "epic": "書籍匯入與解析",
+      "userStory": "電腦拖放與批次匯入",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-014、015 加入 parsers 後會自動可用，並須更新 src/import.ts 的 unsupported 文案；TASK-026 取代 src/main.ts 的書名清單。",
+      "claimedAt": "2026-12-29T23:44:21.135Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-016"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-匯入.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本（TXT、Markdown 與不支援的檔案混合）時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。"
     }
   ],
   "backlog": [
@@ -445,40 +473,14 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "2026-12-30 Desmond 核准調整：加入四種格式混合匯入的驗收，並依賴 014、017",
       "claimedAt": "",
       "risk": "high",
       "track": "frontend",
       "dependsOn": [
-        "TASK-013"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身分讀取或刪除雲端書籍；壓縮檔可能惡意膨脹耗盡記憶體。"
-    },
-    {
-      "id": "TASK-017",
-      "title": "匯入畫面：拖放與批次",
-      "stage": "backlog",
-      "epic": "書籍匯入與解析",
-      "userStory": "電腦拖放與批次匯入",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
+        "TASK-013",
         "TASK-014",
-        "TASK-015",
-        "TASK-016"
+        "TASK-017"
       ],
       "links": {
         "featureSpec": "",
@@ -488,7 +490,7 @@
         "verificationReport": "",
         "pr": ""
       },
-      "contentPreview": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本混合格式時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。"
+      "contentPreview": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限；四種格式混合一次匯入 10 本時逐本處理，一本失敗不影響其他本。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身"
     },
     {
       "id": "TASK-018",

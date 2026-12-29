@@ -1,0 +1,43 @@
+.library {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  height: 100dvh;
+}
+.library__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24) var(--space-20);
+  background: var(--color-surface);
+  overflow-y: auto;
+}
+.library__main {
+  padding: var(--space-32) var(--space-40);
+  overflow-y: auto;
+}
+.library__main ul {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .library {
+    display: block;
+    height: auto;
+  }
+  .library__side {
+    padding: calc(var(--safe-top) + var(--space-16)) var(--space-page) var(--space-16);
+  }
+  .library__main {
+    padding: var(--space-24) var(--space-page) calc(var(--safe-bottom) + var(--space-24));
+  }
+}
+/* 手機只閱讀，不提供匯入 */
+@media (max-width: 767px) and (pointer: coarse) {
+  .library .import,
+  .library .empty .btn {
+    display: none;
+  }
+}

@@ -3,7 +3,8 @@ import type { Book, BookContent, BookFormat } from '../shared/book';
 import { type createStorage, type FileName, StorageError } from './storage';
 
 const MESSAGES = {
-  unsupported: '不支援這種檔案。可匯入 PDF、EPUB、TXT 與 Markdown。',
+  // TASK-014、015 完成時加上 PDF 與 EPUB
+  unsupported: '不支援這種檔案。目前可匯入 TXT 與 Markdown。',
   unreadable: '無法讀取檔案。請確認檔案仍在原位置，且不是資料夾。',
   empty: '檔案裡沒有可閱讀的內容。',
   corrupt: '無法解析這個檔案，內容可能已損壞。',

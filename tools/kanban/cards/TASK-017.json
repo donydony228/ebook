@@ -1,24 +1,24 @@
 {
   "id": "TASK-017",
   "title": "匯入畫面：拖放與批次",
-  "content": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本混合格式時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。",
-  "stage": "backlog",
+  "content": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本（TXT、Markdown 與不支援的檔案混合）時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-014、015 加入 parsers 後會自動可用，並須更新 src/import.ts 的 unsupported 文案；TASK-026 取代 src/main.ts 的書名清單。",
+  "claimedAt": "2026-12-29T23:44:21.135Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.762Z",
+  "updatedAt": "2026-12-29T23:48:08.757Z",
   "epic": "書籍匯入與解析",
   "userStory": "電腦拖放與批次匯入",
   "track": "frontend",
   "dependsOn": [
-    "TASK-014",
-    "TASK-015",
     "TASK-016"
   ],
   "order": 17,
@@ -33,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-匯入.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -52,9 +52,16 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 150 項測試，新增 5 項瀏覽器測試（10 本混合、逐本處理、鍵盤操作、取消、離開前詢問、檔名只當文字）",
+      "實際頁面: 真實 Chrome 選取 10 個檔案，已匯入 6、失敗 3、取消 1，重新整理後 6 本仍在；各狀態截圖見 screen-spec",
+      "變異測試: 10 個變異抓到 9 個；另 1 個行為等價（已取消的項目再次進入流程仍為已取消）",
+      "build 確認 TXT 與 Markdown 解析器為獨立檔案，用到才載入"
+    ],
+    "findings": [
+      "[Claude] 自審：檔名與書名以純文字輸出；拖到視窗任何位置都會攔截，避免瀏覽器開啟檔案。"
+    ],
+    "residual": "PDF 與 EPUB 目前顯示不支援，四種格式混合的驗收依 2026-12-30 的核准移到 TASK-015。拖放以模擬事件測試，未以真實滑鼠從 Finder 拖曳。關閉分頁會中止未完成的匯入。書只存在這台裝置，雲端同步由後續任務完成。"
   },
   "comments": []
 }
