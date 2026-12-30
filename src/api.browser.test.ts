@@ -60,6 +60,8 @@ test('貼上金鑰後自動重送原請求，並回到原畫面', async () => {
 });
 
 test('金鑰不留在網址、cookie 或瀏覽器儲存空間', async () => {
+  // 其他測試檔可能同時建立資料庫，所以檢查有沒有開啟，而不是有沒有資料庫
+  const opened = vi.spyOn(indexedDB, 'open');
   const result = api('/api/usage');
   await enter(KEY);
   await result;
@@ -73,7 +75,8 @@ test('金鑰不留在網址、cookie 或瀏覽器儲存空間', async () => {
     calls.join(),
   ];
   expect(kept.join()).not.toContain(KEY);
-  expect(await indexedDB.databases()).toEqual([]);
+  expect(opened).not.toHaveBeenCalled();
+  opened.mockRestore();
 });
 
 test('區分空白、金鑰錯誤、無網路與伺服器錯誤，修正後可繼續', async () => {
