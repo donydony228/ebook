@@ -183,3 +183,16 @@
     background: var(--color-track);
   }
 }
+
+/* 閱讀外觀：選項少的兩兩並排，小螢幕上才看得到內文的變化 */
+.appearance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.appearance > * {
+  flex: 1 0 140px;
+}
+.appearance > :is(.slider, :first-child) {
+  flex-basis: 100%;
+}

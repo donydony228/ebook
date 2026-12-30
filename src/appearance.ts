@@ -4,6 +4,7 @@ import { button, h, openSheet, segmented, slider } from './ui';
 const KEY = 'appearance';
 const LIGHT_THEME = { light: '亮色', sepia: '護眼' };
 const THEME = { auto: '跟隨系統', ...LIGHT_THEME, dark: '暗色' };
+const FONT = { serif: 'var(--font-serif)', sans: 'var(--font-ui)' };
 const SIZE = { min: 16, max: 30 };
 const LEADING = { tight: '1.5', normal: '1.7', loose: '2' };
 const MARGIN = { narrow: '16px', normal: '28px', wide: '40px' };
@@ -12,6 +13,7 @@ export interface Appearance {
   theme: keyof typeof THEME;
   /** 跟隨系統且系統為淺色時使用 */
   lightTheme: keyof typeof LIGHT_THEME;
+  font: keyof typeof FONT;
   size: number;
   leading: keyof typeof LEADING;
   margin: keyof typeof MARGIN;
@@ -21,6 +23,7 @@ export interface Appearance {
 const DEFAULTS: Appearance = {
   theme: 'auto',
   lightTheme: 'light',
+  font: 'serif',
   size: 20,
   leading: 'normal',
   margin: 'normal',
@@ -34,12 +37,13 @@ export function loadAppearance(): Appearance {
   } catch {
     // 內容損壞，或瀏覽器不允許存取
   }
-  const { theme, lightTheme, size, leading, margin } = saved;
+  const { theme, lightTheme, font, size, leading, margin } = saved;
   const known = <T extends object>(table: T, key: unknown): key is keyof T =>
     typeof key === 'string' && Object.hasOwn(table, key);
   return {
     theme: known(THEME, theme) ? theme : DEFAULTS.theme,
     lightTheme: known(LIGHT_THEME, lightTheme) ? lightTheme : DEFAULTS.lightTheme,
+    font: known(FONT, font) ? font : DEFAULTS.font,
     size:
       Number.isInteger(size) && Number(size) >= SIZE.min && Number(size) <= SIZE.max
         ? Number(size)
@@ -56,9 +60,10 @@ let active = DEFAULTS;
 
 export function applyAppearance(appearance: Appearance) {
   active = appearance;
-  const { theme, lightTheme, size, leading, margin } = appearance;
+  const { theme, lightTheme, font, size, leading, margin } = appearance;
   const { style, dataset } = document.documentElement;
   dataset.theme = theme === 'auto' ? (systemDark().matches ? 'dark' : lightTheme) : theme;
+  style.setProperty('--reading-font', FONT[font]);
   style.setProperty('--reading-size', `${size}px`);
   style.setProperty('--reading-leading', LEADING[leading]);
   style.setProperty('--reading-margin', MARGIN[margin]);
@@ -73,7 +78,7 @@ export function startAppearance() {
 /** 開啟外觀面板；每次調整立即套用並保存，再觸發 onChange 讓內文重新排版。回傳關閉函式。 */
 export function openAppearance(onChange: () => void): () => void {
   let current = loadAppearance();
-  const controls = h('div', { className: 'sheet__body' });
+  const controls = h('div', { className: 'appearance' });
 
   function update(change: Partial<Appearance>) {
     current = { ...current, ...change };
@@ -113,6 +118,15 @@ export function openAppearance(onChange: () => void): () => void {
         },
       }),
       lightTheme,
+      segmented({
+        label: '字體',
+        value: current.font,
+        options: [
+          { value: 'serif', label: '明體' },
+          { value: 'sans', label: '黑體' },
+        ],
+        onChange: (font) => update({ font }),
+      }),
       slider({
         label: '字級',
         ...SIZE,

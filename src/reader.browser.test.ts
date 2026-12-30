@@ -793,8 +793,8 @@ function setSize(value: number) {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 const reading = () => {
-  const { fontSize, lineHeight, columnGap } = getComputedStyle(flowOf());
-  return { fontSize, lineHeight, columnGap };
+  const { fontFamily, fontSize, lineHeight, columnGap } = getComputedStyle(flowOf());
+  return { fontFamily, fontSize, lineHeight, columnGap };
 };
 
 test('調整外觀立即套用並停在同一句，不改變閱讀位置；可恢復預設', async () => {
@@ -806,11 +806,19 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   const text = long(200).slice(3000, 3008);
   const [, count] = pages();
   button('閱讀外觀').click();
+  choose('黑體');
+  expect(visibleText()).toContain(text);
   setSize(30);
   choose('鬆');
   choose('寬');
   await frame();
-  expect(reading()).toEqual({ fontSize: '30px', lineHeight: '60px', columnGap: '80px' });
+  expect(before.fontFamily).toContain('Songti TC');
+  expect(reading()).toEqual({
+    fontFamily: getComputedStyle(document.body).fontFamily,
+    fontSize: '30px',
+    lineHeight: '60px',
+    columnGap: '80px',
+  });
   expect(pages()[1]).toBeGreaterThan(count * 2);
   expect(visibleText()).toContain(text);
   expect(r.position()).toEqual(start);
@@ -818,6 +826,7 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(loadAppearance()).toEqual({
     theme: 'auto',
     lightTheme: 'light',
+    font: 'sans',
     size: 30,
     leading: 'loose',
     margin: 'wide',
@@ -831,7 +840,7 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(sheet()?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe('20');
   expect(
     [...document.querySelectorAll('dialog[open] label:has(:checked)')].map((l) => l.textContent),
-  ).toEqual(['跟隨系統', '亮色', '適中', '適中']);
+  ).toEqual(['跟隨系統', '亮色', '明體', '適中', '適中']);
 
   await userEvent.keyboard('{Escape}');
   expect(sheet()).toBeNull();
@@ -844,6 +853,7 @@ test('保存的外觀內容損壞時，只有無效的項目退回預設', () =>
   const defaults = {
     theme: 'auto',
     lightTheme: 'light',
+    font: 'serif',
     size: 20,
     leading: 'normal',
     margin: 'normal',
@@ -852,7 +862,7 @@ test('保存的外觀內容損壞時，只有無效的項目退回預設', () =>
     '{',
     'null',
     '3',
-    '{"theme":"x","lightTheme":"dark","size":99,"leading":"toString","margin":1}',
+    '{"theme":"x","lightTheme":"dark","font":"x","size":99,"leading":"toString","margin":1}',
   ]) {
     localStorage.setItem('appearance', bad);
     expect(loadAppearance()).toEqual(defaults);
@@ -862,14 +872,16 @@ test('保存的外觀內容損壞時，只有無效的項目退回預設', () =>
 });
 
 test.each([
-  [375, 667, 30, 'loose', 'wide'],
-  [375, 667, 16, 'tight', 'narrow'],
-  [667, 375, 30, 'loose', 'wide'],
+  [375, 667, 30, 'loose', 'wide', 'serif'],
+  [375, 667, 30, 'loose', 'wide', 'sans'],
+  [375, 667, 16, 'tight', 'narrow', 'serif'],
+  [375, 667, 16, 'tight', 'narrow', 'sans'],
+  [667, 375, 30, 'loose', 'wide', 'serif'],
 ] as const)(
-  '%i×%i、字級 %i：內文與多層清單不被裁切',
-  async (width, height, size, leading, margin) => {
+  '%i×%i、字級 %i（%s、%s、%s）：內文與多層清單不被裁切',
+  async (width, height, size, leading, margin, font) => {
     await page.viewport(width, height);
-    applyAppearance({ theme: 'light', lightTheme: 'light', size, leading, margin });
+    applyAppearance({ theme: 'light', lightTheme: 'light', font, size, leading, margin });
     const blocks: Block[] = [
       ...MIXED,
       { type: 'listItem', marker: '•', depth: 9, spans: [{ text: long(2) }] },

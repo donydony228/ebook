@@ -2,17 +2,19 @@
   "id": "TASK-040",
   "title": "字體選擇：黑體與明體",
   "content": "【目標與範圍】在外觀面板切換黑體與明體，使用裝置內建中文字體並設定替代順序。\n\n【非目標】不下載網路字體，不支援自行上傳字體。\n\n【驗收標準】iPhone 與電腦上兩種字體有明顯差異；切換後停在同一段落；不發出字體下載請求。\n\n【驗證方法】iPhone 與電腦截圖、網路請求檢查。\n\n【具體風險】未識別出高風險清單中的任一類；不載入外部資源。",
-  "stage": "backlog",
+  "stage": "verify",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "接手注意：375×667 的小螢幕上，外觀面板在「跟隨系統」時已佔滿 80% 高度，加入字體選項時需安排版面，讓內文仍看得到變化。",
-  "claimedAt": "",
+  "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 確認：外觀面板切換明體／黑體，內文筆畫應有明顯差異。若看起來相同，代表 iPhone 沒有可用的中文明體，須由人工決定是否改為內附字體（會改變本卡非目標）。",
+  "claimedAt": "2026-12-30T08:04:02.846Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T08:02:05.594Z",
+  "updatedAt": "2026-12-30T08:05:34.157Z",
   "epic": "閱讀外觀設定",
   "userStory": "字體選擇",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：190 項通過，擴充字體切換停在原句、最大與最小組合的黑體不裁切",
+      "WebKit 執行 reader 與 ui 測試：48 項通過",
+      "npm run lint、typecheck、build：通過",
+      "正式 build：Mac 的 Chrome 實際使用 Songti TC 與 PingFang TC；WebKit 與 Chrome 的字體下載請求皆為 0；截圖 mockups/reader-字體-*.png"
+    ],
+    "findings": [
+      "Apple 字體清單（developer.apple.com/fonts/system-fonts）把 iOS 的 Songti TC 標為可下載而非系統字體；但 PingFang TC 也有相同標記，無法據此斷定，須看實機",
+      "外觀面板改為部分選項並排，高度由 538 降為 454 px"
+    ],
+    "residual": "驗收標準「iPhone 上兩種字體有明顯差異」尚未驗證，且有不成立的可能。未在 Windows 檢查。"
   },
   "comments": []
 }
