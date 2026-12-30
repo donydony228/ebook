@@ -34,6 +34,7 @@
 | `src/import-panel.ts` | 拖放區與逐本匯入進度 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-匯入.md` |
 | `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | PDF 與 EPUB 由 TASK-014、015 加入 |
 | `src/reader.ts` | 分頁閱讀畫面，以及頁面與閱讀位置的換算 | 規則見 `ai/artifacts/專案設置/screen-spec-閱讀.md` |
+| `src/toc.ts` | 目錄面板與目前章節的判斷 | 規則見同一份畫面規格 |
 | `src/progress.ts` | 全書百分比與閱讀位置的寫入順序 | 百分比只依字數計算，各裝置一致 |
 | `src/storage.ts` | 裝置端書庫（IndexedDB） | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |

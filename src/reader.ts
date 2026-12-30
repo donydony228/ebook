@@ -2,6 +2,7 @@ import type { Block, Book, BookContent, Position } from '../shared/book';
 import { progressScale, textLength } from './progress';
 import './reader.css';
 import type { createStorage } from './storage';
+import { openToc } from './toc';
 import { button, h, toast } from './ui';
 
 export type TextPosition = Extract<Position, { kind: 'text' }>;
@@ -62,14 +63,24 @@ export function reader(options: {
     iconOnly: true,
     onClick: options.onClose,
   });
+  let closeToc: (() => void) | undefined;
+  const contents = button({
+    label: '目錄',
+    icon: 'list',
+    iconOnly: true,
+    onClick: () => {
+      closeToc = openToc({ toc: content.toc, position: anchor, onSelect });
+    },
+  });
   const previous = button({ label: '上一頁', onClick: prev });
   const following = button({ label: '下一頁', onClick: next });
   // 收起時只是看不見：朗讀仍讀得到，用 Tab 移進去也會顯示
   const bar = h(
     'div',
     { className: 'reader__bar', role: 'toolbar', ariaLabel: '閱讀工具列' },
-    back,
     barLabel,
+    back,
+    contents,
     previous,
     following,
   );
@@ -85,6 +96,9 @@ export function reader(options: {
       ? Math.floor((rect.left - flow.getBoundingClientRect().left + gap() / 2) / pageStep())
       : undefined;
 
+  /** 共用一個：WebKit 會追蹤每個未回收的 Range，翻很多頁後會拖慢所有 DOM 操作 */
+  const range = document.createRange();
+
   /** 某個字所在的頁；沒有顯示寬度的字（如被合併的空白）往後找 */
   function pageOfCharacter(block: Element, offset: number): number | undefined {
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
@@ -92,7 +106,6 @@ export function reader(options: {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const length = node.nodeValue?.length ?? 0;
       for (let i = Math.max(0, offset - before); i < length; i++) {
-        const range = document.createRange();
         range.setStart(node, i);
         range.setEnd(node, i + 1);
         const found = pageAt(range.getClientRects()[0]);
@@ -238,11 +251,21 @@ export function reader(options: {
     layout();
   }
 
+  function jump(position: TextPosition) {
+    goTo(position);
+    moved();
+  }
+
   // ---- 操作 ----
 
   function showBar(open: boolean) {
     if (!open && bar.contains(document.activeElement)) view.focus();
     bar.classList.toggle('is-open', open);
+  }
+  function onSelect(target: TextPosition) {
+    view.focus(); // Safari 點按鈕時不會移動焦點，關閉目錄後焦點不在內文
+    showBar(false);
+    jump(target);
   }
   function turn(direction: 'next' | 'prev') {
     showBar(false);
@@ -325,13 +348,11 @@ export function reader(options: {
     el,
     next,
     prev,
-    goTo(position: TextPosition) {
-      goTo(position);
-      moved();
-    },
+    goTo: jump,
     position: (): TextPosition => ({ ...anchor }),
     focus: () => view.focus(),
     destroy() {
+      closeToc?.(); // 目錄開著時也可能用返回手勢離開
       resized.disconnect();
       document.removeEventListener('keydown', onKey);
       releaseImages();

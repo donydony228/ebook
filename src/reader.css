@@ -114,6 +114,7 @@
   inset: auto var(--space-12) calc(var(--safe-bottom) + var(--space-8));
   z-index: var(--z-toolbar);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
   max-width: 480px;
@@ -132,5 +133,43 @@
   pointer-events: none;
 }
 .reader__bar .reader__label {
-  flex: 1;
+  flex: 1 0 100%;
+  justify-content: center;
+  padding: var(--space-4) var(--space-12) 0;
+}
+.reader__bar .btn--icon + .btn:not(.btn--icon) {
+  margin-left: auto;
+}
+
+/* 目錄 */
+.toc {
+  padding: 0;
+  list-style: none;
+}
+.toc__item {
+  width: 100%;
+  min-height: var(--tap-size);
+  /* 層級再深也留得下標題的空間 */
+  padding: var(--space-8) var(--space-12);
+  padding-left: calc(var(--space-12) + min(var(--depth), 5) * var(--space-20));
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: start;
+  outline-offset: -3px; /* 外框畫在內側，第一項才不會被面板標題列蓋住 */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.toc__item[aria-current] {
+  background: var(--color-muted);
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+.toc__item:active {
+  background: var(--color-track);
+}
+@media (hover: hover) {
+  .toc__item:hover {
+    background: var(--color-track);
+  }
 }

@@ -95,11 +95,12 @@ function visibleText(): string {
     document.querySelector('.reader__flow') as Element,
     NodeFilter.SHOW_TEXT,
   );
+  // 共用一個 Range：WebKit 會追蹤每個未回收的 Range，累積上萬個會拖慢之後的 DOM 操作
+  const range = document.createRange();
   let text = '';
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const value = node.nodeValue ?? '';
     for (let i = 0; i < value.length; i++) {
-      const range = document.createRange();
       range.setStart(node, i);
       range.setEnd(node, i + 1);
       const r = range.getClientRects()[0];
@@ -206,9 +207,7 @@ test('很長的章名不會撐寬畫面', async () => {
   expect(last?.getBoundingClientRect().right).toBeLessThanOrEqual(375);
   const count = document.querySelector('.reader__bar .reader__label :last-child') as HTMLElement;
   expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth || count.offsetWidth);
-  expect(count.getBoundingClientRect().right).toBeLessThan(
-    document.querySelectorAll('button')[1]?.getBoundingClientRect().left ?? 0,
-  );
+  expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(375);
 });
 
 test('從指定位置開啟；位置失效時退到同章開頭', async () => {
@@ -535,4 +534,134 @@ test('只有一頁的書，繼續翻頁時視為讀完', async () => {
   const r = await open(contentOf([p('只有一頁')]), { onMove });
   r.next();
   expect(onMove.mock.lastCall?.[1]).toBe(1);
+});
+
+// ---- 目錄 ----
+
+const at = (chapter: number, block = 0, offset = 0): TextPosition => ({
+  kind: 'text',
+  chapter,
+  block,
+  offset,
+});
+const button = (name: string) =>
+  document.querySelector(`.reader [aria-label="${name}"]`) as HTMLButtonElement;
+const sheet = () => document.querySelector<HTMLDialogElement>('dialog[open]');
+const items = () => [...document.querySelectorAll<HTMLButtonElement>('dialog[open] .toc__item')];
+const current = () =>
+  [...document.querySelectorAll('dialog[open] .toc__item[aria-current]')].map((i) => i.textContent);
+
+test('目錄標示目前章節，點選後跳到標題並收起工具列', async () => {
+  await page.viewport(390, 844);
+  const onMove = vi.fn();
+  const content: BookContent = {
+    ...contentOf(
+      [p('序')],
+      [heading('上卷'), heading('第一回'), p(long(100)), heading('第二回'), p(long(100))],
+      [heading('下卷')],
+    ),
+    // 順序與內文不同也能判斷
+    toc: [
+      { title: '下卷', depth: 0, target: at(2) },
+      { title: '上卷', depth: 0, target: at(1) },
+      { title: '<b>第一回</b>', depth: 1, target: at(1, 1) },
+      { title: '第二回', depth: 9, target: at(1, 3) },
+    ],
+  };
+  const r = await open(content, { onMove });
+  button('目錄').click();
+  expect(current()).toEqual([]); // 還沒到第一個標題
+  expect(items()[2]?.textContent).toBe('<b>第一回</b>');
+  const [one, , two, deep] = items().map((i) => Number.parseFloat(getComputedStyle(i).paddingLeft));
+  expect(two).toBeGreaterThan(one as number);
+  expect(deep).toBeLessThan(150);
+  for (const i of items()) expect(i.offsetHeight).toBeGreaterThanOrEqual(44);
+  items()[3]?.click();
+  expect(sheet()).toBeNull();
+  expect(barOpen()).toBe(false);
+  expect(document.activeElement?.className).toBe('reader__view');
+  expect(r.position()).toEqual(at(1, 3));
+  expect(visibleText()).toContain('第二回');
+  expect(onMove).toHaveBeenCalledOnce();
+  expect(onMove.mock.lastCall?.[0]).toEqual(at(1, 3));
+  button('目錄').click();
+  expect(current()).toEqual(['第二回']);
+  sheet()?.close();
+  r.next();
+  button('目錄').click();
+  expect(current()).toEqual(['第二回']); // 標題在前一頁
+  sheet()?.close();
+  r.goTo(at(1));
+  button('目錄').click();
+  expect(current()).toEqual(['上卷']);
+  sheet()?.close();
+  r.goTo(at(2));
+  button('目錄').click();
+  expect(current()).toEqual(['下卷']);
+});
+
+test('位置相同的上下層標題，標示較深的一層', async () => {
+  await open({
+    ...contentOf([p('甲')]),
+    toc: [
+      { title: '卷', depth: 0, target: at(0) },
+      { title: '回', depth: 1, target: at(0) },
+    ],
+  });
+  button('目錄').click();
+  expect(current()).toEqual(['回']);
+});
+
+test('長目錄捲到目前章節，標題列固定；Esc 關閉且不影響閱讀器', async () => {
+  await page.viewport(390, 844);
+  const count = 3000;
+  await open(
+    {
+      ...contentOf(...Array.from({ length: count }, (_, i) => [heading(`第${i}回`)])),
+      toc: Array.from({ length: count }, (_, i) => ({
+        title: `第${i}回`,
+        depth: 0,
+        target: at(i),
+      })),
+    },
+    { position: at(2000) },
+  );
+  const start = performance.now();
+  button('目錄').click();
+  const opened = performance.now() - start;
+  console.info(`開啟 ${count} 項目錄 ${Math.round(opened)} ms`);
+  expect(opened).toBeLessThan(1000);
+  const dialog = sheet() as HTMLDialogElement;
+  await Promise.all(dialog.getAnimations().map((a) => a.finished));
+  expect(document.activeElement?.textContent).toBe('第2000回');
+  const box = dialog.getBoundingClientRect();
+  const row = document.activeElement?.getBoundingClientRect() as DOMRect;
+  expect(Math.abs((row.top + row.bottom) / 2 - (box.top + box.bottom) / 2)).toBeLessThan(60);
+  const close = dialog.querySelector('[aria-label="關閉"]') as HTMLElement;
+  expect(close.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top);
+  expect(close.getBoundingClientRect().bottom).toBeLessThan(row.top);
+
+  // 往回移動焦點時不會被標題列蓋住
+  for (let i = 1999; i >= 1988; i--) {
+    items()[i]?.focus();
+    // WebKit 稍後才捲動
+    await vi.waitFor(() =>
+      expect(items()[i]?.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        close.getBoundingClientRect().bottom,
+      ),
+    );
+  }
+
+  await userEvent.keyboard('{Escape}');
+  expect(sheet()).toBeNull();
+  expect(barOpen()).toBe(true);
+  expect(labelText()).toMatch(/^章2001/);
+});
+
+test('沒有目錄時說明原因；離開閱讀器時一併關閉', async () => {
+  const r = await open(contentOf([p('甲')]));
+  button('目錄').click();
+  expect(sheet()?.textContent).toContain('這本書沒有目錄');
+  r.destroy();
+  expect(sheet()).toBeNull();
 });

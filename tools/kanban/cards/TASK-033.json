@@ -2,17 +2,19 @@
   "id": "TASK-033",
   "title": "目錄與章節跳轉",
   "content": "【目標與範圍】開啟章節目錄、標示目前章節，並點選跳轉；支援多層目錄。\n\n【非目標】不編輯目錄。\n\n【驗收標準】跳轉位置正確；長目錄開啟時捲到目前章節；沒有目錄的書顯示合理說明；可用鍵盤關閉。\n\n【驗證方法】多層、超長與無目錄的測試與截圖。\n\n【具體風險】未識別出高風險清單中的任一類；目錄標題以文字輸出。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "目錄與跳轉完成",
+  "claimedAt": "2026-12-30T06:24:12.142Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.827Z",
+  "updatedAt": "2026-12-30T06:30:52.215Z",
   "epic": "閱讀器",
   "userStory": "目錄跳轉",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,20 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：177 項通過",
+      "WebKit 執行 reader 與 ui 測試：35 項通過",
+      "npm run lint、typecheck、build：通過",
+      "12 個變異全部被測試抓到（目錄邏輯、面板樣式、焦點與關閉）"
+    ],
+    "findings": [
+      "真實書籍（紅樓夢 121 項、多層 Markdown、沒有章節的 TXT）在 WebKit 375、390、844 寬與 Chrome 1200 寬檢查跳轉、目前章節、Esc、返回與重開，截圖 mockups/reader-目錄*.png",
+      "3000 項目錄開啟約 0.1 秒（電腦上的 WebKit）",
+      "修正：WebKit 會追蹤未回收的 Range，連翻 1500 頁後開目錄由 104 變 361 ms、翻頁由 0.3 變 1.1 ms；改為共用一個 Range 後維持 0.3 ms 與約 100 ms",
+      "修正：Safari 點按鈕不移動焦點，跳轉後改為明確移回內文",
+      "工具列改為兩排：章名獨立一排，符合已核准版面，並留出 TASK-036、037 的位置"
+    ],
+    "residual": "尚未在實體 iPhone 上操作。目錄標示以頁面第一個字為準，標題在頁面中段時翻到下一頁才換。指向 PDF 原頁的目錄項目不顯示，由 TASK-035 處理。"
   },
   "comments": []
 }
