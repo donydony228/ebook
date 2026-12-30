@@ -56,6 +56,8 @@ export function createSync(options: {
   onApplied?: () => void;
   /** 收到雲端的進度，包含這台裝置自己送出的 */
   onProgress?: (progress: Progress) => void;
+  /** 已下載其他裝置更換的封面 */
+  onCover?: (bookId: string) => void;
 }) {
   const { storage, senders } = options;
   let running: Promise<void> | undefined;
@@ -83,6 +85,7 @@ export function createSync(options: {
     }
     await storage.finishChange(change, accepted);
     if (accepted?.book) options.onApplied?.(); // 可能是其他裝置較新的修改
+    if (accepted?.cover) options.onCover?.(change.bookId);
     if (accepted?.progress) options.onProgress?.(accepted.progress);
   }
 

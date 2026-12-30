@@ -269,7 +269,7 @@ test('進度以最後閱讀的裝置為準，時鐘不準也能接續', async ()
 // ---- 兩台裝置完整同步 ----
 
 /** 在 node 執行完整的同步流程，只補上缺少的瀏覽器功能 */
-function online(storage: ReturnType<typeof device>) {
+function online(storage: ReturnType<typeof device>, onCover?: (id: string) => void) {
   vi.stubGlobal('addEventListener', () => {});
   vi.stubGlobal('document', { addEventListener: () => {} });
   vi.stubGlobal('navigator', { locks: { request: (_: string, run: () => unknown) => run() } });
@@ -282,13 +282,15 @@ function online(storage: ReturnType<typeof device>) {
       progress: progressSender(storage),
       cover: coverFetcher(storage),
     },
+    onCover,
   });
   return sync.run;
 }
 async function pair() {
   const book = newBook();
   const [a, b] = [device(), device()];
-  const [syncA, syncB] = [online(a), online(b)];
+  const covers: string[] = [];
+  const [syncA, syncB] = [online(a), online(b, (id) => covers.push(id))];
   await a.saveBook(book, content, FILES);
   await syncA();
   await syncB();
@@ -297,6 +299,7 @@ async function pair() {
   const cover = async (s: typeof a) => (await s.getFile(book.id, 'cover'))?.text();
   expect(await find(b)).toEqual(book);
   expect(await cover(b)).toBe('封面'); // 還沒下載整本，也先有封面
+  expect(covers).toContain(book.id);
   for (const s of [a, b]) expect(await s.listChanges()).toEqual([]);
   sent = [];
   return { id: book.id, a, b, syncA, syncB, find, cover };

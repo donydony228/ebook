@@ -2,17 +2,19 @@
   "id": "TASK-026",
   "title": "書架瀏覽",
   "content": "【目標與範圍】依 S5 定案版面顯示封面、書名、作者、進度與下載狀態，預設以最近閱讀排序。\n\n【非目標】不做搜尋、編輯與刪除。\n\n【驗收標準】沒有封面時有替代樣式；空書庫引導使用者到電腦匯入；200 本書時捲動仍順暢；涵蓋載入與錯誤狀態。\n\n【驗證方法】元件測試、200 本假資料檢查、手機與電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；書名一律以文字輸出，避免腳本注入。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-021、023 交接：封面已會自動下載到裝置，包含尚未下載整本的書，用 storage.getFile(id, 'cover') 讀取；封面下載完成目前不會觸發 onApplied，書架須自行更新。下載流程在 main.ts 的 download()。",
-  "claimedAt": "",
+  "progressNote": "完成。書架依 S5 版面顯示封面、書名、作者、進度與下載狀態。搜尋、編輯、刪除由 TASK-027、029、030 處理。",
+  "claimedAt": "2026-12-30T10:08:36.951Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T10:07:25.103Z",
+  "updatedAt": "2026-12-30T10:15:06.630Z",
   "epic": "書庫管理",
   "userStory": "書架瀏覽",
   "track": "frontend",
@@ -42,11 +44,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -61,9 +63,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm run check：320 項測試、型別、lint、build 通過",
+      "WebKit：書架 8 項通過",
+      "201 本書捲動 90 格：手機尺寸 WebKit 中位數 17、最長 35 毫秒；電腦 Chrome 中位數 17、最長 19 毫秒",
+      "開書後返回：捲動位置與焦點不變（WebKit、Chrome）",
+      "突變測試 12 項全部抓到",
+      "截圖：ai/artifacts/專案設置/mockups/shelf-*.png；另檢查米色與深色主題、載入、錯誤與長書名"
+    ],
+    "findings": [
+      "修正：手機的錯誤畫面沒有「重新載入」按鈕",
+      "修正：替代封面的長書名在邊緣切掉半個字"
+    ],
+    "residual": "未在 iPhone 實機測試。核准的版面沒有作者，依任務卡在書名下加一行。"
   },
   "comments": []
 }

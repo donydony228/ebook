@@ -99,6 +99,7 @@
 | 進度條 | `progressBar` | 有數值、進度未知 | accent、track | S4 |
 | 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
 | 匯入面板 | `importPanel`（`src/import-panel.ts`，只用於書庫，不在展示頁） | 拖放區：預設、滑過、按下、焦點、拖曳中；每本：等候、進行、完成、失敗、取消 | border、accent、muted、danger、radius-card | TASK-017 |
+| 書架 | `shelf`（`src/shelf.ts`，只用於書庫，不在展示頁） | 載入中、沒有書、錯誤；每本：預設、滑過、按下、焦點、未讀、進度、讀完、未下載、下載中；沒有封面時以書名直排加六種固定配色替代 | radius-cover、shadow-cover、shadow-float、font-serif、各色階 | TASK-026 |
 | 載入佔位 | `.skeleton` | 載入中；減少動態時不閃動。外層標示 `aria-busy` | muted、radius-cover | S5 |
 
 - 人工核准：Desmond／2026-12-29

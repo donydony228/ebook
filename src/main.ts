@@ -6,6 +6,7 @@ import { importPanel } from './import-panel';
 import { parsers } from './parsers';
 import { latestWriter, remoteProgress } from './progress';
 import { reader } from './reader';
+import { shelf } from './shelf';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
 import {
@@ -16,7 +17,7 @@ import {
   editSender,
   progressSender,
 } from './transfer';
-import { button, emptyState, h, progressBar, toast } from './ui';
+import { button, emptyState, h, toast } from './ui';
 import './library.css';
 import type { Book, Progress } from '../shared/book';
 
@@ -26,7 +27,6 @@ if (!app) throw new Error('找不到 #app');
 startAppearance();
 
 const storage = createStorage();
-const main = h('div', { className: 'library__main' });
 const sync = createSync({
   storage,
   senders: {
@@ -41,6 +41,7 @@ const sync = createSync({
     closeDeleted?.();
   },
   onProgress: (progress) => receive?.(progress),
+  onCover: (bookId) => books.refreshCover(bookId),
 });
 /** 正在閱讀時，處理雲端送來的進度 */
 let receive: ((progress: Progress) => void) | undefined;
@@ -64,69 +65,52 @@ const panel = importPanel({
     syncNow();
   },
 });
-/** 正在下載的書與它的進度列 */
-const downloads = new Map<string, ReturnType<typeof progressBar>>();
+const touch = matchMedia('(max-width: 767px) and (pointer: coarse)');
+const books = shelf({
+  storage,
+  onOpen: ({ book, downloaded }) => (downloaded ? openBook(book) : download(book)),
+  empty: () =>
+    emptyState({
+      icon: 'book',
+      title: '還沒有書',
+      ...(touch.matches
+        ? { body: '在電腦匯入書籍後，會自動出現在這裡。' }
+        : {
+            body: '把書檔拖到這裡，或從電腦選擇檔案。',
+            action: button({ label: '選擇檔案', variant: 'primary', onClick: panel.choose }),
+          }),
+    }),
+});
 const library = h(
   'div',
   { className: 'library' },
   h('div', { className: 'library__side' }, h('h1', {}, '書庫'), panel.el),
-  main,
+  h('main', { className: 'library__main' }, books.el),
 );
 app.append(library);
 showBooks();
 
-// 暫時只列書名，供確認匯入結果；書架由 TASK-026 取代。
 async function showBooks() {
   try {
-    const books = (await storage.listBooks()).sort((a, b) => b.book.addedAt - a.book.addedAt);
-    main.replaceChildren(
-      books.length
-        ? h(
-            'ul',
-            { attrs: { role: 'list' } },
-            ...books.map(({ book, downloaded }) =>
-              h(
-                'li',
-                {},
-                downloads.get(book.id)?.el ??
-                  button({
-                    label: downloaded ? book.title : `${book.title}（尚未下載）`,
-                    onClick: () => (downloaded ? openBook(book) : download(book)),
-                  }),
-              ),
-            ),
-          )
-        : emptyState({
-            icon: 'book',
-            title: '還沒有書',
-            body: '在電腦匯入的書會出現在這裡。',
-            action: button({ label: '選擇檔案', variant: 'primary', onClick: panel.choose }),
-          }),
-    );
+    books.show(await storage.listBooks());
   } catch {
-    main.replaceChildren(
-      emptyState({
-        icon: 'warning',
-        title: '無法載入書庫',
-        body: '請重新載入後再試一次。',
-        action: button({ label: '重新載入', onClick: () => location.reload() }),
-      }),
-    );
+    books.fail();
   }
 }
 
+/** 正在下載的書 */
+const downloading = new Set<string>();
 /** 下載完成後直接開啟；期間已開始看別本書時不打斷 */
 async function download(book: Book) {
-  if (downloads.has(book.id)) return;
-  const bar = progressBar(`正在下載 ${book.title}`, 0);
-  downloads.set(book.id, bar);
-  showBooks();
+  if (downloading.has(book.id)) return;
+  downloading.add(book.id);
+  books.setDownload(book.id, 0);
   try {
-    await downloadBook(storage, book.id, { onProgress: bar.setValue });
-    downloads.delete(book.id);
+    await downloadBook(storage, book.id, {
+      onProgress: (fraction) => books.setDownload(book.id, fraction),
+    });
     if (!library.hidden) await openBook(book);
   } catch (error) {
-    downloads.delete(book.id);
     const code = error instanceof ApiFailure || error instanceof StorageError ? error.code : '';
     if (code === 'deleted') await storage.dropBook(book.id).catch(() => {});
     const messages: Partial<Record<typeof code, string>> = {
@@ -145,6 +129,8 @@ async function download(book: Book) {
         : { label: code === 'unauthorized' ? '解鎖' : '再試一次', onClick: retry },
     );
   } finally {
+    downloading.delete(book.id);
+    books.setDownload(book.id, undefined);
     showBooks();
   }
 }
@@ -155,7 +141,6 @@ async function openBook(book: Book) {
     storage.getProgress(book.id),
   ]).catch(() => []);
   if (!content) return toast('無法開啟這本書。請重新載入後再試一次。');
-  const opener = document.activeElement;
   let warned = false;
   // 每次翻頁都寫入：iPhone 關閉 app 時不保證有機會補存
   const save = latestWriter(storage.saveProgress, () => {
@@ -209,7 +194,7 @@ async function openBook(book: Book) {
       document.removeEventListener('visibilitychange', onResume);
       syncNow();
       library.hidden = false;
-      if (opener instanceof HTMLElement) opener.focus();
+      showBooks().then(() => books.focus(book.id));
     },
     { once: true },
   );

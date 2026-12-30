@@ -33,7 +33,3 @@
 ## 設計系統對照
 
 重用 `button`、`progressBar`、`emptyState`、`icon`。新增「匯入面板」並登記於 inventory，沒有新增 token。
-
-## 暫時內容
-
-右側只列出書名，由 TASK-026 的書架取代。
