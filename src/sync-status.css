@@ -1,0 +1,41 @@
+.sync {
+  align-self: start;
+  margin-top: auto;
+  padding: var(--space-8);
+  margin-inline: calc(-1 * var(--space-8));
+  background: none;
+  color: var(--color-text-sub);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+}
+.sync .icon {
+  width: 20px;
+  height: 20px;
+}
+.sync--failed,
+.sync--locked {
+  color: var(--color-danger);
+}
+.sync-list {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sync-list:empty {
+  display: none;
+}
+.sync-list b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .sync {
+    margin-block: 0;
+  }
+  .library .import {
+    order: 1;
+    width: 100%;
+  }
+}

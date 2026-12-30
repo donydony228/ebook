@@ -2,17 +2,19 @@
   "id": "TASK-024",
   "title": "同步狀態顯示",
   "content": "【目標與範圍】顯示離線、同步中、已同步與失敗，並可查看原因與手動重試。\n\n【非目標】不做詳細的同步歷史紀錄。\n\n【驗收標準】狀態與佇列實際情況一致；閱讀時不干擾；不只用顏色區分狀態。\n\n【驗證方法】各狀態的元件測試與手機、電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅讀取佇列狀態並觸發既有重試。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。書庫顯示同步狀態，點開可看原因、重試或解鎖。",
+  "claimedAt": "2026-12-30T10:21:39.996Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.786Z",
+  "updatedAt": "2026-12-30T10:25:36.030Z",
   "epic": "雲端同步",
   "userStory": "斷線補傳與同步狀態",
   "track": "frontend",
@@ -31,11 +33,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "完整測試 326 項、型別、lint、build 通過",
+      "WebKit：同步狀態、同步、書架共 31 項通過（之後只簡化一處判斷，未重跑 WebKit）",
+      "手機尺寸 WebKit 與電腦 Chrome 以模擬伺服器走過：已同步、雲端已滿、重試、離線、同步中、需要解鎖；閱讀時不顯示",
+      "突變測試：11 項中 1 項存活，證實是多餘判斷並移除；其餘抓到，逾時的 2 項補強後重跑也抓到",
+      "截圖：ai/artifacts/專案設置/mockups/sync-*.png；另檢查深色主題"
+    ],
+    "findings": [
+      "修正：取得雲端變更時伺服器出錯，原本回報 idle，會誤顯示已同步；新增 failed 狀態",
+      "修正：從下載提示解鎖後，同步沒有接著執行",
+      "修正：面板打開瞬間內容空白"
+    ],
+    "residual": "未在 iPhone 實機測試。核准的手機版面沒有同步狀態，放在標題列右側。"
   },
   "comments": []
 }

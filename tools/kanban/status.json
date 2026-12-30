@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T10:15:06.635Z",
+  "updatedAt": "2026-12-30T10:25:36.034Z",
   "broken": [],
   "counts": {
-    "backlog": 11,
+    "backlog": 10,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 34
+    "done": 35
   },
   "implementing": [],
   "verify": [],
@@ -683,6 +683,34 @@
       "contentPreview": "【目標與範圍】把書名、作者、封面與刪除變更加入佇列，並套用其他裝置的變更。\n\n【非目標】不做編輯與刪除的畫面（見 TASK-029、TASK-030）。\n\n【驗收標準】任一裝置的修改會反映到另一台；離線刪除於連線後生效；已刪除的書不會因舊裝置上線而復活。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線編輯與刪除衝突。\n\n【具體風險】檔案處理：錯誤套用刪除標記，會移除裝置上仍需要的書。"
     },
     {
+      "id": "TASK-024",
+      "title": "同步狀態顯示",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "斷線補傳與同步狀態",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。書庫顯示同步狀態，點開可看原因、重試或解鎖。",
+      "claimedAt": "2026-12-30T10:21:39.996Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-018"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】顯示離線、同步中、已同步與失敗，並可查看原因與手動重試。\n\n【非目標】不做詳細的同步歷史紀錄。\n\n【驗收標準】狀態與佇列實際情況一致；閱讀時不干擾；不只用顏色區分狀態。\n\n【驗證方法】各狀態的元件測試與手機、電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅讀取佇列狀態並觸發既有重試。"
+    },
+    {
       "id": "TASK-026",
       "title": "書架瀏覽",
       "stage": "done",
@@ -1028,32 +1056,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-024",
-      "title": "同步狀態顯示",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "斷線補傳與同步狀態",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-018"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】顯示離線、同步中、已同步與失敗，並可查看原因與手動重試。\n\n【非目標】不做詳細的同步歷史紀錄。\n\n【驗收標準】狀態與佇列實際情況一致；閱讀時不干擾；不只用顏色區分狀態。\n\n【驗證方法】各狀態的元件測試與手機、電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅讀取佇列狀態並觸發既有重試。"
-    },
     {
       "id": "TASK-025",
       "title": "雙裝置同步端到端驗證",

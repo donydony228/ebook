@@ -136,7 +136,7 @@ test('離線時的變更留在佇列，重新開啟 app 後依序送出最新的
   ]);
   expect(server.stored.get('/api/books/a/progress')).toBe('9');
   expect(await keys(second.storage)).toEqual([]);
-  expect(second.states).toEqual(['running', 'idle']);
+  expect([...new Set(second.states)]).toEqual(['running', 'idle']);
 });
 
 test('恢復連線時自動補傳', async () => {
@@ -390,4 +390,18 @@ test('還沒有對應功能的變更留在佇列，不發出請求', async () =>
   await sync.run();
   expect(server.received).toEqual([]);
   expect(await keys(storage)).toEqual(['book:a']);
+});
+
+test('雲端暫時無法處理時回報失敗，不會誤報已同步；每送完一筆就通知', async () => {
+  const { storage, sync, states } = open();
+  await save(storage);
+  await save(storage, 'b');
+  const real = fetch;
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+    path.startsWith('/api/changes')
+      ? Response.json({ error: 'internal' }, { status: 500 })
+      : real(path, init),
+  );
+  await sync.run();
+  expect(states).toEqual(['running', 'running', 'running', 'failed']);
 });

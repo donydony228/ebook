@@ -3,8 +3,8 @@ import type { Progress } from '../shared/book';
 import { ApiFailure, api } from './api';
 import type { Accepted, Change, ChangeKind, createStorage } from './storage';
 
-/** offline、locked：全部暫停，等待連線或解鎖 */
-export type SyncState = 'idle' | 'running' | 'offline' | 'locked';
+/** offline、locked：全部暫停，等待連線或解鎖。failed：伺服器暫時無法處理，稍後自動重試 */
+export type SyncState = 'idle' | 'running' | 'offline' | 'locked' | 'failed';
 
 /**
  * 送出一種變更：讀取最新的本機資料後呼叫 API，失敗時讓 ApiFailure 直接拋出。
@@ -107,6 +107,7 @@ export function createSync(options: {
       if (stopped || !next || !sender) return;
       // 送出期間持續有新變更（例如正在翻頁）時，留到下一輪，才不會停不下來
       await send(next, sender);
+      options.onState?.('running'); // 剩餘數量變了
       if (next.kind === 'progress') waiting.add(next.bookId);
     }
   }
@@ -139,7 +140,7 @@ export function createSync(options: {
       const code = error instanceof ApiFailure ? error.code : 'internal';
       if (code === 'unauthorized') state = 'locked';
       else {
-        if (code === 'offline') state = 'offline';
+        state = code === 'offline' ? 'offline' : 'failed';
         delay = backoff(failures++);
       }
     }

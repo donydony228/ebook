@@ -9,6 +9,7 @@ import { reader } from './reader';
 import { shelf } from './shelf';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
+import { syncStatus } from './sync-status';
 import {
   bookUploader,
   coverFetcher,
@@ -36,6 +37,7 @@ const sync = createSync({
     progress: progressSender(storage),
     cover: coverFetcher(storage),
   },
+  onState: (state) => status.setState(state),
   onApplied: () => {
     showBooks();
     closeDeleted?.();
@@ -57,6 +59,7 @@ function syncNow() {
   soon = undefined;
   sync.run();
 }
+const status = syncStatus({ storage, sync, unlock });
 const panel = importPanel({
   storage,
   parsers,
@@ -84,7 +87,7 @@ const books = shelf({
 const library = h(
   'div',
   { className: 'library' },
-  h('div', { className: 'library__side' }, h('h1', {}, '書庫'), panel.el),
+  h('div', { className: 'library__side' }, h('h1', {}, '書庫'), panel.el, status.el),
   h('main', { className: 'library__main' }, books.el),
 );
 app.append(library);
@@ -120,7 +123,11 @@ async function download(book: Book) {
       unauthorized: '需要解鎖才能下載。',
     };
     const retry = async () => {
-      if (code !== 'unauthorized' || (await unlock())) download(book);
+      if (code === 'unauthorized') {
+        if (!(await unlock())) return;
+        syncNow(); // 同步也在等待解鎖
+      }
+      download(book);
     };
     toast(
       messages[code] ?? '下載沒有完成。再試一次會從中斷處繼續。',

@@ -1,7 +1,7 @@
 import './ui.css';
 import { h, type IconName, icon } from './dom';
 
-export { h, icon } from './dom';
+export { h, type IconName, icon } from './dom';
 
 let nextId = 0;
 const uid = () => `ui-${nextId++}`;

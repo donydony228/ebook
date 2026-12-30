@@ -24,6 +24,8 @@
     height: auto;
   }
   .library__side {
+    flex-flow: row wrap;
+    justify-content: space-between;
     padding: calc(var(--safe-top) + var(--space-16)) var(--space-page) 0;
     background: none;
   }
