@@ -56,7 +56,7 @@ async function expectNothingSaved() {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
-  expect(db.objectStoreNames).toHaveLength(4);
+  expect(db.objectStoreNames).toHaveLength(6);
   for (const store of db.objectStoreNames) {
     const count = await new Promise((resolve) => {
       const request = db.transaction(store).objectStore(store).count();

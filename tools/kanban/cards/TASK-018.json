@@ -2,17 +2,19 @@
   "id": "TASK-018",
   "title": "雲端同步架構基礎：變更佇列",
   "content": "【目標與範圍】建立本機優先的變更佇列、API client、拉取雲端變更、退避重試與衝突規則：先寫本機，再於連線後補傳。\n\n【非目標】不做各類資料的具體同步，不做畫面，不依賴 iPhone 背景執行。\n\n【驗收標準】關閉 app 後佇列仍在；重送不產生重複資料；401 時暫停並要求解鎖；暫時錯誤會重試，永久錯誤會停止並可查。\n\n【驗證方法】模擬斷線、逾時、重送、401 與中途關閉的測試。\n\n【具體風險】網路存取：佇列遺漏或順序錯誤，會讓進度或書籍變更遺失，或覆蓋較新的資料。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。尚未在 main.ts 啟動，因為後端端點由 TASK-019、020 提供；TASK-021 接上 createSync() 的 senders。在那之前的變更已會記進佇列。TASK-022 須處理本機時鐘過快時，較新的雲端進度被忽略的情況。",
+  "claimedAt": "2026-12-30T09:31:10.079Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.765Z",
+  "updatedAt": "2026-12-30T09:33:38.109Z",
   "epic": "雲端同步",
   "userStory": "斷線補傳與同步狀態",
   "track": "frontend",
@@ -43,10 +45,10 @@
   "gates": {
     "product": false,
     "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -61,9 +63,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：257 項通過；新增 18 項佇列與同步測試（斷線、逾時、回應遺失後重送、401、永久與暫時錯誤、重新開啟、兩個分頁、升級）",
+      "WebKit：同步測試 14 項通過，含從舊版資料庫升級",
+      "npm run lint、typecheck、build：通過",
+      "變異測試：版本比對、分頁鎖、刪除優先、較新為準、cursor、離線、永久錯誤、同書順序、拉取迴圈、升級補佇列，共 10 項全部抓到"
+    ],
+    "findings": [
+      "自審：資料與佇列在同一筆交易寫入；佇列不含書籍內容或金鑰；所有請求經由 api()",
+      "修正：升級失敗時的未處理錯誤；移除多餘的失敗判斷"
+    ],
+    "residual": "伺服器端點尚未存在，只以模擬伺服器測試。裝置資料庫升級到第 2 版後，無法退回舊版程式開啟（會提示重新載入）。上傳逾時固定 30 分鐘，TASK-021 可改為逐檔計時。"
   },
   "comments": []
 }

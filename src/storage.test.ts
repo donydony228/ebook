@@ -108,3 +108,106 @@ test('升級資料庫時保留資料，舊分頁得知需要重新載入', async
 
   await expect(old.listBooks()).rejects.toMatchObject({ code: 'outdated' });
 });
+
+test('變更與資料一起進入佇列；同一本書的同類變更只留一筆', async () => {
+  const s = createStorage(freshName());
+  await s.saveBook(book(), content, {});
+  for (let i = 0; i < 5; i++) await s.saveProgress({ ...progress(), readAt: i });
+  expect((await s.listChanges()).map((c) => c.key)).toEqual(['book:a', 'progress:a']);
+
+  // 資料沒寫成功時，佇列也不留下
+  const bad = { cover: (() => {}) as unknown as Blob };
+  await expect(s.saveBook(book('b'), content, bad)).rejects.toThrow();
+  expect(await s.saveProgress(progress('none'))).toBe(false);
+  expect(await s.listChanges()).toHaveLength(2);
+
+  await s.deleteBook('a'); // 不必再上傳
+  expect((await s.listChanges()).map((c) => c.key)).toEqual(['delete:a']);
+});
+
+test('送出期間的新變更不會被移除，也不會被標為失敗', async () => {
+  const s = createStorage(freshName());
+  await s.saveBook(book(), content, {});
+  const [sent] = await s.listChanges();
+  if (!sent) throw new Error('沒有變更');
+  await s.saveBook(book(), content, {});
+  await s.failChange(sent, 500, 'invalid');
+  await s.finishChange(sent);
+  const [left] = await s.listChanges();
+  expect(left).toMatchObject({ attempts: 1, retryAt: 500 });
+  expect(left?.error).toBeUndefined();
+  expect(left?.version).not.toBe(sent.version);
+
+  if (left) await s.failChange(left, 900, 'invalid');
+  expect((await s.listChanges())[0]?.error).toBe('invalid');
+  await s.retryChanges();
+  expect((await s.listChanges())[0]).toMatchObject({ attempts: 0, retryAt: 0 });
+  expect((await s.listChanges())[0]?.error).toBeUndefined();
+});
+
+test('升級失敗時保留原資料，下次可再升級', async () => {
+  const name = freshName();
+  await createStorage(name).saveBook(book(), content, {});
+  const broken = createStorage(name, [
+    ...MIGRATIONS,
+    async (_, tx) => {
+      await tx.objectStore('books').clear();
+      throw new Error('壞掉');
+    },
+  ]);
+  await expect(broken.listBooks()).rejects.toThrow();
+  expect(await createStorage(name).listBooks()).toHaveLength(1);
+});
+
+const remote = (id: string, updatedAt: number, title = '雲端') => ({
+  ...book(id),
+  title,
+  updatedAt,
+  coverSha256: null,
+  totalBytes: 9,
+});
+
+test('套用雲端變更：較新的為準，刪除優先，且不再送回雲端', async () => {
+  const s = createStorage(freshName());
+  for (const id of ['old', 'new', 'gone', 'deleting']) {
+    await s.saveBook({ ...book(id), updatedAt: 5 }, content, { cover: new Blob([id]) });
+    await s.saveProgress({ ...progress(id), readAt: 5 });
+  }
+  await s.deleteBook('deleting');
+  for (const change of await s.listChanges())
+    if (change.kind === 'progress') await s.finishChange(change);
+
+  await s.applyChanges({
+    books: [remote('old', 9), remote('new', 1), remote('deleting', 9), remote('other', 1)],
+    progress: [
+      { ...progress('old'), readAt: 9, fraction: 0.9 },
+      { ...progress('new'), readAt: 1, fraction: 0.1 },
+      { ...progress('deleting'), readAt: 9 },
+      { ...progress('unknown'), readAt: 9 },
+    ],
+    deleted: ['gone', 'never'],
+    cursor: 7,
+  });
+
+  const books = new Map((await s.listBooks()).map((b) => [b.book.id, b]));
+  expect([...books.keys()].sort()).toEqual(['new', 'old', 'other']);
+  expect(books.get('old')).toMatchObject({ book: { title: '雲端' }, progress: { fraction: 0.9 } });
+  expect(books.get('new')).toMatchObject({
+    book: { title: '紅樓夢' },
+    progress: { fraction: 0.5 },
+  });
+  expect(books.get('old')?.book).not.toHaveProperty('totalBytes');
+  expect(await s.getContent('old')).toMatchObject(content); // 內容不受影響
+  expect(await s.getContent('other')).toBeUndefined(); // 尚未下載
+  expect(await s.getFile('gone', 'cover')).toBeUndefined();
+  expect((await s.listChanges()).map((c) => c.key)).toEqual([
+    'book:new',
+    'book:old',
+    'delete:deleting',
+  ]);
+  expect(await s.getCursor()).toBe(7);
+
+  await s.applyChanges({ books: [], progress: [], deleted: ['deleting'], cursor: 3 });
+  expect((await s.listChanges()).map((c) => c.key)).toEqual(['book:new', 'book:old']);
+  expect(await s.getCursor()).toBe(7);
+});

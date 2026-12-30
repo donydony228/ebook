@@ -1,17 +1,46 @@
-import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
+import { type DBSchema, type IDBPDatabase, type IDBPTransaction, openDB } from 'idb';
+import type { ApiErrorCode, ChangesResponse } from '../shared/api';
 import type { Book, BookContent, Progress } from '../shared/book';
 
 /** 一本書附帶的檔案：原檔、封面，以及內文圖片 */
 export type FileName = 'original' | 'cover' | `image:${string}`;
 
+export type ChangeKind = 'book' | 'progress' | 'delete';
+
+/**
+ * 等待送出的變更。只記錄哪本書的什麼變了，送出時才讀取最新的值；
+ * 同一本書的同類變更因此只會有一筆。
+ */
+export interface Change {
+  /** `<kind>:<bookId>` */
+  key: string;
+  kind: ChangeKind;
+  bookId: string;
+  /** 每次變更都不同；送出期間又有新變更時，才不會把新的一起移除 */
+  version: string;
+  queuedAt: number;
+  /** 連續失敗次數 */
+  attempts: number;
+  /** 毫秒時間戳；在此之前不重試 */
+  retryAt: number;
+  /** 不會自動重試的錯誤 */
+  error?: ApiErrorCode;
+}
+
 interface Schema extends DBSchema {
+  queue: { key: string; value: Change };
+  /** cursor：已套用到哪一次雲端變更 */
+  sync: { key: 'cursor'; value: number };
   books: { key: string; value: Book };
   progress: { key: string; value: Progress };
   content: { key: string; value: BookContent & { bookId: string } };
   files: { key: [string, string]; value: { bookId: string; name: FileName; blob: Blob } };
 }
 
-type Migration = (db: IDBPDatabase<Schema>) => void;
+type StoreName = 'books' | 'progress' | 'content' | 'files' | 'queue' | 'sync';
+type Upgrade = IDBPTransaction<Schema, StoreName[], 'versionchange'>;
+/** 只能等待 tx 的操作，否則交易會提前結束 */
+type Migration = (db: IDBPDatabase<Schema>, tx: Upgrade) => void | Promise<void>;
 
 /** 第 n 項把資料庫升級到版本 n+1。已發布的項目不可修改，只能往後新增。 */
 export const MIGRATIONS: readonly Migration[] = [
@@ -20,6 +49,15 @@ export const MIGRATIONS: readonly Migration[] = [
     db.createObjectStore('progress', { keyPath: 'bookId' });
     db.createObjectStore('content', { keyPath: 'bookId' });
     db.createObjectStore('files', { keyPath: ['bookId', 'name'] });
+  },
+  async (db, tx) => {
+    db.createObjectStore('queue', { keyPath: 'key' });
+    db.createObjectStore('sync');
+    // 在這個版本之前匯入的書也要上傳
+    for (const kind of ['book', 'progress'] as const) {
+      const ids = await tx.objectStore(kind === 'book' ? 'books' : 'progress').getAllKeys();
+      for (const id of ids) await tx.objectStore('queue').put(change(kind, id));
+    }
   },
 ];
 
@@ -41,8 +79,6 @@ function translate(error: unknown): unknown {
   return error;
 }
 
-type StoreName = 'books' | 'progress' | 'content' | 'files';
-
 export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
   let connection: Promise<IDBPDatabase<Schema>> | undefined;
 
@@ -51,8 +87,13 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       connection = undefined;
     };
     connection ??= openDB<Schema>(name, migrations.length, {
-      upgrade(db, from) {
-        for (const migrate of migrations.slice(from)) migrate(db);
+      async upgrade(db, from, _to, tx) {
+        try {
+          for (const migrate of migrations.slice(from)) await migrate(db, tx);
+        } catch {
+          tx.done.catch(() => {}); // 錯誤由 openDB 回報
+          tx.abort(); // 開啟會因此失敗，下次再從原版本升級
+        }
       },
       // 讓開，否則其他分頁的新版本無法升級
       blocking(_current, _blocked, event) {
@@ -72,10 +113,7 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
    * 全部成功才寫入。包含 put 同步拋錯的情況，IndexedDB 不會自動復原那種錯誤。
    * run 內須逐一 await 每個請求；並行送出時，拋錯會讓其餘請求的失敗無人處理。
    */
-  async function write<T>(
-    stores: StoreName[],
-    run: (tx: ReturnType<typeof begin>) => Promise<T>,
-  ): Promise<T> {
+  async function write<T>(stores: StoreName[], run: (tx: WriteTx) => Promise<T>): Promise<T> {
     const tx = begin(await open(), stores);
     const done = tx.done.then(
       () => undefined,
@@ -105,7 +143,7 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       files: Partial<Record<FileName, Blob>>,
       signal?: AbortSignal,
     ) {
-      await write(['books', 'content', 'files'], async (tx) => {
+      await write(['books', 'content', 'files', 'queue'], async (tx) => {
         await tx.objectStore('files').delete(filesOf(book.id));
         await tx.objectStore('books').put(book);
         await tx.objectStore('content').put({ ...content, bookId: book.id });
@@ -114,6 +152,7 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
           if (blob)
             await tx.objectStore('files').put({ bookId: book.id, name: file as FileName, blob });
         }
+        await enqueue(tx, 'book', book.id);
         signal?.throwIfAborted();
       });
     },
@@ -143,22 +182,131 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
 
     /** 書已刪除時不寫入，避免留下孤兒進度。回傳是否已保存。 */
     saveProgress(progress: Progress): Promise<boolean> {
-      return write(['books', 'progress'], async (tx) => {
+      return write(['books', 'progress', 'queue'], async (tx) => {
         if (!(await tx.objectStore('books').getKey(progress.bookId))) return false;
         await tx.objectStore('progress').put(progress);
+        await enqueue(tx, 'progress', progress.bookId);
         return true;
       });
     },
 
     async deleteBook(bookId: string) {
-      await write(['books', 'progress', 'content', 'files'], async (tx) => {
-        await tx.objectStore('books').delete(bookId);
-        await tx.objectStore('progress').delete(bookId);
-        await tx.objectStore('content').delete(bookId);
-        await tx.objectStore('files').delete(filesOf(bookId));
+      await write([...BOOK_STORES, 'queue'], async (tx) => {
+        await remove(tx, bookId);
+        await enqueue(tx, 'delete', bookId);
+      });
+    },
+
+    // ---- 同步 ----
+
+    async listChanges(): Promise<Change[]> {
+      return (await open()).getAll('queue');
+    },
+
+    /** 已送達。送出期間又有新的變更時保留，之後再送 */
+    async finishChange({ key, version }: Change) {
+      await write(['queue'], async (tx) => {
+        const now = await tx.objectStore('queue').get(key);
+        if (now?.version === version) await tx.objectStore('queue').delete(key);
+      });
+    },
+
+    /** 記錄失敗。有 error 代表不再自動重試，但不影響送出期間的新變更 */
+    async failChange({ key, version }: Change, retryAt: number, error?: ApiErrorCode) {
+      await write(['queue'], async (tx) => {
+        const now = await tx.objectStore('queue').get(key);
+        if (!now) return;
+        const stop = error && now.version === version;
+        await tx
+          .objectStore('queue')
+          .put({ ...now, attempts: now.attempts + 1, retryAt, ...(stop && { error }) });
+      });
+    },
+
+    /** 使用者要求立即重試所有變更 */
+    async retryChanges() {
+      await write(['queue'], async (tx) => {
+        for (const { error: _, ...rest } of await tx.objectStore('queue').getAll())
+          await tx.objectStore('queue').put({ ...rest, attempts: 0, retryAt: 0 });
+      });
+    },
+
+    async getCursor(): Promise<number> {
+      return (await (await open()).get('sync', 'cursor')) ?? 0;
+    },
+
+    /**
+     * 套用雲端的變更，並在同一筆交易記住進度，中途關閉也不會遺漏。
+     * 刪除優先於一切；書籍資訊與閱讀進度以較新的為準。不加入佇列，因為雲端已經有了。
+     */
+    async applyChanges({ books, progress, deleted, cursor }: Omit<ChangesResponse, 'more'>) {
+      await write([...BOOK_STORES, 'queue', 'sync'], async (tx) => {
+        for (const id of deleted) {
+          await remove(tx, id);
+          await tx.objectStore('queue').delete(`delete:${id}`);
+        }
+        const deleting = async (id: string) =>
+          (await tx.objectStore('queue').getKey(`delete:${id}`)) !== undefined;
+        for (const { coverSha256: _cover, totalBytes: _bytes, ...book } of books) {
+          const local = await tx.objectStore('books').get(book.id);
+          if ((local && local.updatedAt >= book.updatedAt) || (await deleting(book.id))) continue;
+          await tx.objectStore('books').put(book);
+        }
+        for (const item of progress) {
+          const local = await tx.objectStore('progress').get(item.bookId);
+          if (local && local.readAt >= item.readAt) continue;
+          if (!(await tx.objectStore('books').getKey(item.bookId))) continue;
+          await tx.objectStore('progress').put(item);
+        }
+        // 兩個分頁同時拉取時，較慢的一方不可把進度往回調
+        const current = (await tx.objectStore('sync').get('cursor')) ?? 0;
+        await tx.objectStore('sync').put(Math.max(current, cursor), 'cursor');
+      });
+    },
+
+    /** 雲端回報這本書已刪除 */
+    async dropBook(bookId: string) {
+      await write([...BOOK_STORES, 'queue'], async (tx) => {
+        await remove(tx, bookId);
+        await tx.objectStore('queue').delete(`delete:${bookId}`);
       });
     },
   };
+}
+
+const BOOK_STORES = ['books', 'progress', 'content', 'files'] as const;
+type WriteTx = ReturnType<typeof begin>;
+
+function change(kind: ChangeKind, bookId: string): Change {
+  return {
+    key: `${kind}:${bookId}`,
+    kind,
+    bookId,
+    version: crypto.randomUUID(),
+    queuedAt: Date.now(),
+    attempts: 0,
+    retryAt: 0,
+  };
+}
+
+/** 與資料同一筆交易寫入，兩者才會同時成功或失敗 */
+async function enqueue(tx: WriteTx, kind: ChangeKind, bookId: string) {
+  const next = change(kind, bookId);
+  const old = await tx.objectStore('queue').get(next.key);
+  // 沿用重試間隔，伺服器異常時才不會每翻一頁就重試
+  await tx
+    .objectStore('queue')
+    .put(old && !old.error ? { ...next, attempts: old.attempts, retryAt: old.retryAt } : next);
+}
+
+/** 移除這本書的所有資料，以及不再需要送出的變更 */
+async function remove(tx: WriteTx, bookId: string) {
+  await tx.objectStore('books').delete(bookId);
+  await tx.objectStore('progress').delete(bookId);
+  await tx.objectStore('content').delete(bookId);
+  await tx.objectStore('files').delete(filesOf(bookId));
+  await tx.objectStore('queue').delete(`book:${bookId}`);
+  await tx.objectStore('queue').delete(`progress:${bookId}`);
 }
 
 function begin(db: IDBPDatabase<Schema>, stores: StoreName[]) {

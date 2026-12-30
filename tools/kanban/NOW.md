@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T09:28:18.521Z`
+更新時間：`2026-12-30T09:33:38.162Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 18 | 0 | 0 | 0 | 0 | 27 |
+| 17 | 0 | 0 | 0 | 0 | 28 |
 
 ## 進行中（implementing）— 誰正在做什麼
 

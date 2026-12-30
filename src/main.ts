@@ -100,5 +100,5 @@ async function openBook(book: Book) {
   view.focus();
 }
 
-// 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。同步完成後由 TASK-018 的首次同步取代。
+// 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。後端端點完成後，由 TASK-021 改為啟動 src/sync.ts。
 api('/api/usage').catch(() => {});

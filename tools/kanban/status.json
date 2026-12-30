@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T09:28:18.521Z",
+  "updatedAt": "2026-12-30T09:33:38.162Z",
   "broken": [],
   "counts": {
-    "backlog": 18,
+    "backlog": 17,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 27
+    "done": 28
   },
   "implementing": [],
   "verify": [],
@@ -498,6 +498,45 @@
       "contentPreview": "【目標與範圍】在電腦版書庫提供拖放區與多檔選擇，逐本顯示排隊、進度、完成、失敗與取消。\n\n【非目標】不做重複書籍偵測；不針對手機匯入做設計或驗收。\n\n【驗收標準】一次匯入 10 本（TXT、Markdown 與不支援的檔案混合）時逐本處理；一本失敗不影響其他本；失敗原因可閱讀；全程可用鍵盤操作。\n\n【驗證方法】瀏覽器端到端測試、各狀態截圖。\n\n【具體風險】檔案處理的風險由 TASK-013 至 016 承擔；本卡只呈現狀態，未識別出其他高風險類別。"
     },
     {
+      "id": "TASK-018",
+      "title": "雲端同步架構基礎：變更佇列",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "斷線補傳與同步狀態",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。尚未在 main.ts 啟動，因為後端端點由 TASK-019、020 提供；TASK-021 接上 createSync() 的 senders。在那之前的變更已會記進佇列。TASK-022 須處理本機時鐘過快時，較新的雲端進度被忽略的情況。",
+      "claimedAt": "2026-12-30T09:31:10.079Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】建立本機優先的變更佇列、API client、拉取雲端變更、退避重試與衝突規則：先寫本機，再於連線後補傳。\n\n【非目標】不做各類資料的具體同步，不做畫面，不依賴 iPhone 背景執行。\n\n【驗收標準】關閉 app 後佇列仍在；重送不產生重複資料；401 時暫停並要求解鎖；暫時錯誤會重試，永久錯誤會停止並可查。\n\n【驗證方法】模擬斷線、逾時、重送、401 與中途關閉的測試。\n\n【具體風險】網路存取：佇列遺漏或順序錯誤，會讓進度或書籍變更遺失，或覆蓋較新的資料。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -804,43 +843,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-018",
-      "title": "雲端同步架構基礎：變更佇列",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "斷線補傳與同步狀態",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-001",
-        "TASK-002",
-        "TASK-003",
-        "TASK-004",
-        "TASK-005",
-        "TASK-006",
-        "TASK-007",
-        "TASK-008",
-        "TASK-009",
-        "TASK-010",
-        "TASK-011",
-        "TASK-012"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】建立本機優先的變更佇列、API client、拉取雲端變更、退避重試與衝突規則：先寫本機，再於連線後補傳。\n\n【非目標】不做各類資料的具體同步，不做畫面，不依賴 iPhone 背景執行。\n\n【驗收標準】關閉 app 後佇列仍在；重送不產生重複資料；401 時暫停並要求解鎖；暫時錯誤會重試，永久錯誤會停止並可查。\n\n【驗證方法】模擬斷線、逾時、重送、401 與中途關閉的測試。\n\n【具體風險】網路存取：佇列遺漏或順序錯誤，會讓進度或書籍變更遺失，或覆蓋較新的資料。"
-    },
     {
       "id": "TASK-019",
       "title": "後端：書籍檔案上傳與下載 API",
