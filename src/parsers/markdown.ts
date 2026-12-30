@@ -1,6 +1,6 @@
 import type { Block, Span } from '../../shared/book';
 import type { Parser } from '../import';
-import { join, readLines, toContent, wrapping } from './lines';
+import { chapterLevel, join, readLines, toContent, wrapping } from './lines';
 
 // ponytail: 只支援書籍常見語法；表格以等寬文字呈現，註腳與參考式連結照原文顯示。需要完整語法時改用現成套件。
 // 每個樣式都限制長度，避免異常檔案讓正則運算過久。
@@ -168,11 +168,7 @@ export const parseMarkdown: Parser = async (file, step) => {
   }
   flush();
 
-  const count = (level: number) =>
-    blocks.filter((b) => b.type === 'heading' && b.level === level).length;
-  const levels = [1, 2, 3, 4, 5, 6];
-  // 全書只有一個最上層標題時，它是書名，章節在下一層
-  const split = levels.find((l) => count(l) > 1) ?? levels.findLast((l) => count(l) > 0) ?? 1;
+  const split = chapterLevel(blocks);
   const first = blocks[0];
   if (!meta.title && first?.type === 'heading' && first.level < split)
     meta.title = first.spans.map((s) => s.text).join('');

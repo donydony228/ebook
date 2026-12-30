@@ -2,7 +2,7 @@
   "id": "TASK-040",
   "title": "字體選擇：黑體與明體",
   "content": "【目標與範圍】在外觀面板切換黑體與明體，使用裝置內建中文字體並設定替代順序。\n\n【非目標】不下載網路字體，不支援自行上傳字體。\n\n【驗收標準】iPhone 與電腦上兩種字體有明顯差異；切換後停在同一段落；不發出字體下載請求。\n\n【驗證方法】iPhone 與電腦截圖、網路請求檢查。\n\n【具體風險】未識別出高風險清單中的任一類；不載入外部資源。",
-  "stage": "verify",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
   "agent": "Claude Code",
@@ -10,11 +10,11 @@
     "Claude Code"
   ],
   "blockedReason": "",
-  "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 確認：外觀面板切換明體／黑體，內文筆畫應有明顯差異。若看起來相同，代表 iPhone 沒有可用的中文明體，須由人工決定是否改為內附字體（會改變本卡非目標）。",
+  "progressNote": "完成。Desmond 於 2026-12-30 在 iPhone 實機檢查通過，明體與黑體有明顯差異。",
   "claimedAt": "2026-12-30T08:04:02.846Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T08:05:34.157Z",
+  "updatedAt": "2026-12-30T08:09:41.052Z",
   "epic": "閱讀外觀設定",
   "userStory": "字體選擇",
   "track": "frontend",
@@ -56,13 +56,14 @@
       "npm test：190 項通過，擴充字體切換停在原句、最大與最小組合的黑體不裁切",
       "WebKit 執行 reader 與 ui 測試：48 項通過",
       "npm run lint、typecheck、build：通過",
-      "正式 build：Mac 的 Chrome 實際使用 Songti TC 與 PingFang TC；WebKit 與 Chrome 的字體下載請求皆為 0；截圖 mockups/reader-字體-*.png"
+      "正式 build：Mac 的 Chrome 實際使用 Songti TC 與 PingFang TC；WebKit 與 Chrome 的字體下載請求皆為 0；截圖 mockups/reader-字體-*.png",
+      "iPhone 實機檢查（Desmond，2026-12-30）: 通過"
     ],
     "findings": [
       "Apple 字體清單（developer.apple.com/fonts/system-fonts）把 iOS 的 Songti TC 標為可下載而非系統字體；但 PingFang TC 也有相同標記，無法據此斷定，須看實機",
       "外觀面板改為部分選項並排，高度由 538 降為 454 px"
     ],
-    "residual": "驗收標準「iPhone 上兩種字體有明顯差異」尚未驗證，且有不成立的可能。未在 Windows 檢查。"
+    "residual": "未在 Windows 檢查。"
   },
   "comments": []
 }

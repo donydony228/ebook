@@ -98,6 +98,14 @@ export function join(a: string, b: string): string {
 
 const textOf = (block: Block) => ('spans' in block ? block.spans.map((s) => s.text).join('') : '');
 
+/** 全書只有一個最上層標題時，它是書名，章節在下一層 */
+export function chapterLevel(blocks: Block[]): number {
+  const count = (level: number) =>
+    blocks.filter((b) => b.type === 'heading' && b.level === level).length;
+  const levels = [1, 2, 3, 4, 5, 6];
+  return levels.find((l) => count(l) > 1) ?? levels.findLast((l) => count(l) > 0) ?? 1;
+}
+
 /** 在 splitLevel 以上的標題切開章節；所有標題都列入目錄 */
 export function toContent(blocks: Block[], splitLevel: number): BookContent {
   if (blocks.length === 0) throw new ImportError('empty');

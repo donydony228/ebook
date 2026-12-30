@@ -1,101 +1,16 @@
 {
-  "updatedAt": "2026-12-30T08:05:34.214Z",
+  "updatedAt": "2026-12-30T08:16:40.810Z",
   "broken": [],
   "counts": {
-    "backlog": 21,
+    "backlog": 20,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 3,
-    "done": 21
+    "verify": 0,
+    "done": 25
   },
   "implementing": [],
-  "verify": [
-    {
-      "id": "TASK-032",
-      "title": "翻頁手勢、點擊與鍵盤",
-      "stage": "verify",
-      "epic": "閱讀器",
-      "userStory": "翻頁操作",
-      "agent": "Claude",
-      "reviewers": [
-        "Claude"
-      ],
-      "blockedReason": "",
-      "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done。TASK-033 至 037 的按鈕加進 src/reader.ts 的 bar。",
-      "claimedAt": "2026-12-29T23:54:43.763Z",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-031"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
-        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。"
-    },
-    {
-      "id": "TASK-039",
-      "title": "跟隨系統深色模式",
-      "stage": "verify",
-      "epic": "閱讀外觀設定",
-      "userStory": "跟隨系統深色模式",
-      "agent": "Claude Code",
-      "reviewers": [
-        "Claude Code"
-      ],
-      "blockedReason": "",
-      "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done：外觀面板選「跟隨系統」，從控制中心切換深色模式，畫面應立即跟著變；關閉後重開不閃白。",
-      "claimedAt": "2026-12-30T08:00:53.670Z",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-038"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
-        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。"
-    },
-    {
-      "id": "TASK-040",
-      "title": "字體選擇：黑體與明體",
-      "stage": "verify",
-      "epic": "閱讀外觀設定",
-      "userStory": "字體選擇",
-      "agent": "Claude Code",
-      "reviewers": [
-        "Claude Code"
-      ],
-      "blockedReason": "",
-      "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 確認：外觀面板切換明體／黑體，內文筆畫應有明顯差異。若看起來相同，代表 iPhone 沒有可用的中文明體，須由人工決定是否改為內附字體（會改變本卡非目標）。",
-      "claimedAt": "2026-12-30T08:04:02.846Z",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-037"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
-        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】在外觀面板切換黑體與明體，使用裝置內建中文字體並設定替代順序。\n\n【非目標】不下載網路字體，不支援自行上傳字體。\n\n【驗收標準】iPhone 與電腦上兩種字體有明顯差異；切換後停在同一段落；不發出字體下載請求。\n\n【驗證方法】iPhone 與電腦截圖、網路請求檢查。\n\n【具體風險】未識別出高風險清單中的任一類；不載入外部資源。"
-    }
-  ],
+  "verify": [],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -466,6 +381,34 @@
       "contentPreview": "【目標與範圍】建立統一的解析器介面與匯入流程：依檔案內容判斷格式、檢查大小、回報進度、取消，完整成功後才一次寫入。\n\n【非目標】不實作各格式解析，不做正式畫面。\n\n【驗收標準】不支援、損壞、加密、過大與空間不足各有清楚的中文原因；取消或失敗後不留下資料；解析時畫面不凍結。\n\n【驗證方法】以假解析器做單元測試，涵蓋每種失敗與取消時點。\n\n【具體風險】檔案處理：未限制大小的檔案可能耗盡記憶體；非原子寫入會留下損壞書籍。"
     },
     {
+      "id": "TASK-014",
+      "title": "PDF 解析器",
+      "stage": "done",
+      "epic": "書籍匯入與解析",
+      "userStory": "匯入文字型 PDF",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-035 用 src/parsers/pdf.ts 的 openPdf 繪製原頁，並移除 src/main.ts 中掃描檔的提示；區塊的 page 可用來互換位置。",
+      "claimedAt": "2026-12-30T08:09:41.176Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-013"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】以 PDF.js 抽出段落、大綱章節與首頁封面，保留原檔；掃描型標示為只能看原頁。重用 fa1ea57 的 src/parser.js 段落重組邏輯並補測試。\n\n【非目標】不做 OCR，不保證多欄、表格與公式的重排品質。\n\n【驗收標準】中文、英文與中英混排樣本的段落順序正確；沒有大綱仍可閱讀；加密檔回報原因；掃描檔不出現空白重排頁。\n\n【驗證方法】以可散布的樣本 PDF 做自動測試，並人工比對重排結果。\n\n【具體風險】檔案處理：惡意或異常 PDF 可能觸發 PDF.js 漏洞或耗盡記憶體；須使用已修補版本並關閉不需要的執行功能。"
+    },
+    {
       "id": "TASK-016",
       "title": "TXT 與 Markdown 解析器",
       "stage": "done",
@@ -559,6 +502,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立閱讀畫面、內容區塊顯示、CSS 多欄分頁，以及「頁面與閱讀位置」的雙向換算。可參考 fa1ea57 的 src/reader.js。\n\n【非目標】不做手勢、目錄、原頁模式與外觀設定介面。\n\n【驗收標準】內容不裁切、不重疊；標題、圖片與長段落正常分頁；改變尺寸後仍停在同一段落；長章節開啟時不明顯卡頓。\n\n【驗證方法】位置換算測試、三種手機尺寸與桌面截圖、長章節效能紀錄。\n\n【具體風險】檔案處理：這裡顯示來自外部檔案的內容，若繞過純資料區塊直接輸出 HTML，會重新引入腳本注入。"
+    },
+    {
+      "id": "TASK-032",
+      "title": "翻頁手勢、點擊與鍵盤",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "翻頁操作",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。Desmond 於 2026-12-30 在 iPhone 實機檢查通過。",
+      "claimedAt": "2026-12-29T23:54:43.763Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-031"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。"
     },
     {
       "id": "TASK-033",
@@ -711,35 +682,65 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】以 S3 的語意 token 提供三種主題，並套用到書庫與閱讀器。\n\n【非目標】不提供自訂顏色，不反轉 PDF 原頁或圖片顏色。\n\n【驗收標準】切換時立即生效；啟動時不閃白；三種主題的文字對比皆達 WCAG AA。\n\n【驗證方法】三種主題的主要畫面截圖與對比檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只變更樣式。"
-    }
-  ],
-  "backlog": [
+    },
     {
-      "id": "TASK-014",
-      "title": "PDF 解析器",
-      "stage": "backlog",
-      "epic": "書籍匯入與解析",
-      "userStory": "匯入文字型 PDF",
-      "agent": "",
-      "reviewers": [],
+      "id": "TASK-039",
+      "title": "跟隨系統深色模式",
+      "stage": "done",
+      "epic": "閱讀外觀設定",
+      "userStory": "跟隨系統深色模式",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
       "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
+      "progressNote": "完成。Desmond 於 2026-12-30 在 iPhone 實機檢查通過。",
+      "claimedAt": "2026-12-30T08:00:53.670Z",
+      "risk": "low",
       "track": "frontend",
       "dependsOn": [
-        "TASK-013"
+        "TASK-038"
       ],
       "links": {
         "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
         "taskCard": "",
         "verificationReport": "",
         "pr": ""
       },
-      "contentPreview": "【目標與範圍】以 PDF.js 抽出段落、大綱章節與首頁封面，保留原檔；掃描型標示為只能看原頁。重用 fa1ea57 的 src/parser.js 段落重組邏輯並補測試。\n\n【非目標】不做 OCR，不保證多欄、表格與公式的重排品質。\n\n【驗收標準】中文、英文與中英混排樣本的段落順序正確；沒有大綱仍可閱讀；加密檔回報原因；掃描檔不出現空白重排頁。\n\n【驗證方法】以可散布的樣本 PDF 做自動測試，並人工比對重排結果。\n\n【具體風險】檔案處理：惡意或異常 PDF 可能觸發 PDF.js 漏洞或耗盡記憶體；須使用已修補版本並關閉不需要的執行功能。"
+      "contentPreview": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。"
     },
+    {
+      "id": "TASK-040",
+      "title": "字體選擇：黑體與明體",
+      "stage": "done",
+      "epic": "閱讀外觀設定",
+      "userStory": "字體選擇",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。Desmond 於 2026-12-30 在 iPhone 實機檢查通過，明體與黑體有明顯差異。",
+      "claimedAt": "2026-12-30T08:04:02.846Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-037"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】在外觀面板切換黑體與明體，使用裝置內建中文字體並設定替代順序。\n\n【非目標】不下載網路字體，不支援自行上傳字體。\n\n【驗收標準】iPhone 與電腦上兩種字體有明顯差異；切換後停在同一段落；不發出字體下載請求。\n\n【驗證方法】iPhone 與電腦截圖、網路請求檢查。\n\n【具體風險】未識別出高風險清單中的任一類；不載入外部資源。"
+    }
+  ],
+  "backlog": [
     {
       "id": "TASK-015",
       "title": "EPUB 解析器",

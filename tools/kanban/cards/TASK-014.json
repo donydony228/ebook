@@ -2,17 +2,19 @@
   "id": "TASK-014",
   "title": "PDF 解析器",
   "content": "【目標與範圍】以 PDF.js 抽出段落、大綱章節與首頁封面，保留原檔；掃描型標示為只能看原頁。重用 fa1ea57 的 src/parser.js 段落重組邏輯並補測試。\n\n【非目標】不做 OCR，不保證多欄、表格與公式的重排品質。\n\n【驗收標準】中文、英文與中英混排樣本的段落順序正確；沒有大綱仍可閱讀；加密檔回報原因；掃描檔不出現空白重排頁。\n\n【驗證方法】以可散布的樣本 PDF 做自動測試，並人工比對重排結果。\n\n【具體風險】檔案處理：惡意或異常 PDF 可能觸發 PDF.js 漏洞或耗盡記憶體；須使用已修補版本並關閉不需要的執行功能。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-035 用 src/parsers/pdf.ts 的 openPdf 繪製原頁，並移除 src/main.ts 中掃描檔的提示；區塊的 page 可用來互換位置。",
+  "claimedAt": "2026-12-30T08:09:41.176Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.752Z",
+  "updatedAt": "2026-12-30T08:16:40.761Z",
   "epic": "書籍匯入與解析",
   "userStory": "匯入文字型 PDF",
   "track": "frontend",
@@ -33,9 +35,9 @@
     "product": false,
     "ui": false,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,18 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：209 項通過，新增 19 項 PDF 測試（中文、英文、混排、直排、跨頁、書籤、Big5、掃描、加密、損壞、取消、一千頁）",
+      "WebKit 執行 PDF 測試：18 項通過，1 項因測試樣本寬度錯誤而失敗；修正樣本後只在 Chrome 重跑（19 項通過）",
+      "npm run lint、typecheck、build：通過；npm audit：0 個漏洞",
+      "人工比對：Chrome 列印的 42 頁中文書，363 段全部正確、無遺失；15 頁英文論文的正文、摘要與多層書籤正確",
+      "正式 build，WebKit 與 Chrome 實際匯入 4 個檔案：論文 0.2 到 0.3 秒，5000 段的大檔約 0.5 秒，取消在 50 ms 內生效，Worker 載入失敗時提示檢查網路"
+    ],
+    "findings": [
+      "自審（安全）：pdfjs-dist 6.5.438 高於已知高風險漏洞的修補版 6.2.108；每本書使用獨立 Worker 並可直接終止；停用 XFA；單張圖上限 5000 萬像素；內容只以純文字保存",
+      "修正：內文剛好在同一位置重複時，曾被誤當頁首刪除"
+    ],
+    "residual": "多欄、表格與公式的順序不保證（非目標）。缺少字碼對照的 PDF，若亂碼剛好落在英數或漢字範圍，無法自動辨認。掃描檔可匯入，但要等 TASK-035 才能閱讀。未用真實的掃描書、Big5 書與直排書測試，也未在 iPhone 實機匯入。"
   },
   "comments": []
 }

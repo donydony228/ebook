@@ -12,7 +12,7 @@ const ENGLISH =
 const SENTENCE_END = /[—_。．.！!？?…」』”"’）)]\s*$/;
 
 /** 回傳標題層級；0 代表不是標題 */
-function headingLevel(line: string, afterBlank: boolean): 0 | 1 | 2 {
+export function headingLevel(line: string, afterBlank: boolean): 0 | 1 | 2 {
   if (line.length > 60) return 0;
   const rest = line.match(NUMBERED)?.[1];
   if (rest !== undefined) {

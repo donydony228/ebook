@@ -89,6 +89,9 @@
 - 使用者選「稍後」解鎖後，同步狀態（TASK-024）須提供「解鎖」按鈕，呼叫 `src/api.ts` 的 `unlock()`。
 - 新格式只需實作 `src/import.ts` 的 `Parser`：頻繁 `await step(進度)`，已知原因拋 `ImportError`。大小、取消、書名與寫入由 `importBook()` 處理，解析器不自行寫入。
 
+- PDF 每本書使用獨立的 Worker，結束、取消或失敗時直接終止，異常檔案不會拖住 app。PDF.js 須維持在 6.2.108 以上（更早的版本可被惡意檔案執行程式）；不啟用 XFA 與 PDF 內的 JavaScript。
+- PDF 的內容區塊以 `page` 記錄來源頁。只能看原頁的書 `reflowable` 為 `false`、`chapters` 為空，目錄指向頁碼。
+
 ## 應避免的模式
 
 - 把 HTML 存進書籍內容，或以 `innerHTML` 顯示。
