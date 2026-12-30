@@ -3,6 +3,7 @@ import type { Book, Progress } from './book';
 
 /** Cloudflare 免費方案的請求上限是 100 MB，保留餘裕。更大的檔案需改用分段上傳。 */
 export const MAX_FILE_BYTES = 95_000_000;
+/** 不含封面 */
 export const MAX_FILES_PER_BOOK = 2_000;
 /** 書籍資料、進度等 JSON 請求 */
 export const MAX_JSON_BYTES = 1_000_000;

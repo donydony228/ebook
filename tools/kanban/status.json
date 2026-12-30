@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T09:43:56.066Z",
+  "updatedAt": "2026-12-30T09:51:10.148Z",
   "broken": [],
   "counts": {
-    "backlog": 16,
+    "backlog": 15,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 29
+    "done": 30
   },
   "implementing": [],
   "verify": [],
@@ -568,6 +568,37 @@
       "contentPreview": "【目標與範圍】依契約實作原檔、解析後內容與封面的 R2 上傳與下載，以串流處理，全部完成後書籍才在列表出現。\n\n【非目標】不產生公開下載連結，不在伺服器解析書籍。\n\n【驗收標準】未解鎖一律 401；檔案路徑由伺服器產生；超過大小上限被拒；上傳後雲端總用量會超過 10 GB（`FREE_STORAGE_BYTES`）時拒絕，並回傳可與單檔過大區分的錯誤碼，用量須計入已上傳但尚未登記的檔案；上傳中斷可重試，且不出現不完整的書；回應不可被公開快取。\n\n【驗證方法】本機 D1／R2 整合測試，含越權、過大、總用量剛好等於與超過 10 GB、中斷與大檔測試。\n\n【"
     },
     {
+      "id": "TASK-020",
+      "title": "後端：書籍資料、進度與刪除 API",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "書籍資料與刪除同步",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code",
+        "architect",
+        "security-reviewer",
+        "test-engineer"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。三項審查通過；Desmond 於 2026-12-30 核准結案、提交與部署。",
+      "claimedAt": "2026-12-30T09:44:04.099Z",
+      "risk": "high",
+      "track": "backend",
+      "dependsOn": [
+        "TASK-018"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】依契約實作書籍列表、增量變更、書名作者封面更新、閱讀進度更新、刪除，以及雲端用量查詢。\n\n【非目標】不做垃圾桶或版本還原。\n\n【驗收標準】較舊的進度不覆蓋較新的；刪除留下標記，離線裝置不會讓書復活；刪除 R2 中途失敗可安全重試；輸入全部驗證。\n\n【驗證方法】D1／R2 整合測試，含衝突、重送、刪除中斷與錯誤輸入。\n\n【具體風險】權限＋檔案處理：刪除會永久移除 R2 書檔且無法還原；條件寫錯可能刪到其他書。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -875,32 +906,6 @@
   ],
   "backlog": [
     {
-      "id": "TASK-020",
-      "title": "後端：書籍資料、進度與刪除 API",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "書籍資料與刪除同步",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-019 審查交接：DELETE 依序寫入刪除標記並刪除書籍、清除 R2（分頁列舉，每次最多 1,000 個）、最後才刪除 stored_files；R2 失敗時不可先移除登記。不在 books 的 id 也要能刪除，否則中途放棄的上傳會一直佔額度。usage 讀 storage_usage，不加總 books。changes 不要讀 files 欄位。",
-      "claimedAt": "",
-      "risk": "high",
-      "track": "backend",
-      "dependsOn": [
-        "TASK-018"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】依契約實作書籍列表、增量變更、書名作者封面更新、閱讀進度更新、刪除，以及雲端用量查詢。\n\n【非目標】不做垃圾桶或版本還原。\n\n【驗收標準】較舊的進度不覆蓋較新的；刪除留下標記，離線裝置不會讓書復活；刪除 R2 中途失敗可安全重試；輸入全部驗證。\n\n【驗證方法】D1／R2 整合測試，含衝突、重送、刪除中斷與錯誤輸入。\n\n【具體風險】權限＋檔案處理：刪除會永久移除 R2 書檔且無法還原；條件寫錯可能刪到其他書。"
-    },
-    {
       "id": "TASK-021",
       "title": "前端：書籍自動上傳與下載",
       "stage": "backlog",
@@ -909,7 +914,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "TASK-019 審查交接：先送 PUT /api/books/:id，再依 409 的 missing 只上傳缺少的檔案，避免重試時重傳整本。檔案依序上傳，不要並行：伺服器提早回應（檔案已存在或空間已滿）時連線可能先中斷，斷線後先重送登記再續傳。storage_full 不會自動重試，刪除書籍騰出空間後要呼叫 retry()。",
+      "progressNote": "TASK-019 審查交接：先送 PUT /api/books/:id，再依 409 的 missing 只上傳缺少的檔案，避免重試時重傳整本。檔案依序上傳，不要並行：伺服器提早回應（檔案已存在或空間已滿）時連線可能先中斷，斷線後先重送登記再續傳。storage_full 不會自動重試，刪除書籍騰出空間後要呼叫 retry()。 applyChanges() 目前捨棄 coverSha256，下載封面需要用到。TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。",
       "claimedAt": "",
       "risk": "medium",
       "track": "integration",
@@ -935,7 +940,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。進度要合併後才送，不可每翻一頁就送。",
       "claimedAt": "",
       "risk": "medium",
       "track": "integration",
@@ -961,7 +966,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。改書名、作者或封面用 PATCH，不可重送 PUT。",
       "claimedAt": "",
       "risk": "medium",
       "track": "integration",

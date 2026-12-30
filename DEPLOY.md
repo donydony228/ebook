@@ -166,4 +166,4 @@ Workers & Pages → `ebook` → Deployments → 選擇版本 → Rollback。
    npx cf d1 query <資料庫 id> --sql "INSERT INTO stored_files (book_id, sha256, size) VALUES ('restore-<日期>', 'adjustment', <差額>)"
    ```
 
-還原點之後刪除的書可能重新出現，但 R2 裡的書檔已經不在，需要再刪一次。
+還原點之後新增的書不會自動重新上傳，需在有這本書的裝置重新匯入。重新匯入的書是新的一本，不含原本的閱讀進度；確認上傳後再刪除舊的那本。還原點之後刪除的書可能重新出現，但 R2 裡的書檔已經不在，需要再刪一次。

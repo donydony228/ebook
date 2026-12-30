@@ -1,14 +1,18 @@
 import {
+  type ChangesResponse,
   type FileEntry,
   type FilesResponse,
   FREE_STORAGE_BYTES,
   MAX_FILE_BYTES,
   MAX_FILES_PER_BOOK,
   MAX_JSON_BYTES,
+  type PatchBookRequest,
   type PutBookRequest,
+  type PutProgressRequest,
   type RemoteBook,
+  type UsageResponse,
 } from '../shared/api';
-import type { Book } from '../shared/book';
+import type { Book, Position, Progress } from '../shared/book';
 import { contentLength, fail, readJson } from './http';
 
 export interface Env {
@@ -22,12 +26,17 @@ const SHA256 = /^[0-9a-f]{64}$/;
 const FILE_NAME = /^(?:original|content|cover|image:[\w-]{1,64})$/;
 const FORMATS: readonly unknown[] = ['pdf', 'epub', 'txt', 'md'];
 const MAX_TEXT = 500;
+/** 每頁變更的筆數 */
+const CHANGES_PER_PAGE = 200;
 
 /** R2 的鍵一律由伺服器以檢查過的識別碼組成 */
 const keyOf = (bookId: string, sha256: string) => `books/${bookId}/${sha256}`;
 
 const isDeleted = async ({ DB }: Env, id: string) =>
   (await DB.prepare('SELECT 1 FROM deleted_books WHERE id = ?').bind(id).first()) !== null;
+
+const missingBook = async (env: Env, id: string) =>
+  (await isDeleted(env, id)) ? fail(410, 'deleted') : fail(404, 'not_found');
 
 // ---- 檔案 ----
 
@@ -94,7 +103,7 @@ async function listFiles(env: Env, id: string) {
     .bind(id)
     .first<{ files: string }>();
   if (row) return Response.json({ files: JSON.parse(row.files) } satisfies FilesResponse);
-  return (await isDeleted(env, id)) ? fail(410, 'deleted') : fail(404, 'not_found');
+  return missingBook(env, id);
 }
 
 // ---- 書籍 ----
@@ -150,9 +159,26 @@ function isBook(value: unknown, id: string): value is Book {
   );
 }
 
+function isPatch(value: unknown): value is PatchBookRequest {
+  if (!isObject(value) || !isInteger(value.updatedAt, 0)) return false;
+  const { title, author, cover } = value;
+  return (
+    (title !== undefined || author !== undefined || cover !== undefined) &&
+    (title === undefined || isText(title, 1)) &&
+    (author === undefined || isText(author, 0)) &&
+    (cover === undefined ||
+      (isObject(cover) &&
+        typeof cover.sha256 === 'string' &&
+        SHA256.test(cover.sha256) &&
+        isInteger(cover.size, 1, MAX_FILE_BYTES)))
+  );
+}
+
 /** 名稱不重複，且必有原檔與解析後內容 */
 function isFileList(value: unknown): value is FileEntry[] {
-  if (!Array.isArray(value) || value.length > MAX_FILES_PER_BOOK) return false;
+  if (!Array.isArray(value)) return false;
+  // 封面不計入上限：檔案數已滿的書仍可能之後才加上封面
+  if (value.filter((file) => file?.name !== 'cover').length > MAX_FILES_PER_BOOK) return false;
   const valid = value.every(
     (file: unknown) =>
       isObject(file) &&
@@ -227,6 +253,186 @@ async function putBook(request: Request, env: Env, id: string) {
   return row ? Response.json(toRemoteBook(row)) : fail(410, 'deleted');
 }
 
+/** 修改書名、作者或封面；較舊的修改不套用，回應目前的值 */
+async function patchBook(request: Request, env: Env, id: string) {
+  const body = await readJson(request, MAX_JSON_BYTES);
+  if (body instanceof Response) return body;
+  if (!isPatch(body)) return fail(400, 'invalid');
+  const { title, author, cover } = body;
+  if (cover && (await env.BOOKS.head(keyOf(id, cover.sha256)))?.size !== cover.size)
+    return (await isDeleted(env, id))
+      ? fail(410, 'deleted')
+      : fail(409, 'incomplete', { missing: [cover.sha256] });
+
+  // ponytail: 換下的舊封面留在 R2 並計入用量，刪除書籍時才清除；常換封面時再另外清理
+  const entry = cover && JSON.stringify({ name: 'cover', size: cover.size, sha256: cover.sha256 });
+  const results = await env.DB.batch<BookRow>([
+    env.DB.prepare('UPDATE sync_state SET seq = seq + 1'),
+    env.DB.prepare(
+      `UPDATE books SET
+         title = coalesce(?2, title), author = coalesce(?3, author),
+         cover_sha256 = coalesce(?4, cover_sha256),
+         files = CASE WHEN ?5 IS NULL THEN files ELSE json_insert(
+           (SELECT json_group_array(json(value)) FROM json_each(books.files)
+            WHERE value ->> 'name' <> 'cover'), '$[#]', json(?5)) END,
+         updated_at = ?6, seq = (SELECT seq FROM sync_state)
+       WHERE id = ?1 AND ?6 > updated_at`,
+    ).bind(
+      id,
+      title ?? null,
+      author ?? null,
+      cover?.sha256 ?? null,
+      entry ?? null,
+      Math.min(body.updatedAt, Date.now()),
+    ),
+    ...(cover
+      ? [
+          env.DB.prepare(
+            `UPDATE books SET total_bytes = (SELECT sum(size) FROM (
+               SELECT DISTINCT value ->> 'sha256', value ->> 'size' AS size FROM json_each(books.files)))
+             WHERE id = ?`,
+          ).bind(id),
+        ]
+      : []),
+    env.DB.prepare(`SELECT ${BOOK_COLUMNS} FROM books WHERE id = ?`).bind(id),
+  ]);
+  const row = results.at(-1)?.results[0];
+  return row ? Response.json(toRemoteBook(row)) : missingBook(env, id);
+}
+
+/**
+ * 永久刪除。順序不可改變：先留下刪除標記擋住新的上傳，再清除 R2，最後才移除用量登記。
+ * 任何一步失敗都回 500，重送會從頭再做一次。沒有登記成書的 id 也照做，才能清掉中途放棄的上傳。
+ */
+async function deleteBook(env: Env, id: string) {
+  await env.DB.batch([
+    env.DB.prepare('UPDATE sync_state SET seq = seq + 1'),
+    env.DB.prepare(
+      `INSERT INTO deleted_books (id, seq) SELECT ?, seq FROM sync_state WHERE true
+       ON CONFLICT (id) DO NOTHING`,
+    ).bind(id),
+    env.DB.prepare('DELETE FROM books WHERE id = ?').bind(id), // 進度由外鍵一併刪除
+  ]);
+  for (let more = true; more; ) {
+    const page = await env.BOOKS.list({ prefix: keyOf(id, '') });
+    if (page.objects.length > 0) await env.BOOKS.delete(page.objects.map((o) => o.key));
+    more = page.truncated;
+  }
+  await env.DB.prepare('DELETE FROM stored_files WHERE book_id = ?').bind(id).run();
+  return new Response(null, { status: 204 });
+}
+
+// ---- 進度 ----
+
+interface ProgressRow {
+  book_id: string;
+  position: string;
+  fraction: number;
+  read_at: number;
+}
+
+const toProgress = (row: ProgressRow): Progress => ({
+  bookId: row.book_id,
+  position: JSON.parse(row.position),
+  fraction: row.fraction,
+  readAt: row.read_at,
+});
+
+async function putProgress(request: Request, env: Env, id: string) {
+  const body = await readJson(request, MAX_JSON_BYTES);
+  if (body instanceof Response) return body;
+  const position = isObject(body) ? toPosition(body.position) : null;
+  const { fraction, readAt } = (isObject(body) ? body : {}) as Partial<PutProgressRequest>;
+  if (!position || !isInteger(readAt, 0)) return fail(400, 'invalid');
+  if (typeof fraction !== 'number' || !(fraction >= 0 && fraction <= 1))
+    return fail(400, 'invalid');
+
+  const [, , selected] = await env.DB.batch<ProgressRow>([
+    env.DB.prepare('UPDATE sync_state SET seq = seq + 1'),
+    env.DB.prepare(
+      `INSERT INTO progress (book_id, position, fraction, read_at, seq)
+       SELECT id, ?2, ?3, ?4, (SELECT seq FROM sync_state) FROM books WHERE id = ?1
+       ON CONFLICT (book_id) DO UPDATE SET
+         position = excluded.position, fraction = excluded.fraction,
+         read_at = excluded.read_at, seq = excluded.seq
+       WHERE excluded.read_at > progress.read_at`,
+    ).bind(id, JSON.stringify(position), fraction, Math.min(readAt as number, Date.now())),
+    env.DB.prepare('SELECT * FROM progress WHERE book_id = ?').bind(id),
+  ]);
+  const row = selected?.results[0];
+  return row ? Response.json(toProgress(row)) : missingBook(env, id);
+}
+
+/** 只保留已知欄位；不合法時回傳 null */
+function toPosition(value: unknown): Position | null {
+  if (!isObject(value)) return null;
+  const { kind, chapter, block, offset, page } = value;
+  if (kind === 'page' && isInteger(page, 0)) return { kind, page: page as number };
+  if (kind === 'text' && [chapter, block, offset].every((n) => isInteger(n, 0)))
+    return { kind, chapter, block, offset } as Position;
+  return null;
+}
+
+// ---- 同步 ----
+
+/** 依 seq 由小到大分頁。每次寫入只會讓一筆資料取得新的 seq，所以在任一筆切開都不會漏 */
+async function getChanges(env: Env, since: number) {
+  const after = (columns: string, table: string) =>
+    env.DB.prepare(`SELECT ${columns} FROM ${table} WHERE seq > ? ORDER BY seq LIMIT ?`).bind(
+      since,
+      CHANGES_PER_PAGE + 1,
+    );
+  type Row<T> = T & { seq: number };
+  // 同一個 batch 才會讀到同一時間點的資料
+  const [books, progress, deleted, ofBooks] = (await env.DB.batch([
+    after(`${BOOK_COLUMNS}, seq`, 'books'),
+    after('*', 'progress'),
+    after('id, seq', 'deleted_books'),
+    // 書籍比進度晚修改時，進度可能排在前一頁，而裝置會略過沒有書的進度；所以隨書再附一次
+    env.DB.prepare(
+      `SELECT progress.* FROM
+         (SELECT id FROM books WHERE seq > ? ORDER BY seq LIMIT ?) AS page
+       JOIN progress ON progress.book_id = page.id`,
+    ).bind(since, CHANGES_PER_PAGE + 1),
+  ])) as unknown as [
+    D1Result<Row<BookRow>>,
+    D1Result<Row<ProgressRow>>,
+    D1Result<Row<{ id: string }>>,
+    D1Result<ProgressRow>,
+  ];
+  const seqs = [books, progress, deleted]
+    .flatMap(({ results }) => results.map((row) => row.seq))
+    .sort((a, b) => a - b);
+  const cursor = seqs.slice(0, CHANGES_PER_PAGE).at(-1) ?? since;
+  const inPage = (row: { seq: number }) => row.seq <= cursor;
+
+  const pageBooks = books.results.filter(inPage);
+  const ids = new Set(pageBooks.map((row) => row.id));
+  const pageProgress = new Map(
+    [
+      ...progress.results.filter(inPage),
+      ...ofBooks.results.filter((row) => ids.has(row.book_id)),
+    ].map((row) => [row.book_id, row]),
+  );
+  return Response.json({
+    books: pageBooks.map(toRemoteBook),
+    progress: [...pageProgress.values()].map(toProgress),
+    deleted: deleted.results.filter(inPage).map((row) => row.id),
+    cursor,
+    more: seqs.length > CHANGES_PER_PAGE,
+  } satisfies ChangesResponse);
+}
+
+async function getUsage(env: Env) {
+  const usedBytes = await env.DB.prepare('SELECT used_bytes FROM storage_usage').first<number>(
+    'used_bytes',
+  );
+  return Response.json({
+    usedBytes: usedBytes ?? 0,
+    limitBytes: FREE_STORAGE_BYTES,
+  } satisfies UsageResponse);
+}
+
 // ---- 路由 ----
 
 const notAllowed = (allow: string) =>
@@ -234,17 +440,27 @@ const notAllowed = (allow: string) =>
 
 /** 不屬於這裡的路徑回傳 undefined */
 export async function bookRoutes(request: Request, env: Env): Promise<Response | undefined> {
-  const match = new URL(request.url).pathname.match(
-    /^\/api\/books\/([^/]+)(?:\/(files)(?:\/([^/]+))?)?$/,
-  );
+  const { pathname, searchParams } = new URL(request.url);
+  if (pathname === '/api/usage')
+    return request.method === 'GET' ? getUsage(env) : notAllowed('GET');
+  if (pathname === '/api/changes') {
+    if (request.method !== 'GET') return notAllowed('GET');
+    const since = searchParams.get('since') ?? '';
+    return /^\d{1,15}$/.test(since) ? getChanges(env, Number(since)) : fail(400, 'invalid');
+  }
+  const match = pathname.match(/^\/api\/books\/([^/]+)(?:\/(progress|files)(?:\/([^/]+))?)?$/);
   if (!match) return undefined;
-  const [, id = '', files, sha256] = match;
+  const [, id = '', resource, sha256] = match;
+  if (resource === 'progress' && sha256 !== undefined) return undefined; // 進度底下沒有子路徑
   if (!UUID.test(id) || (sha256 !== undefined && !SHA256.test(sha256))) return fail(400, 'invalid');
   const { method } = request;
   if (sha256 !== undefined) {
     if (method === 'PUT') return putFile(request, env, id, sha256);
     return method === 'GET' ? getFile(env, id, sha256) : notAllowed('GET, PUT');
   }
-  if (files) return method === 'GET' ? listFiles(env, id) : notAllowed('GET');
-  return method === 'PUT' ? putBook(request, env, id) : notAllowed('PUT');
+  if (resource === 'files') return method === 'GET' ? listFiles(env, id) : notAllowed('GET');
+  if (resource) return method === 'PUT' ? putProgress(request, env, id) : notAllowed('PUT');
+  if (method === 'PUT') return putBook(request, env, id);
+  if (method === 'PATCH') return patchBook(request, env, id);
+  return method === 'DELETE' ? deleteBook(env, id) : notAllowed('DELETE, PATCH, PUT');
 }

@@ -7,6 +7,7 @@ import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 import { build } from 'vite';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import {
+  type ChangesResponse,
   type FileEntry,
   FREE_STORAGE_BYTES,
   MAX_FILE_BYTES,
@@ -133,11 +134,16 @@ test('未解鎖時所有端點都是 401，且沒有任何效果', async () => {
     ['GET', `${ID}/files/${sha('原檔')}`],
     ['GET', `${ID}/files`],
     ['PUT', ID],
+    ['PATCH', ID],
+    ['DELETE', ID],
+    ['PUT', `${ID}/progress`],
+    ['GET', '../changes?since=0'],
+    ['GET', '../usage'],
   ] as const) {
     const res = await call(path, {
       method,
       headers: { Cookie: '' },
-      ...(method === 'PUT' && { body: 'x' }),
+      ...(method !== 'GET' && { body: 'x' }),
     });
     expect([path, res.status]).toEqual([path, 401]);
     expect(await res.json()).toEqual({ error: 'unauthorized' });
@@ -361,7 +367,7 @@ test('登記的欄位全部檢查', async () => {
       [...good.files, { ...file, size: 0 }],
       [...good.files, { ...file, size: MAX_FILE_BYTES + 1 }],
       [...good.files, null],
-      [...good.files, ...Array.from({ length: 2000 }, (_, i) => ({ ...file, name: `image:${i}` }))],
+      [...good.files, ...Array.from({ length: 1999 }, (_, i) => ({ ...file, name: `image:${i}` }))],
     ].map((files) => ({ ...good, files })),
   ];
   for (const body of bad) expect([body, (await register(body)).status]).toEqual([body, 400]);
@@ -384,6 +390,14 @@ test(
     const body = { ...request(), files: [...request().files.slice(0, 2), ...images] };
     expect((await register(body)).status).toBe(200);
     expect(await (await call(`${ID}/files`)).json()).toEqual({ files: body.files });
+    // 之後加上封面，仍可用新的清單重新登記
+    await put('封面');
+    expect((await patch({ updatedAt: 3000, cover: { size: 6, sha256: sha('封面') } })).status).toBe(
+      200,
+    );
+    const { files } = (await (await call(`${ID}/files`)).json()) as { files: FileEntry[] };
+    expect(files).toHaveLength(2001);
+    expect((await register({ ...request({ updatedAt: 4000 }), files })).status).toBe(200);
   },
   30 * SECOND,
 );
@@ -501,3 +515,285 @@ test(
   },
   20 * SECOND,
 );
+
+// ---- 書籍資料、進度與刪除 ----
+
+const send = (method: string, path: string, body?: unknown) =>
+  call(path, { method, ...(body !== undefined && { body: JSON.stringify(body) }) });
+const patch = (body: unknown, id = ID) => send('PATCH', id, body);
+const progress = (changes: object = {}) => ({
+  position: { kind: 'text', chapter: 1, block: 2, offset: 3 },
+  fraction: 0.5,
+  readAt: 1000,
+  ...changes,
+});
+const read = (changes: object = {}, id = ID) => send('PUT', `${id}/progress`, progress(changes));
+const seqNow = async () =>
+  (await db.prepare('SELECT seq FROM sync_state').first<number>('seq')) ?? 0;
+const changes = async (since: number) =>
+  (await (await call(`../changes?since=${since}`)).json()) as ChangesResponse;
+const addBook = async (id = ID) => {
+  await uploadAll(id);
+  expect((await register(request({ id }), id)).status).toBe(200);
+};
+
+test('修改書名與作者：只改送出的欄位，較舊的不套用', async () => {
+  await addBook();
+  expect(await (await patch({ updatedAt: 3000, title: '新書名' })).json()).toMatchObject({
+    title: '新書名',
+    author: '作者',
+    updatedAt: 3000,
+    coverSha256: sha('封面'),
+  });
+  expect(await (await patch({ updatedAt: 3500, author: '' })).json()).toMatchObject({
+    title: '新書名',
+    author: '',
+  });
+  const seq = await db.prepare('SELECT seq FROM books').first('seq');
+  for (const updatedAt of [3400, 3500])
+    expect(await (await patch({ updatedAt, title: '舊' })).json()).toMatchObject({
+      title: '新書名',
+      updatedAt: 3500,
+    });
+  expect(await db.prepare('SELECT seq FROM books').first('seq')).toBe(seq);
+  const ahead = (await (await patch({ updatedAt: Date.now() + 1e9, title: '快' })).json()) as {
+    updatedAt: number;
+  };
+  expect(ahead.updatedAt).toBeLessThanOrEqual(Date.now());
+});
+
+test('更換封面：須先上傳，清單與大小一起更新，不影響其他書', async () => {
+  await addBook();
+  await addBook(OTHER);
+  const cover = { size: 9, sha256: sha('新封面') };
+  const early = await patch({ updatedAt: 3000, cover });
+  expect(early.status).toBe(409);
+  expect(await early.json()).toEqual({ error: 'incomplete', missing: [cover.sha256] });
+  await put('新封面');
+  expect((await patch({ updatedAt: 3000, cover: { ...cover, size: 8 } })).status).toBe(409);
+  expect(await (await patch({ updatedAt: 3000, cover })).json()).toMatchObject({
+    coverSha256: cover.sha256,
+    totalBytes: 6 + 2 + 9,
+    title: '書名',
+  });
+  expect(await (await call(`${ID}/files`)).json()).toEqual({
+    files: [entry('original', '原檔'), entry('content', '{}'), entry('cover', '新封面')],
+  });
+  expect(await (await call(`${OTHER}/files`)).json()).toEqual({ files: request().files });
+  // 較舊的封面不套用
+  await patch({ updatedAt: 2500, cover: { size: 6, sha256: sha('封面') } });
+  expect(await (await call(`${ID}/files`)).json()).toMatchObject({
+    files: [{}, {}, { sha256: cover.sha256 }],
+  });
+});
+
+test('進度以較新的為準，並回應合併後的結果', async () => {
+  await addBook();
+  expect(await (await read()).json()).toEqual({ bookId: ID, ...progress() });
+  const page = { position: { kind: 'page', page: 7 }, fraction: 1, readAt: 2000 };
+  expect(await (await read({ ...page, extra: 1 })).json()).toEqual({ bookId: ID, ...page });
+  const seq = await db.prepare('SELECT seq FROM progress').first('seq');
+  for (const readAt of [1500, 2000])
+    expect(await (await read({ readAt, fraction: 0 })).json()).toEqual({ bookId: ID, ...page });
+  expect(await db.prepare('SELECT seq FROM progress').first('seq')).toBe(seq);
+  const ahead = (await (await read({ readAt: Date.now() + 1e9 })).json()) as { readAt: number };
+  expect(ahead.readAt).toBeLessThanOrEqual(Date.now());
+});
+
+test('不存在的書回 404，已刪除的書回 410', async () => {
+  const cover = { size: 1, sha256: sha('x') };
+  const all = () => Promise.all([patch({ updatedAt: 1, title: 'x' }), read(), call(`${ID}/files`)]);
+  expect((await all()).map((r) => r.status)).toEqual([404, 404, 404]);
+  await send('DELETE', ID);
+  expect((await all()).map((r) => r.status)).toEqual([410, 410, 410]);
+  expect((await patch({ updatedAt: 1, cover })).status).toBe(410);
+});
+
+test('修改與進度的欄位全部檢查', async () => {
+  await addBook();
+  const cover = { size: 6, sha256: sha('封面') };
+  for (const body of [
+    null,
+    [],
+    {},
+    { updatedAt: 9000 },
+    { title: '沒有時間' },
+    { updatedAt: -1, title: 'x' },
+    { updatedAt: '9000', title: 'x' },
+    { updatedAt: 9000, title: '' },
+    { updatedAt: 9000, title: null },
+    { updatedAt: 9000, title: 'x'.repeat(501) },
+    { updatedAt: 9000, author: 1 },
+    { updatedAt: 9000, author: 'x'.repeat(501) },
+    { updatedAt: 9000, cover: null },
+    { updatedAt: 9000, cover: { ...cover, sha256: '../x' } },
+    { updatedAt: 9000, cover: { ...cover, size: 0 } },
+    { updatedAt: 9000, cover: { ...cover, size: MAX_FILE_BYTES + 1 } },
+  ])
+    expect([body, (await patch(body)).status]).toEqual([body, 400]);
+  for (const change of [
+    { position: undefined },
+    { position: null },
+    { position: { kind: 'other', page: 1 } },
+    { position: { kind: 'page', page: -1 } },
+    { position: { kind: 'page', page: 1.5 } },
+    { position: { kind: 'text', chapter: 1, block: 2 } },
+    { position: { kind: 'text', chapter: 1, block: 2, offset: '3' } },
+    { fraction: -0.1 },
+    { fraction: 1.1 },
+    { fraction: null },
+    { fraction: '0.5' },
+    { readAt: -1 },
+    { readAt: 1.5 },
+    { readAt: undefined },
+  ])
+    expect([change, (await read(change)).status]).toEqual([change, 400]);
+  for (const query of [
+    '',
+    '?since=',
+    '?since=-1',
+    '?since=1.5',
+    '?since=x',
+    `?since=${'9'.repeat(16)}`,
+  ])
+    expect([query, (await call(`../changes${query}`)).status]).toEqual([query, 400]);
+  expect((await send('POST', '../changes?since=0')).status).toBe(405);
+  expect((await send('POST', '../usage')).status).toBe(405);
+  expect((await call(`${ID}/progress`)).status).toBe(405);
+  expect((await call(`${ID}/progress/x`)).status).toBe(404);
+  expect(await db.prepare('SELECT updated_at FROM books').first('updated_at')).toBe(2000);
+  expect(await db.prepare('SELECT count(*) AS n FROM progress').first('n')).toBe(0);
+});
+
+test('刪除只影響這本書：清除檔案、進度與用量，留下標記，不能復活', async () => {
+  await addBook();
+  await addBook(OTHER);
+  await read();
+  await read({}, OTHER);
+  const since = await seqNow();
+  expect((await send('DELETE', ID)).status).toBe(204);
+  expect((await keys()).every((key) => key.startsWith(`books/${OTHER}/`))).toBe(true);
+  expect(await keys()).toHaveLength(3);
+  expect(await used()).toBe(14);
+  const after = await changes(since);
+  expect(after).toMatchObject({ books: [], progress: [], deleted: [ID], more: false });
+  // 重送的結果相同，標記不會再次出現在變更中
+  expect((await send('DELETE', ID)).status).toBe(204);
+  expect((await changes(after.cursor)).deleted).toEqual([]);
+  for (const res of [
+    await put('原檔'),
+    await register(request()),
+    await patch({ updatedAt: 9e9, title: 'x' }),
+    await read(),
+  ])
+    expect(res.status).toBe(410);
+  expect(await changes(0)).toMatchObject({ books: [{ id: OTHER }], progress: [{ bookId: OTHER }] });
+});
+
+test('沒有登記成書的上傳也能刪除，釋放用量', async () => {
+  await put('原檔');
+  expect(await used()).toBe(6);
+  expect((await send('DELETE', ID)).status).toBe(204);
+  expect(await used()).toBe(0);
+  expect(await keys()).toEqual([]);
+});
+
+test('R2 清除失敗時保留用量登記與刪除標記，重送後清除完畢', async () => {
+  await addBook();
+  const broken = {
+    list: bucket.list.bind(bucket),
+    delete: async () => {
+      throw new Error('R2');
+    },
+  };
+  const env = { ACCESS_KEY: KEY, DB: db, BOOKS: broken } as unknown as Parameters<
+    typeof bookRoutes
+  >[1];
+  const req = new Request(`${ORIGIN}/api/books/${ID}`, { method: 'DELETE' });
+  await expect(bookRoutes(req, env)).rejects.toThrow('R2');
+  expect(await used()).toBe(14);
+  expect((await call(`${ID}/files`)).status).toBe(410);
+  expect((await send('DELETE', ID)).status).toBe(204);
+  expect(await used()).toBe(0);
+  expect(await keys()).toEqual([]);
+});
+
+test(
+  '超過 1,000 個檔案的書也能完全刪除',
+  async () => {
+    const names = Array.from({ length: 1005 }, (_, i) => sha(`${i}`));
+    for (let at = 0; at < names.length; at += 50)
+      await Promise.all(names.slice(at, at + 50).map((n) => bucket.put(`books/${ID}/${n}`, 'x')));
+    expect((await send('DELETE', ID)).status).toBe(204);
+    expect(await keys()).toEqual([]);
+  },
+  30 * SECOND,
+);
+
+test('變更分頁不漏也不重複；書比進度晚修改時，進度隨書再附一次', async () => {
+  const since = await seqNow();
+  const id = (i: number) => `00000000-0000-4000-8000-${`${i}`.padStart(12, '0')}`;
+  const insert = db.prepare(
+    `INSERT INTO books VALUES (?, 'txt', '書', '', 1, NULL, 1, 1, '[]', NULL, 0, ?)`,
+  );
+  const reading = db.prepare(
+    `INSERT INTO progress VALUES (?, '{"kind":"page","page":1}', 0.5, 1, ?)`,
+  );
+  const gone = db.prepare('INSERT INTO deleted_books VALUES (?, ?)');
+  // 進度排在最前面，對應的書排在最後面
+  await db.batch([
+    ...Array.from({ length: 150 }, (_, i) => insert.bind(id(i), since + 451 - i)),
+    ...Array.from({ length: 150 }, (_, i) => reading.bind(id(i), since + 1 + i)),
+    ...Array.from({ length: 150 }, (_, i) => gone.bind(id(1000 + i), since + 151 + i)),
+  ]);
+  const known = new Set<string>();
+  const applied = new Set<string>();
+  const deleted: string[] = [];
+  let cursor = since;
+  let pages = 0;
+  for (let more = true; more; pages++) {
+    const page = await changes(cursor);
+    expect(page.cursor).toBeGreaterThan(cursor);
+    for (const book of page.books) {
+      expect(known.has(book.id)).toBe(false);
+      known.add(book.id);
+    }
+    expect(new Set(page.progress.map((p) => p.bookId)).size).toBe(page.progress.length);
+    for (const p of page.progress) if (known.has(p.bookId)) applied.add(p.bookId); // 裝置略過沒有書的進度
+    deleted.push(...page.deleted);
+    ({ cursor, more } = page);
+  }
+  expect(pages).toBe(3);
+  expect([known.size, applied.size, deleted.length, new Set(deleted).size]).toEqual([
+    150, 150, 150, 150,
+  ]);
+  expect(await changes(cursor)).toEqual({
+    books: [],
+    progress: [],
+    deleted: [],
+    cursor,
+    more: false,
+  });
+});
+
+test('雲端用量', async () => {
+  await put('12345');
+  expect(await (await call('../usage')).json()).toEqual({
+    usedBytes: 5,
+    limitBytes: FREE_STORAGE_BYTES,
+  });
+});
+
+test('修改與進度都會出現在之後的變更裡', async () => {
+  await addBook();
+  let since = await seqNow();
+  await patch({ updatedAt: 3000, title: '新' });
+  expect((await changes(since)).books).toMatchObject([{ title: '新' }]);
+  for (const readAt of [1000, 2000]) {
+    since = await seqNow();
+    await read({ readAt });
+    expect(await changes(since)).toMatchObject({ books: [], progress: [{ readAt }] });
+  }
+  const cover = { size: 2, sha256: sha('{}') }; // 與 content 同內容，只存一份
+  expect(await (await patch({ updatedAt: 4000, cover })).json()).toMatchObject({ totalBytes: 8 });
+});

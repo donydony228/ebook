@@ -2,17 +2,22 @@
   "id": "TASK-020",
   "title": "後端：書籍資料、進度與刪除 API",
   "content": "【目標與範圍】依契約實作書籍列表、增量變更、書名作者封面更新、閱讀進度更新、刪除，以及雲端用量查詢。\n\n【非目標】不做垃圾桶或版本還原。\n\n【驗收標準】較舊的進度不覆蓋較新的；刪除留下標記，離線裝置不會讓書復活；刪除 R2 中途失敗可安全重試；輸入全部驗證。\n\n【驗證方法】D1／R2 整合測試，含衝突、重送、刪除中斷與錯誤輸入。\n\n【具體風險】權限＋檔案處理：刪除會永久移除 R2 書檔且無法還原；條件寫錯可能刪到其他書。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "high",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code",
+    "architect",
+    "security-reviewer",
+    "test-engineer"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-019 審查交接：DELETE 依序寫入刪除標記並刪除書籍、清除 R2（分頁列舉，每次最多 1,000 個）、最後才刪除 stored_files；R2 失敗時不可先移除登記。不在 books 的 id 也要能刪除，否則中途放棄的上傳會一直佔額度。usage 讀 storage_usage，不加總 books。changes 不要讀 files 欄位。",
-  "claimedAt": "",
+  "progressNote": "完成。三項審查通過；Desmond 於 2026-12-30 核准結案、提交與部署。",
+  "claimedAt": "2026-12-30T09:44:04.099Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T09:43:55.999Z",
+  "updatedAt": "2026-12-30T09:51:10.142Z",
   "epic": "雲端同步",
   "userStory": "書籍資料與刪除同步",
   "track": "backend",
@@ -27,15 +32,15 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
     "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -49,9 +54,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npx vitest run：290 項通過；typecheck、lint、build、cf deploy --prebuilt --dry-run 通過；npm audit：0 個漏洞",
+      "worker/books.test.ts：在本機 workerd 接上模擬的 D1 與 R2，含衝突、重送、刪除中斷、超過 1,000 個檔案的刪除、分頁與錯誤輸入",
+      "變異測試 19 項抓到 18 項；未抓到的一項不改變結果（重算其他書的大小，值相同）",
+      "安全審查實驗：120 本書同時上傳、登記、修改與刪除，沒有殘留，對照書完整保留"
+    ],
+    "findings": [
+      "安全審查：通過，無必修；滿 2,000 個檔案的書加上封面後無法重新登記，已修正",
+      "架構審查：補上裝置須採用伺服器回應、修改須用 PATCH 的契約，複審通過",
+      "測試審查：補上修改與進度是否進入增量同步的測試，複審通過",
+      "修正：進度可能比書先出現在前一頁而被裝置略過，回傳書籍時一併附上進度"
+    ],
+    "residual": "刪除會永久移除雲端書檔，無法復原。時鐘過快的裝置在回應遺失後重送，可能蓋掉其他裝置較新的修改。換下的舊封面會計入用量，直到刪除書籍。未測第二批 R2 刪除失敗（重送走同一條路徑）。正式環境的 CPU 用量尚未實測，前端還沒有呼叫這些端點。"
   },
   "comments": []
 }

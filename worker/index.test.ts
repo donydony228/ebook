@@ -137,7 +137,7 @@ test('到期後失效', async () => {
 test('使用中的裝置自動延長，剛解鎖時不重發', async () => {
   vi.useFakeTimers({ now: Date.UTC(2027, 0, 1) });
   const cookie = await login();
-  const visit = () => call('/api/usage', { headers: { Cookie: cookie } });
+  const visit = () => call('/api/anything', { headers: { Cookie: cookie } });
   vi.advanceTimersByTime(29 * DAY);
   expect((await visit()).headers.get('Set-Cookie')).toBeNull();
   vi.advanceTimersByTime(2 * DAY);
@@ -202,7 +202,7 @@ test('所有回應都禁止快取，解鎖過程不寫紀錄', async () => {
   for (const res of [
     await call('/api/health'),
     await call('/api/usage'),
-    await call('/api/usage', { headers: { Cookie } }),
+    await call('/api/anything', { headers: { Cookie } }),
   ])
     expect(res.headers.get('Cache-Control')).toBe('private, no-store');
   for (const log of logs) expect(log).not.toHaveBeenCalled();
