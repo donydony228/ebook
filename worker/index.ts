@@ -1,21 +1,16 @@
-import type { ApiErrorCode, UnlockRequest } from '../shared/api';
+import type { UnlockRequest } from '../shared/api';
 import { checkSession, isAccessKey, sessionCookie } from './auth';
-
-interface WorkerEnv {
-  ACCESS_KEY: string;
-}
+import { bookRoutes, type Env } from './books';
+import { fail, readJson } from './http';
 
 const MAX_UNLOCK_BYTES = 1_024;
 
-const fail = (status: number, error: ApiErrorCode, headers: HeadersInit = {}) =>
-  Response.json({ error }, { status, headers });
-
-async function unlock(request: Request, env: WorkerEnv): Promise<Response> {
-  if (request.method !== 'POST') return fail(405, 'method_not_allowed', { Allow: 'POST' });
-  const length = request.headers.get('Content-Length');
-  if (!length) return fail(411, 'length_required');
-  if (!(Number(length) <= MAX_UNLOCK_BYTES)) return fail(413, 'too_large');
-  const body = (await request.json().catch(() => null)) as Partial<UnlockRequest> | null;
+async function unlock(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST')
+    return fail(405, 'method_not_allowed', { headers: { Allow: 'POST' } });
+  const json = await readJson(request, MAX_UNLOCK_BYTES);
+  if (json instanceof Response) return json;
+  const body = json as Partial<UnlockRequest> | null;
   if (typeof body?.key !== 'string') return fail(400, 'invalid');
   if (!(await isAccessKey(env.ACCESS_KEY, body.key))) return fail(401, 'unauthorized');
   return new Response(null, {
@@ -25,11 +20,11 @@ async function unlock(request: Request, env: WorkerEnv): Promise<Response> {
 }
 
 /** 新端點加在這裡；執行到此處的請求都已通過驗證 */
-async function protectedRoutes(_request: Request, _env: WorkerEnv): Promise<Response> {
-  return fail(404, 'not_found');
+async function protectedRoutes(request: Request, env: Env): Promise<Response> {
+  return (await bookRoutes(request, env)) ?? fail(404, 'not_found');
 }
 
-async function handle(request: Request, env: WorkerEnv): Promise<Response> {
+async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname, origin } = new URL(request.url);
   const readOnly = request.method === 'GET' || request.method === 'HEAD';
   // 瀏覽器對所有寫入請求都會附上 Origin；沒有附的也拒絕
@@ -37,7 +32,7 @@ async function handle(request: Request, env: WorkerEnv): Promise<Response> {
 
   // 不需要解鎖的端點只有這兩個
   if (pathname === '/api/health') {
-    if (!readOnly) return fail(405, 'method_not_allowed', { Allow: 'GET, HEAD' });
+    if (!readOnly) return fail(405, 'method_not_allowed', { headers: { Allow: 'GET, HEAD' } });
     return Response.json({ ok: true });
   }
   if (pathname === '/api/unlock') return unlock(request, env);
@@ -65,4 +60,4 @@ export default {
     result.headers.set('Cache-Control', 'private, no-store');
     return result;
   },
-} satisfies { fetch(request: Request, env: WorkerEnv): Promise<Response> };
+} satisfies { fetch(request: Request, env: Env): Promise<Response> };

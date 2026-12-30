@@ -2,17 +2,22 @@
   "id": "TASK-019",
   "title": "後端：書籍檔案上傳與下載 API",
   "content": "【目標與範圍】依契約實作原檔、解析後內容與封面的 R2 上傳與下載，以串流處理，全部完成後書籍才在列表出現。\n\n【非目標】不產生公開下載連結，不在伺服器解析書籍。\n\n【驗收標準】未解鎖一律 401；檔案路徑由伺服器產生；超過大小上限被拒；上傳後雲端總用量會超過 10 GB（`FREE_STORAGE_BYTES`）時拒絕，並回傳可與單檔過大區分的錯誤碼，用量須計入已上傳但尚未登記的檔案；上傳中斷可重試，且不出現不完整的書；回應不可被公開快取。\n\n【驗證方法】本機 D1／R2 整合測試，含越權、過大、總用量剛好等於與超過 10 GB、中斷與大檔測試。\n\n【具體風險】檔案處理＋網路存取＋權限：端點漏驗證會讓書檔外流；未限制大小可能超出免費額度並產生費用。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "high",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code",
+    "architect",
+    "security-reviewer",
+    "test-engineer"
+  ],
   "blockedReason": "",
-  "progressNote": "Desmond 於 2026-12-29 核准加入：總用量超過 10 GB 就拒絕上傳，避免產生 R2 儲存費用。契約缺口（來自 TASK-002 審查）：shared/api.ts 需新增總用量已滿的錯誤碼；已上傳但未登記的用量沒有紀錄，須列舉 R2 或新增 migration；WorkerEnv 需補 DB 與 BOOKS。",
-  "claimedAt": "",
+  "progressNote": "完成。架構、安全、測試複審均通過；Desmond 於 2026-12-30 指示「審查通過就提交並部署，然後接下一張」。",
+  "claimedAt": "2026-12-30T09:34:14.590Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T23:23:02.338Z",
+  "updatedAt": "2026-12-30T09:43:55.938Z",
   "epic": "雲端同步",
   "userStory": "書籍上傳與下載",
   "track": "backend",
@@ -27,15 +32,15 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
     "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -49,9 +54,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npx vitest run：278 項通過；typecheck、lint、build、cf deploy --prebuilt --dry-run 通過；npm audit：0 個漏洞",
+      "worker/books.test.ts：在本機 workerd 接上模擬的 D1 與 R2，含未解鎖、跨來源、過大、剛好 95 MB、總用量剛好 10 GB 與多 1 位元組、同時上傳、中斷重試、刪除競爭",
+      "變異測試 11 項全部抓到",
+      "cf d1 migrations apply --local：0001、0002 套用成功",
+      "正式 R2 儲存桶（唯讀查詢）：r2.dev 公開網址停用，沒有自訂網域"
+    ],
+    "findings": [
+      "安全審查：沒有找到可利用的漏洞；兩項條件（已刪除的書重送時清除殘檔、已存在的檔案不重複寫入 R2）已修正，複審通過",
+      "架構審查：補上 D1 還原後的用量校正步驟與登記時間欄位，複審通過",
+      "測試審查：補上 8 個存活變異對應的測試，複審通過"
+    ],
+    "residual": "上傳到一半後換裝置或清除瀏覽器資料，已上傳的檔案沒有人能刪除，會一直佔用額度；stored_files.created_at 可供日後清理。檢查碼不符是以 R2 錯誤訊息中的 10037 判斷，只在本機模擬環境驗證過，判斷失效時會回 500 而不是 422。重送已存在的大檔時，伺服器不等內容送完就回應，連線可能先中斷；前端應先登記，再只上傳缺少的檔案。正式環境的 CPU 用量與大檔串流尚未實測，因為前端還沒有呼叫這些端點。"
   },
   "comments": []
 }

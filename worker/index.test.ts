@@ -25,7 +25,7 @@ const call = (
       headers: { ...(method !== 'GET' && { Origin: ORIGIN }), ...headers },
       ...(body !== undefined && { body }),
     }),
-    { ACCESS_KEY: key },
+    { ACCESS_KEY: key } as Parameters<typeof worker.fetch>[1],
   );
 
 const unlock = (body: string, options: { headers?: Record<string, string>; key?: string } = {}) =>
@@ -168,7 +168,7 @@ test('拒絕非同源的寫入，即使已解鎖', async () => {
       const res = await call(path, { method: 'DELETE', headers: { Origin, Cookie } });
       expect([Origin, path, res.status]).toEqual([Origin, path, 403]);
     }
-  expect((await call('/api/books/x', { method: 'DELETE', headers: { Cookie } })).status).toBe(404);
+  expect((await call('/api/anything', { method: 'DELETE', headers: { Cookie } })).status).toBe(404);
 });
 
 test('ACCESS_KEY 未設定、過短或不是文字時，整個 API 停用', async () => {
@@ -176,7 +176,9 @@ test('ACCESS_KEY 未設定、過短或不是文字時，整個 API 停用', asyn
   for (const key of ['', 'k'.repeat(31), undefined, {}] as string[]) {
     // 直接組請求；key 的預設值會蓋掉 undefined
     const send = (path: string, init: RequestInit = {}) =>
-      worker.fetch(new Request(`${ORIGIN}${path}`, init), { ACCESS_KEY: key });
+      worker.fetch(new Request(`${ORIGIN}${path}`, init), { ACCESS_KEY: key } as Parameters<
+        typeof worker.fetch
+      >[1]);
     expect((await send('/api/usage')).status).toBe(500);
     const body = JSON.stringify({ key: String(key) });
     const res = await send('/api/unlock', {
@@ -214,7 +216,7 @@ test('所有寫入方法沒有 Origin 或來源不符時一律 403', async () =>
         // 不用 call()，它會自動補上 Origin
         const res = await worker.fetch(
           new Request(`${ORIGIN}${path}`, { method, headers: { Cookie, ...origin } }),
-          { ACCESS_KEY: KEY },
+          { ACCESS_KEY: KEY } as Parameters<typeof worker.fetch>[1],
         );
         expect([method, path, res.status]).toEqual([method, path, 403]);
       }

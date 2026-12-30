@@ -19,6 +19,7 @@ const PERMANENT: ReadonlySet<string> = new Set<ApiErrorCode>([
   'method_not_allowed',
   'length_required',
   'too_large',
+  'storage_full',
 ]);
 
 /** 書籍要先上傳，雲端才能接受它的進度 */

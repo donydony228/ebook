@@ -154,4 +154,16 @@ Workers & Pages → `ebook` → Deployments → 選擇版本 → Rollback。
    npx cf d1 query <資料庫 id> --sql "UPDATE sync_state SET seq = seq + 1000000"
    ```
 
+4. 校正雲端用量。R2 不會跟著還原，還原點之後上傳的檔案仍佔空間，卻沒有計入，可能因此超出免費額度。先查詢目前的紀錄，再與 Cloudflare 後台 R2 → `ebook-books` 顯示的大小比較：
+
+   ```bash
+   npx cf d1 query <資料庫 id> --sql "SELECT used_bytes FROM storage_usage"
+   ```
+
+   後台的數字可能延遲更新，等穩定後再比較。後台較大時，補上差額（位元組）：
+
+   ```bash
+   npx cf d1 query <資料庫 id> --sql "INSERT INTO stored_files (book_id, sha256, size) VALUES ('restore-<日期>', 'adjustment', <差額>)"
+   ```
+
 還原點之後刪除的書可能重新出現，但 R2 裡的書檔已經不在，需要再刪一次。

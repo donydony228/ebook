@@ -78,6 +78,7 @@ export type ApiErrorCode =
   | 'length_required' // 411
   | 'too_large' // 413
   | 'hash_mismatch' // 422 內容與 sha256 不符，應重新上傳
+  | 'storage_full' // 507 雲端總用量會超過 FREE_STORAGE_BYTES，須先刪除書籍
   | 'internal'; // 500 可重試
 
 export interface ApiError {

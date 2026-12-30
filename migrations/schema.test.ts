@@ -39,3 +39,20 @@ test('拒絕不合法的資料', () => {
   expect(() => addProgress('a', 1.5)).toThrow();
   expect(() => db.exec('INSERT INTO sync_state VALUES (2, 0)')).toThrow();
 });
+
+test('雲端用量隨檔案的新增、改大小與刪除更新', () => {
+  const used = () => db.prepare('SELECT used_bytes FROM storage_usage').get()?.used_bytes;
+  const add = (book: string, size: number) =>
+    db
+      .prepare(`INSERT INTO stored_files (book_id, sha256, size) VALUES (?, 'x', ?)`)
+      .run(book, size);
+  expect(used()).toBe(0);
+  add('a', 100);
+  add('b', 50);
+  expect(used()).toBe(150);
+  db.exec(`UPDATE stored_files SET size = 120 WHERE book_id = 'a'`);
+  expect(used()).toBe(170);
+  db.exec(`DELETE FROM stored_files WHERE book_id = 'a'`);
+  expect(used()).toBe(50);
+  expect(() => add('c', 0)).toThrow();
+});
