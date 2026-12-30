@@ -2,17 +2,19 @@
   "id": "TASK-027",
   "title": "書籍搜尋與排序",
   "content": "【目標與範圍】依書名與作者即時搜尋，並依最近閱讀、加入時間或書名排序。\n\n【非目標】不做書內全文搜尋。\n\n【驗收標準】搜尋不分大小寫與全半形；排序選擇會記住；查無結果時可一鍵清除。\n\n【驗證方法】搜尋與排序邏輯的單元測試、查無結果截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。依書名與作者即時搜尋，三種排序。",
+  "claimedAt": "2026-12-30T12:14:51.964Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.802Z",
+  "updatedAt": "2026-12-30T12:19:02.819Z",
   "epic": "書庫管理",
   "userStory": "搜尋與排序",
   "track": "frontend",
@@ -31,11 +33,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm run check：337 項測試、型別、lint、build 通過",
+      "WebKit：書架與篩選 14 項通過",
+      "突變測試 14 項：13 項抓到，1 項為等效改動",
+      "208 本書時每次輸入最多 15 毫秒（手機尺寸 WebKit）",
+      "截圖：ai/artifacts/專案設置/mockups/filter-*.png"
+    ],
+    "findings": [
+      "修正：手機的搜尋按鈕在電腦上沒有隱藏"
+    ],
+    "residual": "未在 iPhone 實機測試注音輸入。搜尋不處理繁簡互通。"
   },
   "comments": []
 }

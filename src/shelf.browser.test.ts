@@ -3,6 +3,7 @@ import './styles/base.css';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { type Entry, shelf } from './shelf';
+import type { Filter } from './shelf-filter';
 import { h } from './ui';
 
 const DAY = 86_400_000;
@@ -33,14 +34,21 @@ const entry = (
 let view: ReturnType<typeof shelf>;
 const covers = new Map<string, Blob>();
 const onOpen = vi.fn();
+const onClear = vi.fn();
+const onMore = vi.fn();
+const filter: Filter = { query: '', status: 'all', sort: 'recent' };
 beforeEach(async () => {
   await page.viewport(1200, 800);
   covers.clear();
   onOpen.mockClear();
+  Object.assign(filter, { query: '', status: 'all', sort: 'recent' });
   view = shelf({
     storage: { getFile: async (id) => covers.get(id) },
     onOpen,
+    onMore,
     empty: () => h('p', {}, '沒有書'),
+    filter,
+    onClear,
   });
   document.body.append(view.el);
 });
@@ -119,6 +127,23 @@ test('手機顯示三欄與「繼續閱讀」，同一本不重複；讀完的�
   expect(hero()?.checkVisibility()).toBe(false);
   view.focus('b');
   expect(document.activeElement).toBe(tiles()[0]);
+});
+
+test('「更多」不會打開書，名稱隨書名更新', async () => {
+  const more = () => view.el.querySelector<HTMLElement>('li .shelf__more');
+  view.show([entry('a', { read: 0.4, at: 9 })]);
+  expect(more()?.ariaLabel).toBe('更多：書a');
+  more()?.click();
+  expect(onMore.mock.calls[0]?.[0].book.id).toBe('a');
+  expect(onOpen).not.toHaveBeenCalled();
+  view.show([entry('a', { read: 0.4, at: 9, title: '新名' })]);
+  expect(more()?.ariaLabel).toBe('更多：新名');
+
+  await page.viewport(390, 844);
+  const onHero = view.el.querySelector<HTMLElement>('.shelf__current .shelf__more');
+  expect(onHero?.checkVisibility()).toBe(true);
+  onHero?.click();
+  expect(onMore).toHaveBeenCalledTimes(2);
 });
 
 test('更新時保留焦點與原有項目，只重排有變動的書', () => {
@@ -201,4 +226,49 @@ test('兩百本書', async () => {
   view.el.getBoundingClientRect();
   expect(performance.now() - start).toBeLessThan(200);
   expect(texts()[0]).toContain('60%');
+});
+
+test('搜尋時不顯示「繼續閱讀」，清除後恢復，封面不重新讀取', async () => {
+  await page.viewport(390, 844);
+  covers.set('a', await image('red'));
+  view.show([entry('a', { read: 0.4, at: 9 }), entry('b'), entry('c')]);
+  await vi.waitFor(() => expect(tiles()[0]?.querySelector('img')).not.toBeNull());
+  const src = tiles()[0]?.querySelector('img')?.src;
+
+  filter.query = '書a';
+  view.refilter();
+  expect(hero()?.checkVisibility()).toBe(false);
+  expect(tiles().map((t) => t.checkVisibility())).toEqual([true]);
+  expect(heading()?.textContent).toBe('找到 1 本');
+  const none = () => view.el.querySelector('.empty');
+  expect(none()?.checkVisibility()).toBe(false);
+
+  filter.query = '沒有這本';
+  view.refilter();
+  expect(tiles()).toEqual([]);
+  expect(none()?.checkVisibility()).toBe(true);
+  none()?.querySelector('button')?.click();
+  expect(onClear).toHaveBeenCalledOnce();
+
+  filter.query = '';
+  view.refilter();
+  expect(tiles()).toHaveLength(3);
+  expect(hero()?.checkVisibility()).toBe(true);
+  expect(tiles()[0]?.querySelector('img')?.src).toBe(src);
+  expect(heading()?.textContent).toBe('所有書籍');
+});
+
+test('搜尋期間加入的書，清除條件後也有封面；書庫是空的時不顯示查無結果', async () => {
+  covers.set('b', await image('red'));
+  filter.query = '書a';
+  view.show([entry('a'), entry('b')]);
+  expect(tiles()).toHaveLength(1);
+  filter.query = '';
+  view.refilter();
+  await vi.waitFor(() => expect(view.el.querySelectorAll('.tile img')).toHaveLength(1));
+  filter.query = '書a';
+  view.show([]);
+  expect(view.el.textContent).toBe('沒有書');
+  view.refilter();
+  expect(view.el.textContent).toBe('沒有書');
 });

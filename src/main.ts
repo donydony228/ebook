@@ -2,11 +2,13 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { ApiFailure, unlock } from './api';
 import { startAppearance } from './appearance';
+import { editDialog } from './book-edit';
 import { importPanel } from './import-panel';
 import { parsers } from './parsers';
 import { latestWriter, remoteProgress } from './progress';
 import { reader } from './reader';
 import { shelf } from './shelf';
+import { shelfFilter } from './shelf-filter';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
 import { syncStatus } from './sync-status';
@@ -18,7 +20,7 @@ import {
   editSender,
   progressSender,
 } from './transfer';
-import { button, emptyState, h, toast } from './ui';
+import { button, confirmDialog, emptyState, h, openSheet, toast } from './ui';
 import './library.css';
 import type { Book, Progress } from '../shared/book';
 
@@ -69,9 +71,13 @@ const panel = importPanel({
   },
 });
 const touch = matchMedia('(max-width: 767px) and (pointer: coarse)');
+const filters = shelfFilter(() => books.refilter());
 const books = shelf({
   storage,
+  filter: filters.filter,
+  onClear: filters.clear,
   onOpen: ({ book, downloaded }) => (downloaded ? openBook(book) : download(book)),
+  onMore: ({ book }) => openMenu(book),
   empty: () =>
     emptyState({
       icon: 'book',
@@ -87,11 +93,70 @@ const books = shelf({
 const library = h(
   'div',
   { className: 'library' },
-  h('div', { className: 'library__side' }, h('h1', {}, '書庫'), panel.el, status.el),
+  h(
+    'div',
+    { className: 'library__side' },
+    h('h1', {}, '書庫'),
+    filters.el,
+    panel.el,
+    status.el,
+    filters.toggle,
+  ),
   h('main', { className: 'library__main' }, books.el),
 );
 app.append(library);
 showBooks();
+
+/** 書架上每本書的「更多」 */
+function openMenu(book: Book) {
+  const item = (label: string, onClick: () => unknown, variant?: 'danger') =>
+    button({
+      label,
+      ...(variant && { variant }),
+      onClick: () => {
+        close();
+        onClick();
+      },
+    });
+  const close = openSheet({
+    title: book.title,
+    content: [
+      item('編輯書籍資訊', () => edit(book)),
+      item('刪除書籍', () => remove(book), 'danger'),
+    ],
+  });
+}
+
+async function edit(book: Book) {
+  const cover = await storage.getFile(book.id, 'cover').catch(() => undefined);
+  editDialog({
+    book,
+    ...(cover && { cover }),
+    async onSave(changes) {
+      if (!(await storage.editBook(book.id, changes))) toast('這本書已刪除，沒有保存修改。');
+      showBooks();
+      syncNow();
+    },
+  });
+}
+
+async function remove(book: Book) {
+  const confirmed = await confirmDialog({
+    title: `刪除《${book.title}》？`,
+    body: '會從雲端和所有裝置永久移除這本書與閱讀進度，無法復原。',
+    confirmLabel: '永久刪除',
+    danger: true,
+  });
+  if (!confirmed) return;
+  try {
+    await storage.deleteBook(book.id);
+  } catch {
+    return toast('無法刪除這本書。請重新載入後再試一次。');
+  }
+  showBooks();
+  syncNow();
+  toast(navigator.onLine ? '已刪除。' : '已從這台裝置刪除。連線後會從雲端和其他裝置移除。');
+}
 
 async function showBooks() {
   try {
@@ -213,3 +278,14 @@ async function openBook(book: Book) {
 
 // 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。
 sync.run();
+
+if (import.meta.env.PROD) {
+  // 等畫面與第一次同步都開始後，再下載離線要用的檔案
+  addEventListener('load', () => {
+    navigator.serviceWorker
+      ?.register('/sw.js', { updateViaCache: 'none' })
+      .catch((error) => console.warn('無法啟用離線開啟', error));
+  });
+}
+// 請瀏覽器不要在空間不足時自動清除書籍；不同意也能使用
+navigator.storage?.persist?.().catch(() => {});

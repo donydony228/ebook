@@ -65,6 +65,22 @@
   --paper: var(--green-200);
   --ink: var(--green-950);
 }
+.shelf li,
+.shelf__current {
+  position: relative;
+}
+/* 對齊狀態那一行；觸控範圍比圖示大 */
+.shelf__more {
+  position: absolute;
+  right: calc(-1 * var(--space-12));
+  bottom: calc(-1 * var(--space-12));
+  color: var(--color-text-sub);
+}
+.shelf__current .shelf__more {
+  right: 0;
+  bottom: auto;
+  top: var(--space-32);
+}
 .tile {
   display: grid;
   width: 100%;
@@ -133,9 +149,12 @@
 .shelf__hero:active {
   opacity: 0.8;
 }
+.shelf .empty[hidden] {
+  display: none;
+}
 @media (min-width: 768px) {
   .shelf__current,
-  .shelf__heading {
+  .shelf__heading:not(.is-result) {
     display: none;
   }
 }

@@ -367,6 +367,10 @@ button.card:active {
   justify-content: space-between;
   margin-right: calc(-1 * var(--space-12));
 }
+.sheet__head h3 {
+  padding-block: var(--space-8); /* 兩行的標題不貼著內容 */
+  overflow-wrap: anywhere;
+}
 .sheet__body {
   display: grid;
   gap: var(--space-16);

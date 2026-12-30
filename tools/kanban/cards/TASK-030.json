@@ -2,17 +2,19 @@
   "id": "TASK-030",
   "title": "刪除書籍",
   "content": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-023 交接：呼叫 storage.deleteBook() 後再觸發同步；待同步的刪除在 listChanges() 的 delete 種類。",
-  "claimedAt": "",
+  "progressNote": "完成。「⋯」選單可刪除書籍，確認後從雲端與所有裝置移除。",
+  "claimedAt": "2026-12-30T12:23:36.197Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T10:07:25.041Z",
+  "updatedAt": "2026-12-30T12:26:25.826Z",
   "epic": "書庫管理",
   "userStory": "刪除書籍",
   "track": "frontend",
@@ -32,11 +34,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -51,9 +53,16 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm run check：343 項測試、型別、lint、build 通過",
+      "雙裝置測試連續 3 次通過：取消不改變資料、電腦離線刪除、連線後手機正在閱讀的書會關閉、手機刪除、雲端用量回到原本數值",
+      "手機尺寸 WebKit 與電腦 Chrome：預設焦點在取消，誤按 Enter 不會刪除",
+      "截圖：ai/artifacts/專案設置/mockups/delete-*.png"
+    ],
+    "findings": [
+      "測試時序：須等刪除的一方同步完，再檢查另一台"
+    ],
+    "residual": "未在 iPhone 實機測試。"
   },
   "comments": []
 }

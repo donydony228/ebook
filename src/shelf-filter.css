@@ -1,0 +1,29 @@
+.filters {
+  display: grid;
+  gap: var(--space-16);
+}
+.filters .segmented__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+@media (min-width: 768px) {
+  .btn.filters__toggle {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .filters {
+    display: none;
+    order: 1;
+    width: 100%;
+  }
+  .filters.is-open {
+    display: grid;
+  }
+  .filters .segmented__options {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .filters__toggle {
+    margin-right: calc(-1 * var(--space-12));
+  }
+}

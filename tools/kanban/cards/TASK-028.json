@@ -2,17 +2,19 @@
   "id": "TASK-028",
   "title": "閱讀狀態篩選",
   "content": "【目標與範圍】由進度自動判斷未讀、在讀與讀完，並可與搜尋、排序併用。\n\n【非目標】不提供手動標記狀態。\n\n【驗收標準】未開過為未讀；到達書末為讀完；其餘為在讀；各篩選的空狀態清楚。\n\n【驗證方法】狀態判斷與組合篩選的單元測試。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。與搜尋、排序併用；程式與 TASK-027 相同檔案。",
+  "claimedAt": "2026-12-30T12:19:03.319Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.807Z",
+  "updatedAt": "2026-12-30T12:19:03.820Z",
   "epic": "書庫管理",
   "userStory": "閱讀狀態篩選",
   "track": "frontend",
@@ -31,11 +33,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,15 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
+    "commands": [
+      "npm run check：337 項測試、型別、lint、build 通過",
+      "WebKit：書架與篩選 14 項通過",
+      "突變測試 14 項：13 項抓到，1 項為等效改動",
+      "狀態判斷與組合篩選有單元測試",
+      "截圖：ai/artifacts/專案設置/mockups/filter-查無結果-*.png"
+    ],
     "findings": [],
-    "residual": ""
+    "residual": "只開啟而沒有翻頁的書仍是「未讀」，因為開書不寫入進度，避免蓋掉其他裝置的位置。"
   },
   "comments": []
 }

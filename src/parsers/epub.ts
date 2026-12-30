@@ -1,14 +1,12 @@
 import { MAX_FILE_BYTES, MAX_FILES_PER_BOOK } from '../../shared/api';
 import type { Block, Chapter, TocEntry } from '../../shared/book';
 import { ImportError, type Parser, utf16Encoding } from '../import';
-import { coverScale, drawCover } from './cover';
+import { imageCover, withImage } from './cover';
 import { parseXhtml, parseXml, readXhtml, resolve } from './epub-text';
 import { MAX_CHAPTER_CHARS, textOf } from './lines';
 import { openZip } from './zip';
 
 const MAX_TEXT_BYTES = 10_000_000;
-/** 與 PDF 相同；避免很小的檔案展開成巨大的圖 */
-const MAX_IMAGE_PIXELS = 50_000_000;
 const MAX_TOC_ENTRIES = 5_000;
 /** 書籍清單的項目數；多於 ZIP 檔案數上限的必定無效 */
 const MAX_ITEMS = 10_000;
@@ -52,23 +50,6 @@ async function imageType(blob: Blob): Promise<string | undefined> {
   if (head.startsWith('GIF8')) return 'image/gif';
   if (/^RIFF[\s\S]{4}WEBP/.test(head)) return 'image/webp';
   return undefined;
-}
-
-/** 載入圖片但不解碼，藉此確認尺寸。use 結束後釋放 */
-async function withImage<T>(blob: Blob, use: (image: HTMLImageElement) => T | Promise<T>) {
-  const image = new Image();
-  const url = URL.createObjectURL(blob);
-  try {
-    const loaded = await new Promise<boolean>((done) => {
-      image.onload = () => done(true);
-      image.onerror = () => done(false);
-      image.src = url;
-    });
-    const pixels = image.naturalWidth * image.naturalHeight;
-    return loaded && pixels > 0 && pixels <= MAX_IMAGE_PIXELS ? await use(image) : undefined;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
 
 /** 目錄項目；index 是全書區塊的順序 */
@@ -212,19 +193,7 @@ export const parseEpub: Parser = async (file, step) => {
   // 沒有標明封面時，第一頁通常就是
   const first = blocks[0]?.type === 'image' ? images.get(blocks[0].imageId) : undefined;
   const coverImage = (await load(coverPath)) ?? first;
-  const cover =
-    coverImage &&
-    (await withImage(coverImage, (image) => {
-      const { naturalWidth: width, naturalHeight: height } = image;
-      const scale = Math.min(1, coverScale(width, height));
-      return drawCover(width * scale, height * scale, (canvas) => {
-        const context = canvas.getContext('2d');
-        if (!context) return;
-        context.fillStyle = '#fff'; // JPEG 沒有透明
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      });
-    }));
+  const cover = coverImage && (await imageCover(coverImage));
 
   // ---- 目錄 ----
 

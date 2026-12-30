@@ -32,6 +32,7 @@
 }
 @media (max-width: 767px) {
   .sync {
+    align-self: center;
     margin-block: 0;
   }
   .library .import {

@@ -1,5 +1,6 @@
 import type { Book } from '../shared/book';
 import './shelf.css';
+import { type Filter, isFiltered, select, statusOf } from './shelf-filter';
 import type { createStorage } from './storage';
 import { button as createButton, emptyState, h, icon, progressBar } from './ui';
 
@@ -8,12 +9,10 @@ export type Entry = Awaited<ReturnType<ReturnType<typeof createStorage>['listBoo
 /** 沒有封面時的配色數；色彩在 shelf.css */
 const COLORS = 6;
 
-/** 最近讀過或剛加入的在前 */
-const recent = ({ book, progress }: Entry) => Math.max(progress?.readAt ?? 0, book.addedAt);
 /** 讀完才顯示 100% */
 const percent = (fraction: number) => (fraction >= 1 ? 1 : Math.floor(fraction * 100) / 100);
 
-function cover({ id, title }: Book) {
+export function cover({ id, title }: Pick<Book, 'id' | 'title'>) {
   const color = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLORS;
   // 書名已列在封面下方，不重複朗讀
   return h(
@@ -27,13 +26,19 @@ function cover({ id, title }: Book) {
 export function shelf(options: {
   storage: Pick<ReturnType<typeof createStorage>, 'getFile'>;
   onOpen: (entry: Entry) => void;
+  /** 編輯等其他操作 */
+  onMore: (entry: Entry) => void;
   /** 書庫沒有書時顯示 */
   empty: () => HTMLElement;
+  /** 沿用同一個物件，內容改變後呼叫 refilter() */
+  filter: Filter;
+  onClear: () => void;
 }) {
   interface Tile {
     entry: Entry;
     el: HTMLLIElement;
     button: HTMLButtonElement;
+    more: HTMLButtonElement;
     status: HTMLElement;
     update: () => void;
   }
@@ -41,23 +46,46 @@ export function shelf(options: {
   /** 已載入的封面；updatedAt 不同時重新讀取 */
   const covers = new Map<string, { updatedAt: number; url?: string }>();
   const downloads = new Map<string, number>();
+  let entries: Entry[] = [];
   let current: Entry | undefined;
   let heroBar: ReturnType<typeof progressBar> | undefined;
 
   const list = h('ul', { className: 'shelf__grid', attrs: { role: 'list' } });
   const hero = h('button', { type: 'button', className: 'card shelf__hero' });
   hero.addEventListener('click', () => current && options.onOpen(current));
-  const heroSection = h('section', { className: 'shelf__current' }, h('h2', {}, '繼續閱讀'), hero);
-  const heading = h('h2', { className: 'shelf__heading' }, '所有書籍');
-  const books = h('div', {}, heroSection, heading, list);
+  const heroMore = createButton({
+    label: '',
+    icon: 'more',
+    iconOnly: true,
+    onClick: () => current && options.onMore(current),
+  });
+  heroMore.classList.add('shelf__more');
+  const heroSection = h(
+    'section',
+    { className: 'shelf__current' },
+    h('h2', {}, '繼續閱讀'),
+    hero,
+    heroMore,
+  );
+  const heading = h('h2', { className: 'shelf__heading', role: 'status' });
+  const none = emptyState({
+    icon: 'search',
+    title: '找不到符合的書',
+    body: '試試其他書名、作者或閱讀狀態。',
+    action: createButton({ label: '清除條件', onClick: options.onClear }),
+  });
+  const books = h('div', {}, heroSection, heading, list, none);
   const el = h('div', { className: 'shelf' }, skeleton());
 
-  function status({ book, progress, downloaded }: Entry): (Node | string)[] {
+  function status(entry: Entry): (Node | string)[] {
+    const { book, progress, downloaded } = entry;
     const loading = downloads.get(book.id);
     if (loading !== undefined) return [`下載中 ${Math.floor(loading * 100)}%`];
     if (!downloaded) return [icon('cloud'), '未下載'];
-    if (!progress) return ['未讀'];
-    return [progress.fraction >= 1 ? '讀完' : `${Math.round(percent(progress.fraction) * 100)}%`];
+    const state = statusOf(entry);
+    if (state === 'unread') return ['未讀'];
+    if (state === 'finished') return ['讀完'];
+    return [`${Math.round(percent(progress?.fraction ?? 0) * 100)}%`];
   }
 
   function paint(target: Element, id: string) {
@@ -68,11 +96,19 @@ export function shelf(options: {
   function createTile(entry: Entry): Tile {
     const button = h('button', { type: 'button', className: 'tile' });
     const label = h('span', { className: 'tile__status text-sub' });
+    const more = createButton({
+      label: '',
+      icon: 'more',
+      iconOnly: true,
+      onClick: () => options.onMore(tile.entry),
+    });
+    more.classList.add('shelf__more');
     const tile: Tile = {
       entry,
       button,
+      more,
       status: label,
-      el: h('li', {}, button),
+      el: h('li', {}, button, more),
       update() {
         const { book } = tile.entry;
         const art = cover(book);
@@ -84,6 +120,7 @@ export function shelf(options: {
           label,
         );
         label.replaceChildren(...status(tile.entry));
+        more.ariaLabel = `更多：${book.title}`;
       },
     };
     button.addEventListener('click', () => options.onOpen(tile.entry));
@@ -94,6 +131,7 @@ export function shelf(options: {
     heroSection.hidden = !current;
     if (!current) return;
     const { book, progress } = current;
+    heroMore.ariaLabel = `更多：${book.title}`;
     const art = cover(book);
     paint(art, book.id);
     const loading = downloads.get(book.id);
@@ -134,13 +172,44 @@ export function shelf(options: {
     });
   }
 
+  /** 只移動順序有變的書，保留捲動位置與鍵盤焦點 */
+  function arrange() {
+    const { filter } = options;
+    const filtered = isFiltered(filter);
+    const visible = select(entries, filter);
+    // 搜尋時全部列在結果裡
+    current = filtered
+      ? undefined
+      : entries
+          .filter((e) => statusOf(e) === 'reading')
+          .toSorted((a, b) => (b.progress?.readAt ?? 0) - (a.progress?.readAt ?? 0))[0];
+
+    const ids = new Set(visible.map((e) => e.book.id));
+    for (const [id, tile] of tiles) if (!ids.has(id)) tile.el.remove();
+    let next = list.firstChild;
+    for (const { book } of visible) {
+      const tile = tiles.get(book.id);
+      if (!tile) continue;
+      tile.el.classList.toggle('is-current', book.id === current?.book.id);
+      if (tile.el === next) next = next.nextSibling;
+      else list.insertBefore(tile.el, next); // 移動節點會失去焦點，順序沒變就不動
+    }
+    showHero();
+    heading.textContent = filtered ? `找到 ${visible.length} 本` : '所有書籍';
+    heading.classList.toggle('is-result', filtered);
+    heading.hidden = !filtered && visible.length === 1 && !!current; // 手機上唯一的書已在「繼續閱讀」
+    none.hidden = !entries.length || visible.length > 0;
+    const shown = entries.length ? books : options.empty();
+    if (el.firstChild !== shown) el.replaceChildren(shown);
+  }
+
   return {
     el,
 
-    /** 只更新有變動的書，保留捲動位置與鍵盤焦點 */
-    show(entries: Entry[]) {
-      const sorted = entries.toSorted((a, b) => recent(b) - recent(a));
-      const ids = new Set(sorted.map((e) => e.book.id));
+    /** 只更新有變動的書 */
+    show(next: Entry[]) {
+      entries = next;
+      const ids = new Set(entries.map((e) => e.book.id));
       for (const [id, tile] of tiles) {
         if (ids.has(id)) continue;
         tile.el.remove();
@@ -149,28 +218,24 @@ export function shelf(options: {
         if (url) URL.revokeObjectURL(url);
         covers.delete(id);
       }
-      current = sorted
-        .filter((e) => e.progress && e.progress.fraction < 1)
-        .toSorted((a, b) => (b.progress?.readAt ?? 0) - (a.progress?.readAt ?? 0))[0];
-
-      let next = list.firstChild;
-      for (const entry of sorted) {
-        const { id, updatedAt } = entry.book;
+      for (const entry of entries) {
+        const { id } = entry.book;
         let tile = tiles.get(id);
         const changed = !tile || JSON.stringify(tile.entry) !== JSON.stringify(entry);
         tile ??= createTile(entry);
         tile.entry = entry;
         tiles.set(id, tile);
         if (changed) tile.update();
-        tile.el.classList.toggle('is-current', id === current?.book.id);
-        if (tile.el === next) next = next.nextSibling;
-        else list.insertBefore(tile.el, next); // 移動節點會失去焦點，順序沒變就不動
-        if (covers.get(id)?.updatedAt !== updatedAt) loadCover(id, updatedAt);
       }
-      showHero();
-      heading.hidden = sorted.length === 1 && !!current; // 手機上唯一的書已在「繼續閱讀」
-      const shown = sorted.length ? books : options.empty();
-      if (el.firstChild !== shown) el.replaceChildren(shown);
+      arrange();
+      // 先讀取看得到的封面
+      for (const { book } of [...select(entries, options.filter), ...entries])
+        if (covers.get(book.id)?.updatedAt !== book.updatedAt) loadCover(book.id, book.updatedAt);
+    },
+
+    /** 搜尋條件或排序已改變 */
+    refilter() {
+      if (el.contains(books)) arrange(); // 載入中、沒有書或錯誤時不必處理
     },
 
     fail() {

@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T10:25:36.034Z`
+更新時間：`2026-12-30T12:35:39.019Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 0 | 0 | 0 | 0 | 35 |
+| 4 | 1 | 0 | 0 | 1 | 39 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -17,11 +17,13 @@ _目前沒有 agent 在實作。_
 
 ## 驗證中（verify）— 可多人加入
 
-_目前沒有待驗證卡片。_
+- **TASK-041** 離線開啟與閱讀 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
+  - 備註：程式完成，只差 iPhone 實機：連網開啟一次，等幾秒，開飛航模式，完全關閉 app 再開，讀一本已下載的書。通過即可結案。
+  - 加入方式：`POST /api/cards/TASK-041/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
 
 ## 阻塞（blocked）
 
-_無_
+- **TASK-025** 雙裝置同步端到端驗證 — 原因：等 Desmond 回到電腦：在專用 Chrome 視窗輸入金鑰，之後才能測正式環境與 iPhone 實機
 
 ## 就緒可領（ready）
 

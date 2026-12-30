@@ -1,17 +1,92 @@
 {
-  "updatedAt": "2026-12-30T10:25:36.034Z",
+  "updatedAt": "2026-12-30T12:35:39.019Z",
   "broken": [],
   "counts": {
-    "backlog": 10,
-    "blocked": 0,
+    "backlog": 4,
+    "blocked": 1,
     "ready": 0,
     "implementing": 0,
-    "verify": 0,
-    "done": 35
+    "verify": 1,
+    "done": 39
   },
   "implementing": [],
-  "verify": [],
-  "blocked": [],
+  "verify": [
+    {
+      "id": "TASK-041",
+      "title": "離線開啟與閱讀",
+      "stage": "verify",
+      "epic": "離線安裝與儲存管理",
+      "userStory": "離線開啟與閱讀",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "程式完成，只差 iPhone 實機：連網開啟一次，等幾秒，開飛航模式，完全關閉 app 再開，讀一本已下載的書。通過即可結案。",
+      "claimedAt": "2026-12-30T12:26:26.299Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-021",
+        "TASK-031"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】以 service worker 快取 app 程式與 PDF 所需資源，讓 app 在無網路時可啟動並閱讀已下載的書；請求瀏覽器保留儲存空間。\n\n【非目標】不快取 API 回應，不自動下載整個書庫。\n\n【驗收標準】完成首次載入後，飛航模式可冷啟動並讀完已下載的書；未下載的書有清楚說明；API 與解鎖狀態不進快取。\n\n【驗證方法】自動化離線測試與 iPhone 飛航模式實機檢查。\n\n【具體風險】網路存取：快取規則錯誤會讓使用者卡在壞掉的舊版，或把受保護的 API 回應留在快取。"
+    }
+  ],
+  "blocked": [
+    {
+      "id": "TASK-025",
+      "title": "雙裝置同步端到端驗證",
+      "stage": "blocked",
+      "epic": "雲端同步",
+      "userStory": "書籍上傳與下載",
+      "agent": "Claude Code",
+      "reviewers": [],
+      "blockedReason": "等 Desmond 回到電腦：在專用 Chrome 視窗輸入金鑰，之後才能測正式環境與 iPhone 實機",
+      "progressNote": "dev/e2e.test.ts 完成，本機通過（npx vitest run --project e2e）。下一步：以 E2E_URL、E2E_PROFILE 對正式環境執行，再做 iPhone 實機步驟。編輯與刪除的按鈕完成後（TASK-029、030），可直接用畫面操作。",
+      "claimedAt": "2026-12-30T11:39:58.309Z",
+      "risk": "medium",
+      "track": "integration",
+      "dependsOn": [
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-021",
+        "TASK-022",
+        "TASK-023",
+        "TASK-024"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】以正式環境串接電腦與 iPhone，驗證匯入、上傳、下載、進度、編輯、刪除與斷線補傳，並修正串接問題。\n\n【非目標】不新增同步功能。\n\n【驗收標準】電腦匯入三類格式的書後，iPhone 可看到、下載並取得正確內容；進度與刪除雙向一致。\n\n【驗證方法】自動化雙瀏覽器測試，以及需人工協助的 iPhone 實機紀錄。\n\n【具體風險】跨服務：前端、Workers、D1 與 R2 的狀態不一致，可能只在正式環境出現。測試須使用專用書籍，避免誤刪。"
+    }
+  ],
   "ready": [],
   "nextClaim": null,
   "done": [
@@ -750,6 +825,120 @@
       "contentPreview": "【目標與範圍】依 S5 定案版面顯示封面、書名、作者、進度與下載狀態，預設以最近閱讀排序。\n\n【非目標】不做搜尋、編輯與刪除。\n\n【驗收標準】沒有封面時有替代樣式；空書庫引導使用者到電腦匯入；200 本書時捲動仍順暢；涵蓋載入與錯誤狀態。\n\n【驗證方法】元件測試、200 本假資料檢查、手機與電腦截圖。\n\n【具體風險】未識別出高風險清單中的任一類；書名一律以文字輸出，避免腳本注入。"
     },
     {
+      "id": "TASK-027",
+      "title": "書籍搜尋與排序",
+      "stage": "done",
+      "epic": "書庫管理",
+      "userStory": "搜尋與排序",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。依書名與作者即時搜尋，三種排序。",
+      "claimedAt": "2026-12-30T12:14:51.964Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-026"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】依書名與作者即時搜尋，並依最近閱讀、加入時間或書名排序。\n\n【非目標】不做書內全文搜尋。\n\n【驗收標準】搜尋不分大小寫與全半形；排序選擇會記住；查無結果時可一鍵清除。\n\n【驗證方法】搜尋與排序邏輯的單元測試、查無結果截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。"
+    },
+    {
+      "id": "TASK-028",
+      "title": "閱讀狀態篩選",
+      "stage": "done",
+      "epic": "書庫管理",
+      "userStory": "閱讀狀態篩選",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。與搜尋、排序併用；程式與 TASK-027 相同檔案。",
+      "claimedAt": "2026-12-30T12:19:03.319Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-027"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】由進度自動判斷未讀、在讀與讀完，並可與搜尋、排序併用。\n\n【非目標】不提供手動標記狀態。\n\n【驗收標準】未開過為未讀；到達書末為讀完；其餘為在讀；各篩選的空狀態清楚。\n\n【驗證方法】狀態判斷與組合篩選的單元測試。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。"
+    },
+    {
+      "id": "TASK-029",
+      "title": "編輯書籍資訊",
+      "stage": "done",
+      "epic": "書庫管理",
+      "userStory": "編輯書籍資訊",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。書架每本書有「⋯」選單，可編輯書名、作者與封面。",
+      "claimedAt": "2026-12-30T12:19:04.321Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-023",
+        "TASK-026"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】修改書名與作者，或從圖片檔更換封面，並交由既有同步機制送出。\n\n【非目標】不編輯書籍內文，不自動搜尋網路書籍資料。\n\n【驗收標準】書名不可空白；封面會縮到固定大小；非圖片檔會被拒；離線修改可用並於之後同步。\n\n【驗證方法】表單與封面縮圖測試、各狀態截圖。\n\n【具體風險】檔案處理：只接受使用者自選的圖片，並重新編碼後才保存；範圍小，影響限於封面。"
+    },
+    {
+      "id": "TASK-030",
+      "title": "刪除書籍",
+      "stage": "done",
+      "epic": "書庫管理",
+      "userStory": "刪除書籍",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。「⋯」選單可刪除書籍，確認後從雲端與所有裝置移除。",
+      "claimedAt": "2026-12-30T12:23:36.197Z",
+      "risk": "medium",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-023",
+        "TASK-026"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -1056,183 +1245,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-025",
-      "title": "雙裝置同步端到端驗證",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "書籍上傳與下載",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "integration",
-      "dependsOn": [
-        "TASK-014",
-        "TASK-015",
-        "TASK-016",
-        "TASK-021",
-        "TASK-022",
-        "TASK-023",
-        "TASK-024"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】以正式環境串接電腦與 iPhone，驗證匯入、上傳、下載、進度、編輯、刪除與斷線補傳，並修正串接問題。\n\n【非目標】不新增同步功能。\n\n【驗收標準】電腦匯入三類格式的書後，iPhone 可看到、下載並取得正確內容；進度與刪除雙向一致。\n\n【驗證方法】自動化雙瀏覽器測試，以及需人工協助的 iPhone 實機紀錄。\n\n【具體風險】跨服務：前端、Workers、D1 與 R2 的狀態不一致，可能只在正式環境出現。測試須使用專用書籍，避免誤刪。"
-    },
-    {
-      "id": "TASK-027",
-      "title": "書籍搜尋與排序",
-      "stage": "backlog",
-      "epic": "書庫管理",
-      "userStory": "搜尋與排序",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-026"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】依書名與作者即時搜尋，並依最近閱讀、加入時間或書名排序。\n\n【非目標】不做書內全文搜尋。\n\n【驗收標準】搜尋不分大小寫與全半形；排序選擇會記住；查無結果時可一鍵清除。\n\n【驗證方法】搜尋與排序邏輯的單元測試、查無結果截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。"
-    },
-    {
-      "id": "TASK-028",
-      "title": "閱讀狀態篩選",
-      "stage": "backlog",
-      "epic": "書庫管理",
-      "userStory": "閱讀狀態篩選",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-027"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】由進度自動判斷未讀、在讀與讀完，並可與搜尋、排序併用。\n\n【非目標】不提供手動標記狀態。\n\n【驗收標準】未開過為未讀；到達書末為讀完；其餘為在讀；各篩選的空狀態清楚。\n\n【驗證方法】狀態判斷與組合篩選的單元測試。\n\n【具體風險】未識別出高風險清單中的任一類；只查詢本機資料。"
-    },
-    {
-      "id": "TASK-029",
-      "title": "編輯書籍資訊",
-      "stage": "backlog",
-      "epic": "書庫管理",
-      "userStory": "編輯書籍資訊",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-023 交接：呼叫 storage.editBook() 後再觸發同步。伺服器要求書名 1 到 500 字、作者最多 500 字，表單須先擋下，否則該筆修改會停止重試。",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-023",
-        "TASK-026"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】修改書名與作者，或從圖片檔更換封面，並交由既有同步機制送出。\n\n【非目標】不編輯書籍內文，不自動搜尋網路書籍資料。\n\n【驗收標準】書名不可空白；封面會縮到固定大小；非圖片檔會被拒；離線修改可用並於之後同步。\n\n【驗證方法】表單與封面縮圖測試、各狀態截圖。\n\n【具體風險】檔案處理：只接受使用者自選的圖片，並重新編碼後才保存；範圍小，影響限於封面。"
-    },
-    {
-      "id": "TASK-030",
-      "title": "刪除書籍",
-      "stage": "backlog",
-      "epic": "書庫管理",
-      "userStory": "刪除書籍",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-023 交接：呼叫 storage.deleteBook() 後再觸發同步；待同步的刪除在 listChanges() 的 delete 種類。",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-023",
-        "TASK-026"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。"
-    },
-    {
-      "id": "TASK-041",
-      "title": "離線開啟與閱讀",
-      "stage": "backlog",
-      "epic": "離線安裝與儲存管理",
-      "userStory": "離線開啟與閱讀",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-001",
-        "TASK-002",
-        "TASK-003",
-        "TASK-004",
-        "TASK-005",
-        "TASK-006",
-        "TASK-007",
-        "TASK-008",
-        "TASK-009",
-        "TASK-010",
-        "TASK-011",
-        "TASK-012",
-        "TASK-021",
-        "TASK-031"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】以 service worker 快取 app 程式與 PDF 所需資源，讓 app 在無網路時可啟動並閱讀已下載的書；請求瀏覽器保留儲存空間。\n\n【非目標】不快取 API 回應，不自動下載整個書庫。\n\n【驗收標準】完成首次載入後，飛航模式可冷啟動並讀完已下載的書；未下載的書有清楚說明；API 與解鎖狀態不進快取。\n\n【驗證方法】自動化離線測試與 iPhone 飛航模式實機檢查。\n\n【具體風險】網路存取：快取規則錯誤會讓使用者卡在壞掉的舊版，或把受保護的 API 回應留在快取。"
-    },
     {
       "id": "TASK-042",
       "title": "安裝到 iPhone 主畫面",

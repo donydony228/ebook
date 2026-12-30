@@ -100,6 +100,8 @@
 | 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
 | 匯入面板 | `importPanel`（`src/import-panel.ts`，只用於書庫，不在展示頁） | 拖放區：預設、滑過、按下、焦點、拖曳中；每本：等候、進行、完成、失敗、取消 | border、accent、muted、danger、radius-card | TASK-017 |
 | 書架 | `shelf`（`src/shelf.ts`，只用於書庫，不在展示頁） | 載入中、沒有書、錯誤；每本：預設、滑過、按下、焦點、未讀、進度、讀完、未下載、下載中；沒有封面時以書名直排加六種固定配色替代 | radius-cover、shadow-cover、shadow-float、font-serif、各色階 | TASK-026 |
+| 搜尋與篩選 | `shelfFilter`（`src/shelf-filter.ts`，只用於書庫，不在展示頁） | 電腦固定顯示；手機收起、展開 | 沿用輸入欄、分段選擇、選單 | TASK-027、028 |
+| 編輯書籍 | `editDialog`（`src/book-edit.ts`，只用於書庫，不在展示頁） | 預設、書名空白、圖片無法讀取、儲存中 | 沿用對話框、輸入欄、書架封面 | TASK-029 |
 | 同步狀態 | `syncStatus`（`src/sync-status.ts`，只用於書庫，不在展示頁） | 已同步、等待同步、同步中、離線、需要解鎖、同步失敗；每種狀態各有圖示與文字 | text-sub、danger、text-label | TASK-024 |
 | 載入佔位 | `.skeleton` | 載入中；減少動態時不閃動。外層標示 `aria-busy` | muted、radius-cover | S5 |
 

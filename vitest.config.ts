@@ -14,6 +14,10 @@ export default defineConfig({
         },
       },
       {
+        // 在真正的瀏覽器操作整個 app，見各檔案開頭的說明
+        test: { name: 'e2e', include: ['dev/*.test.ts'], sequence: { groupOrder: 2 } },
+      },
+      {
         // 需要真實瀏覽器行為的測試，使用電腦上已安裝的 Chrome
         test: {
           name: 'browser',

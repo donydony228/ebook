@@ -1,0 +1,11 @@
+.edit__cover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+.edit__cover .cover {
+  flex: none;
+  width: 80px;
+  font-size: var(--text-label);
+}

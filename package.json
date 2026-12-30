@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && tsc -p migrations/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && tsc -p sw/tsconfig.json && tsc -p migrations/tsconfig.json",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "kanban": "node tools/kanban/server.mjs"

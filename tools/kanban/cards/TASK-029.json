@@ -2,17 +2,19 @@
   "id": "TASK-029",
   "title": "編輯書籍資訊",
   "content": "【目標與範圍】修改書名與作者，或從圖片檔更換封面，並交由既有同步機制送出。\n\n【非目標】不編輯書籍內文，不自動搜尋網路書籍資料。\n\n【驗收標準】書名不可空白；封面會縮到固定大小；非圖片檔會被拒；離線修改可用並於之後同步。\n\n【驗證方法】表單與封面縮圖測試、各狀態截圖。\n\n【具體風險】檔案處理：只接受使用者自選的圖片，並重新編碼後才保存；範圍小，影響限於封面。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-023 交接：呼叫 storage.editBook() 後再觸發同步。伺服器要求書名 1 到 500 字、作者最多 500 字，表單須先擋下，否則該筆修改會停止重試。",
-  "claimedAt": "",
+  "progressNote": "完成。書架每本書有「⋯」選單，可編輯書名、作者與封面。",
+  "claimedAt": "2026-12-30T12:19:04.321Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T10:07:24.981Z",
+  "updatedAt": "2026-12-30T12:23:35.716Z",
   "epic": "書庫管理",
   "userStory": "編輯書籍資訊",
   "track": "frontend",
@@ -32,11 +34,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -51,9 +53,18 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm run check：343 項測試、型別、lint、build 通過（含雙裝置測試：手機離線改書名，連線後兩台一致）",
+      "WebKit：59 項中 58 項通過；失敗的 1 項是既有的匯入測試，原因是無痕模式不能存檔案",
+      "突變測試 9 項全部抓到",
+      "手機尺寸 WebKit 與電腦 Chrome 走過：錯誤檔案、空白書名、換封面、按 Enter 儲存",
+      "截圖：ai/artifacts/專案設置/mockups/edit-*.png"
+    ],
+    "findings": [
+      "修正：表單有兩個輸入欄，按 Enter 沒有作用",
+      "縮圖程式由 EPUB 解析器移到共用的 src/parsers/cover.ts"
+    ],
+    "residual": "未在 iPhone 實機測試從相簿選圖。核准的版面沒有「⋯」按鈕。"
   },
   "comments": []
 }
