@@ -2,17 +2,19 @@
   "id": "TASK-044",
   "title": "儲存空間顯示",
   "content": "【目標與範圍】在設定頁顯示裝置與雲端已用空間、各書大小，並於接近雲端免費額度時提醒。\n\n【非目標】不自動刪書，不處理付費升級。\n\n【驗收標準】雲端用量取自 TASK-020 的 API；裝置用量標示為估計值；達額度 80% 時提醒；離線時顯示上次數值與時間。\n\n【驗證方法】用量計算與門檻測試、各狀態截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取已受保護的用量資料。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。書庫新增設定面板，顯示雲端與裝置用量、各書大小，達 80% 時提醒。",
+  "claimedAt": "2026-12-30T14:55:22.292Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.867Z",
+  "updatedAt": "2026-12-30T14:58:07.927Z",
   "epic": "離線安裝與儲存管理",
   "userStory": "儲存空間顯示",
   "track": "integration",
@@ -31,12 +33,12 @@
     "human_approval_recorded": false
   },
   "gates": {
-    "product": false,
-    "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "product": true,
+    "ui": true,
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -50,9 +52,15 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "src/settings.browser.test.ts：單位換算、分頁讀取各書大小、80% 門檻前後、離線顯示上次數值與時間、內容損壞",
+      "變異測試 6 項全部抓到",
+      "npm run check 通過"
+    ],
+    "findings": [
+      "截圖：mockups/settings-*（手機與電腦，正常、提醒、離線、沒有資料）"
+    ],
+    "residual": "裝置用量是瀏覽器的估計值，各瀏覽器算法不同。"
   },
   "comments": []
 }

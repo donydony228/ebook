@@ -204,6 +204,13 @@ test('內容損壞或不完整的檔案不保存；裝置上已損壞的檔案�
 
 test('取消下載時丟出取消原因，不算可離線閱讀', async () => {
   const { book, phone, state } = await uploaded();
+  // 各檔案核對完成的時間不同，取消時還有檔案正在核對
+  const digest = crypto.subtle.digest.bind(crypto.subtle);
+  let delay = 0;
+  vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (...args) => {
+    await new Promise((r) => setTimeout(r, 15 * delay++));
+    return digest(...args);
+  });
   const controller = new AbortController();
   const running = downloadBook(phone, book.id, {
     signal: controller.signal,
@@ -211,6 +218,24 @@ test('取消下載時丟出取消原因，不算可離線閱讀', async () => {
   });
   await expect(running).rejects.toMatchObject({ name: 'AbortError' });
   expect(await state()).toMatchObject({ downloaded: false });
+  // 取消後不再寫入，清掉已下載的部分就不會有殘留
+  await phone.removeDownload(book.id);
+  await new Promise((r) => setTimeout(r, 100));
+  const { files } = await phone.getParts(book.id);
+  expect(files.filter((f) => f.name !== 'cover')).toEqual([]);
+  vi.restoreAllMocks();
+});
+
+test('移除下載後可重新下載到相同的內容', async () => {
+  const { book, computer, phone } = await uploaded();
+  await downloadBook(phone, book.id);
+  expect(await phone.removeDownload(book.id)).toBe(true);
+  expect(await phone.getContent(book.id)).toBeUndefined();
+  await downloadBook(phone, book.id);
+  expect((await phone.getParts(book.id)).content).toEqual(
+    (await computer.getParts(book.id)).content,
+  );
+  expect((await phone.getParts(book.id)).files).toHaveLength(4);
 });
 
 test('下載期間書被刪除時，不留下任何檔案', async () => {

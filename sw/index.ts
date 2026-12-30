@@ -46,6 +46,19 @@ sw.addEventListener('activate', (event) => {
   );
 });
 
+/** 使用者按下「更新」。還有其他視窗時不換：它們可能還要載入舊版的檔案 */
+sw.addEventListener('message', (event) => {
+  if (event.data !== 'update') return;
+  event.waitUntil(
+    (async () => {
+      const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const ok = windows.length <= 1;
+      event.ports[0]?.postMessage(ok ? 'ok' : 'busy');
+      if (ok) await sw.skipWaiting();
+    })(),
+  );
+});
+
 sw.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);

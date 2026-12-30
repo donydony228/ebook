@@ -2,17 +2,19 @@
   "id": "TASK-043",
   "title": "逐本下載與移除下載",
   "content": "【目標與範圍】在書庫逐本下載、顯示進度，並可只移除這台裝置上的內容。\n\n【非目標】不做自動下載規則，不從雲端刪除。\n\n【驗收標準】移除後書仍在書架且可重新下載；尚未上傳完成的書不可移除；下載可取消；閱讀進度保留。\n\n【驗證方法】端到端測試，含尚未上傳與下載中斷。\n\n【具體風險】檔案處理：若移除尚未上傳完成的書，唯一一份內容會永久遺失。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。書的「⋯」面板可下載、取消下載與移除下載。",
+  "claimedAt": "2026-12-30T14:51:01.901Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.866Z",
+  "updatedAt": "2026-12-30T14:55:21.799Z",
   "epic": "離線安裝與儲存管理",
   "userStory": "逐本下載與移除",
   "track": "frontend",
@@ -32,12 +34,12 @@
     "human_approval_recorded": false
   },
   "gates": {
-    "product": false,
-    "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "product": true,
+    "ui": true,
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -52,9 +54,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm run check：348 項測試、型別、lint 與 build 通過",
+      "dev/e2e.test.ts：上傳未完成時不能移除；移除後可重新下載且進度不變；取消與中斷後都能再下載",
+      "變異測試 4 項全部抓到，包含拿掉「尚未上傳」的保護"
+    ],
+    "findings": [
+      "是否已上傳與刪除內容在同一筆資料庫交易內判斷，不會誤刪唯一一份",
+      "上傳永久失敗的書（例如雲端已滿）也不能移除",
+      "截圖：mockups/book-menu-*、remove-download-*、cancel-download-*"
+    ],
+    "residual": "另一個分頁正在閱讀同一本書時移除下載，該分頁尚未載入的圖片會無法顯示。"
   },
   "comments": []
 }

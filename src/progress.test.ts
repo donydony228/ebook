@@ -61,13 +61,21 @@ test('寫入途中只保留最新的值，失敗後仍可繼續', async () => {
     () => errors++,
   );
   const tick = () => new Promise((r) => setTimeout(r));
-  for (const n of [1, 2, 3, 4]) save(n);
+  let saved = false;
+  save(1);
+  save(2);
+  save(3);
+  save(4).then(() => {
+    saved = true;
+  });
   expect(written).toEqual([1]); // 第一筆立即寫入
   finish[0]?.(false);
   await tick();
   expect(written).toEqual([1, 4]);
+  expect(saved).toBe(false); // 最新的值還沒寫完
   finish[1]?.(true);
   await tick();
+  expect(saved).toBe(true);
   save(5);
   expect(written).toEqual([1, 4, 5]);
   expect(errors).toBe(1);

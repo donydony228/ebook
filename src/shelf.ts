@@ -130,7 +130,7 @@ export function shelf(options: {
   function showHero() {
     heroSection.hidden = !current;
     if (!current) return;
-    const { book, progress } = current;
+    const { book, progress, downloaded } = current;
     heroMore.ariaLabel = `更多：${book.title}`;
     const art = cover(book);
     paint(art, book.id);
@@ -147,6 +147,9 @@ export function shelf(options: {
         h('b', { className: 'tile__title' }, book.title),
         book.author && h('span', { className: 'tile__author text-sub' }, book.author),
         heroBar.el,
+        !downloaded &&
+          loading === undefined &&
+          h('span', { className: 'tile__status text-sub' }, ...status(current)),
       ),
     );
   }

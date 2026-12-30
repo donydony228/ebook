@@ -44,20 +44,23 @@ export function progressScale({ chapters }: BookContent) {
 /**
  * 立即寫入最新的值。寫入途中又有新值時只保留最後一個，
  * 快速翻頁後關閉 app 才不會卡在還沒寫完的舊位置。
+ * 回傳的 Promise 在最新的值也寫完後才完成。
  */
 export function latestWriter<T>(write: (value: T) => Promise<unknown>, onError: () => void) {
   let waiting: { value: T } | undefined;
-  let writing = false;
-  return async (value: T) => {
-    waiting = { value };
-    if (writing) return;
-    writing = true;
+  let writing: Promise<void> | undefined;
+  async function writeAll() {
     while (waiting) {
       const next = waiting.value;
       waiting = undefined;
       await write(next).catch(onError);
     }
-    writing = false;
+    writing = undefined;
+  }
+  return (value: T): Promise<void> => {
+    waiting = { value };
+    writing ??= writeAll();
+    return writing;
   };
 }
 

@@ -63,6 +63,9 @@ export function applyAppearance(appearance: Appearance) {
   const { theme, lightTheme, font, size, leading, margin } = appearance;
   const { style, dataset } = document.documentElement;
   dataset.theme = theme === 'auto' ? (systemDark().matches ? 'dark' : lightTheme) : theme;
+  // iPhone 狀態列的底色
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (bar) bar.content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg');
   style.setProperty('--reading-font', FONT[font]);
   style.setProperty('--reading-size', `${size}px`);
   style.setProperty('--reading-leading', LEADING[leading]);

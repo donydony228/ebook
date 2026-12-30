@@ -7,6 +7,7 @@ import {
   confirmDialog,
   emptyState,
   h,
+  notice,
   openSheet,
   progressBar,
   segmented,
@@ -157,6 +158,14 @@ document.querySelector('#app')?.append(
           onClick: () => toast('同步失敗', { label: '重試', onClick: () => toast('已同步') }),
         }),
       ),
+    ),
+    section(
+      '說明卡片',
+      notice({
+        title: '有新版本',
+        body: '更新只需要幾秒，書籍和閱讀位置都會保留。',
+        action: button({ label: '更新', variant: 'primary', onClick: none }),
+      }),
     ),
     section(
       '空狀態與錯誤',

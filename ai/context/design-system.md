@@ -48,7 +48,7 @@
 | 字重、行高 | `weight-regular` 400；`weight-medium` 500；`weight-semibold` 600；`weight-bold` 700；`leading-tight` 1.3；`leading-ui` 1.5 |
 | 內文預設 | `reading-font` var(--font-serif)；`reading-size` 20px；`reading-leading` 1.7；`reading-margin` 28px |
 | 間距 | `space-4` 4px；`space-8` 8px；`space-12` 12px；`space-16` 16px；`space-20` 20px；`space-24` 24px；`space-32` 32px；`space-40` 40px；`space-48` 48px；`space-64` 64px；`space-page` var(--space-20)；`tap-size` 44px |
-| 安全區域 | `safe-top` env(safe-area-inset-top, 0px)；`safe-bottom` env(safe-area-inset-bottom, 0px) |
+| 安全區域 | `safe-top` env(safe-area-inset-top, 0px)；`safe-bottom` env(safe-area-inset-bottom, 0px)；`safe-left`、`safe-right` 同理，橫放時使用，由 `#app` 統一留白 |
 | 圓角 | `radius-cover` 8px；`radius-control` 12px；`radius-card` 16px；`radius-sheet` 24px；`radius-full` 999px |
 | 陰影 | `shadow-card` 0 2px 8px rgb(0 0 0 / 0.06)；`shadow-cover` 0 4px 12px rgb(0 0 0 / 0.18)；`shadow-float` 0 4px 16px rgb(0 0 0 / 0.14)；`shadow-sheet` 0 -8px 32px rgb(0 0 0 / 0.16) |
 | 層級 | `z-toolbar` 10；`z-sheet` 20；`z-toast` 30 |
@@ -97,12 +97,14 @@
 | 底部面板 | `openSheet` | 開啟、關閉；不加遮罩；內容過長時標題列固定 | surface、shadow-sheet、radius-sheet | S4 |
 | 提示訊息 | `toast` | 純文字、附動作、簡短（`brief`：1.5 秒、較小、不擋觸控） | text、bg、shadow-float | S4 |
 | 進度條 | `progressBar` | 有數值、進度未知 | accent、track | S4 |
+| 說明卡片 | `notice` | 有或沒有動作按鈕；留在畫面上直到關閉 | 沿用卡片；text-sub、text-label | TASK-045 |
 | 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
 | 匯入面板 | `importPanel`（`src/import-panel.ts`，只用於書庫，不在展示頁） | 拖放區：預設、滑過、按下、焦點、拖曳中；每本：等候、進行、完成、失敗、取消 | border、accent、muted、danger、radius-card | TASK-017 |
 | 書架 | `shelf`（`src/shelf.ts`，只用於書庫，不在展示頁） | 載入中、沒有書、錯誤；每本：預設、滑過、按下、焦點、未讀、進度、讀完、未下載、下載中；沒有封面時以書名直排加六種固定配色替代 | radius-cover、shadow-cover、shadow-float、font-serif、各色階 | TASK-026 |
 | 搜尋與篩選 | `shelfFilter`（`src/shelf-filter.ts`，只用於書庫，不在展示頁） | 電腦固定顯示；手機收起、展開 | 沿用輸入欄、分段選擇、選單 | TASK-027、028 |
 | 編輯書籍 | `editDialog`（`src/book-edit.ts`，只用於書庫，不在展示頁） | 預設、書名空白、圖片無法讀取、儲存中 | 沿用對話框、輸入欄、書架封面 | TASK-029 |
 | 同步狀態 | `syncStatus`（`src/sync-status.ts`，只用於書庫，不在展示頁） | 已同步、等待同步、同步中、離線、需要解鎖、同步失敗；每種狀態各有圖示與文字 | text-sub、danger、text-label | TASK-024 |
+| 設定 | `settings`（`src/settings.ts`，只用於書庫，不在展示頁） | 按鈕：一般、雲端空間快滿了；面板：取得中、正常、提醒、離線、沒有資料 | warning、text-sub、text-label | TASK-044 |
 | 載入佔位 | `.skeleton` | 載入中；減少動態時不閃動。外層標示 `aria-busy` | muted、radius-cover | S5 |
 
 - 人工核准：Desmond／2026-12-29

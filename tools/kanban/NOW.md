@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T12:35:39.019Z`
+更新時間：`2026-12-30T15:04:56.630Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4 | 1 | 0 | 0 | 1 | 39 |
+| 0 | 1 | 0 | 0 | 1 | 43 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -17,9 +17,9 @@ _目前沒有 agent 在實作。_
 
 ## 驗證中（verify）— 可多人加入
 
-- **TASK-041** 離線開啟與閱讀 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
-  - 備註：程式完成，只差 iPhone 實機：連網開啟一次，等幾秒，開飛航模式，完全關閉 app 再開，讀一本已下載的書。通過即可結案。
-  - 加入方式：`POST /api/cards/TASK-041/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
+- **TASK-042** 安裝到 iPhone 主畫面 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
+  - 備註：程式完成，只差 iPhone 實機：加入主畫面後，確認沒有瀏覽器列、內容不被瀏海與底部橫條遮住、不再顯示說明，並附截圖。
+  - 加入方式：`POST /api/cards/TASK-042/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
 
 ## 阻塞（blocked）
 

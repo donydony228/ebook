@@ -329,6 +329,33 @@ export function progressBar(label: string, value: number | null = null) {
   return { el: h('div', { className: 'progress' }, head, bar), setValue };
 }
 
+/** 留在畫面上直到使用者處理的說明；不需要回應的訊息用 toast */
+export function notice(options: {
+  title: string;
+  body: string | Node;
+  action?: HTMLButtonElement;
+  onClose?: () => void;
+}): HTMLElement {
+  const close = button({
+    label: `關閉：${options.title}`,
+    icon: 'close',
+    iconOnly: true,
+    onClick: () => {
+      el.remove();
+      options.onClose?.();
+    },
+  });
+  const el = h(
+    'section',
+    { className: 'card notice', role: 'status' },
+    h('h2', {}, options.title),
+    close,
+    h('div', { className: 'notice__body' }, options.body),
+    options.action,
+  );
+  return el;
+}
+
 /** 沒有內容或載入失敗時使用 */
 export function emptyState(options: {
   icon: IconName;

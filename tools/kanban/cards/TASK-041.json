@@ -2,7 +2,7 @@
   "id": "TASK-041",
   "title": "離線開啟與閱讀",
   "content": "【目標與範圍】以 service worker 快取 app 程式與 PDF 所需資源，讓 app 在無網路時可啟動並閱讀已下載的書；請求瀏覽器保留儲存空間。\n\n【非目標】不快取 API 回應，不自動下載整個書庫。\n\n【驗收標準】完成首次載入後，飛航模式可冷啟動並讀完已下載的書；未下載的書有清楚說明；API 與解鎖狀態不進快取。\n\n【驗證方法】自動化離線測試與 iPhone 飛航模式實機檢查。\n\n【具體風險】網路存取：快取規則錯誤會讓使用者卡在壞掉的舊版，或把受保護的 API 回應留在快取。",
-  "stage": "verify",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
   "agent": "Claude Code",
@@ -10,11 +10,11 @@
     "Claude Code"
   ],
   "blockedReason": "",
-  "progressNote": "程式完成，只差 iPhone 實機：連網開啟一次，等幾秒，開飛航模式，完全關閉 app 再開，讀一本已下載的書。通過即可結案。",
+  "progressNote": "完成。使用者已在 iPhone 實機確認離線開啟與閱讀正常。",
   "claimedAt": "2026-12-30T12:26:26.299Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T12:35:38.653Z",
+  "updatedAt": "2026-12-30T14:51:01.408Z",
   "epic": "離線安裝與儲存管理",
   "userStory": "離線開啟與閱讀",
   "track": "frontend",
@@ -45,7 +45,7 @@
     "human_approval_recorded": false
   },
   "gates": {
-    "product": false,
+    "product": true,
     "ui": true,
     "architecture": true,
     "security": true,
@@ -71,9 +71,11 @@
       "npm run check 通過"
     ],
     "findings": [
-      "service worker 只接受打包清單內的檔案；伺服器把不存在的檔案回成首頁時會放棄安裝"
+      "service worker 只接受打包清單內的檔案；伺服器把不存在的檔案回成首頁時會放棄安裝",
+      "使用者於 iPhone 實機測試：飛航模式、關閉 Safari 後重新開啟，可進入書庫並閱讀已下載的書",
+      "正式網站：Chrome 與 WebKit 安裝離線檔案後，斷網重新載入可開啟書庫"
     ],
-    "residual": "iPhone 飛航模式尚未實測。程式檔案約 3.8 MB，第一次開啟時在背景下載。"
+    "residual": "程式檔案約 3.8 MB，第一次開啟時在背景下載，Chrome 實測約 17 秒。"
   },
   "comments": []
 }

@@ -82,15 +82,20 @@ async function read(page: Page, title: string, pages: number) {
   await page.goBack();
   await tile(page, title).waitFor();
 }
-async function remove(page: Page, title: string, answer = '永久刪除') {
+async function menu(page: Page, title: string, action: string) {
   await page
     .locator('.shelf__more:visible')
     .and(page.getByLabel(`更多：${title}`))
     .click();
-  await page.getByRole('button', { name: '刪除書籍' }).click();
+  await page.getByRole('button', { name: action }).click();
+}
+async function remove(page: Page, title: string, answer = '永久刪除') {
+  await menu(page, title, '刪除書籍');
   await page.getByRole('heading', { name: `刪除《${title}》？` }).waitFor();
   await page.getByRole('button', { name: answer }).click();
 }
+/** 上傳與下載書籍的檔案 */
+const FILES = '**/api/books/*/files/*';
 const usage = (page: Page) =>
   page.evaluate(async () => (await (await fetch('/api/usage')).json()).usedBytes as number);
 
@@ -172,6 +177,7 @@ test('匯入、下載、進度、斷線補傳、修改與刪除，在兩台裝�
     ['book.epub', 'application/epub+zip', epub],
     ['book.pdf', 'application/pdf', pdf],
   ];
+  await pc.route(FILES, (route) => route.abort());
   await pc.locator('input[type=file]').setInputFiles(
     await Promise.all(
       files.map(async ([name, mimeType, blob]) => ({
@@ -182,6 +188,14 @@ test('匯入、下載、進度、斷線補傳、修改與刪除，在兩台裝�
     ),
   );
   await eventually(async () => Object.keys(await library(pc)).sort()).toEqual([...titles].sort());
+  // 還沒上傳完成時不能移除下載，這是唯一一份
+  await menu(pc, TXT, '移除下載');
+  await pc.locator('.toast', { hasText: '還沒上傳到雲端' }).waitFor();
+  expect((await find(pc, TXT))?.content).toBeDefined();
+  await pc.unroute(FILES);
+  await pc.locator('.sync').click();
+  await pc.getByRole('button', { name: /^(再試一次|立即同步)$/ }).click();
+  await pc.getByRole('button', { name: '關閉' }).click();
   await eventually(() => status(pc)).toBe('已同步');
   await resume(phone);
   await eventually(async () => Object.keys(await library(phone)).sort()).toEqual(
@@ -208,12 +222,52 @@ test('匯入、下載、進度、斷線補傳、修改與刪除，在兩台裝�
   await eventually(() => status(phone)).toBe('已同步');
   await resume(pc);
   await eventually(() => fraction(pc, EPUB)).toBe(first);
+  // 寫入較慢時，關書後也要送出最後一頁
+  await pc.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      const until = performance.now() + 300;
+      const wait = () => {
+        if (performance.now() < until) this.count().onsuccess = wait;
+      };
+      if (this.name === 'progress') wait();
+      return request;
+    };
+  });
   await read(pc, EPUB, 3);
+  await pc.waitForTimeout(1000); // 等最後一頁寫入
+
   const second = await fraction(pc, EPUB);
   expect(second).toBeGreaterThan(first ?? 1);
   await eventually(() => status(pc)).toBe('已同步');
   await resume(phone);
   await eventually(() => fraction(phone, EPUB)).toBe(second);
+
+  // 移除下載：書與進度都還在，重新下載後從原位置繼續
+  await menu(phone, EPUB, '移除下載');
+  await tile(phone, EPUB).filter({ hasText: '未下載' }).waitFor();
+  expect(await find(phone, EPUB)).toMatchObject({ progress: { fraction: second } });
+  expect((await find(phone, EPUB))?.content).toBeUndefined();
+  // 下載途中取消，再試時中斷，最後完成
+  let arrived = 0;
+  await phone.route(FILES, () => void arrived++); // 不回應
+  await menu(phone, EPUB, '下載到這台裝置');
+  await eventually(async () => arrived).toBeGreaterThan(0);
+  await menu(phone, EPUB, '取消下載');
+  await tile(phone, EPUB).filter({ hasText: '未下載' }).waitFor();
+  await phone.unroute(FILES);
+  await phone.route(FILES, (route) => route.abort());
+  await menu(phone, EPUB, '下載到這台裝置');
+  await phone.locator('.toast', { hasText: '從中斷處繼續下載' }).waitFor();
+  expect((await find(phone, EPUB))?.content).toBeUndefined();
+  await phone.unroute(FILES);
+  await menu(phone, EPUB, '下載到這台裝置');
+  await eventually(async () => (await find(phone, EPUB))?.content).toEqual(
+    (await find(pc, EPUB))?.content,
+  );
+  expect(await phone.locator('.reader').count()).toBe(0); // 只下載，不開啟
+  expect(await fraction(phone, EPUB)).toBe(second);
 
   // 手機離線閱讀，恢復連線後自動補傳
   await phone.context().setOffline(true);

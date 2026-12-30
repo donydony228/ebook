@@ -144,9 +144,9 @@ test.for(browsers)(
           })),
         ),
       );
-      await expect
-        .poll(() => page.locator('.tile').count(), { timeout: 20_000 })
-        .toBeGreaterThan(2);
+      // 指定書名：雲端可能已有前一個瀏覽器匯入的書
+      for (const title of ['純文字', '電子書', '文件'])
+        await tile(page, `${name} ${title}`).waitFor({ timeout: 20_000 });
       await page.locator('.sync--synced').waitFor();
       await ready(page);
       const paths = await cached(page);

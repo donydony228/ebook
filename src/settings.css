@@ -1,0 +1,62 @@
+.settings {
+  align-self: start;
+  padding: var(--space-8);
+  margin-inline: calc(-1 * var(--space-8));
+  background: none;
+  color: var(--color-text-sub);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+}
+.settings .icon {
+  width: 20px;
+  height: 20px;
+}
+.settings--warning,
+.settings__alert {
+  color: var(--color-warning);
+}
+.settings__part {
+  display: grid;
+  gap: var(--space-8);
+}
+.settings__part h4 {
+  font-size: var(--text-sub);
+}
+.settings__books {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+.settings__books li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.settings__books li :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings__books .text-sub {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .settings {
+    align-self: center;
+    width: var(--tap-size);
+    padding: 0;
+    margin-inline: 0 calc(-1 * var(--space-12));
+    color: inherit;
+  }
+  .settings.settings--warning {
+    color: var(--color-warning);
+  }
+  .settings .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .settings span {
+    display: none; /* 名稱在 aria-label */
+  }
+}

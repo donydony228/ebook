@@ -520,3 +520,32 @@ button.card:active {
     animation: none;
   }
 }
+
+/* 說明卡片 */
+.notice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+  max-width: 640px;
+  margin-bottom: var(--space-24);
+}
+.notice h2 {
+  font-size: var(--text-body);
+}
+.notice > .btn--icon {
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-12)) calc(-1 * var(--space-8)) 0;
+}
+.notice__body {
+  grid-column: 1 / -1;
+  color: var(--color-text-sub);
+  font-size: var(--text-label);
+}
+.notice > .btn:not(.btn--icon) {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: var(--space-8);
+}
+.notice ol {
+  padding-left: var(--space-20);
+}

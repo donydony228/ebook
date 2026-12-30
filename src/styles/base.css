@@ -18,6 +18,9 @@ body {
   color: var(--color-text);
   -webkit-tap-highlight-color: transparent;
 }
+#app {
+  padding-inline: var(--safe-left) var(--safe-right);
+}
 h1,
 h2,
 h3 {

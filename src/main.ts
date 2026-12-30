@@ -4,10 +4,12 @@ import { ApiFailure, unlock } from './api';
 import { startAppearance } from './appearance';
 import { editDialog } from './book-edit';
 import { importPanel } from './import-panel';
+import { startInstallGuide } from './install';
 import { parsers } from './parsers';
 import { latestWriter, remoteProgress } from './progress';
 import { reader } from './reader';
-import { shelf } from './shelf';
+import { settings } from './settings';
+import { type Entry, shelf } from './shelf';
 import { shelfFilter } from './shelf-filter';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
@@ -21,6 +23,7 @@ import {
   progressSender,
 } from './transfer';
 import { button, confirmDialog, emptyState, h, openSheet, toast } from './ui';
+import { startUpdates } from './update';
 import './library.css';
 import type { Book, Progress } from '../shared/book';
 
@@ -39,7 +42,10 @@ const sync = createSync({
     progress: progressSender(storage),
     cover: coverFetcher(storage),
   },
-  onState: (state) => status.setState(state),
+  onState: (state) => {
+    status.setState(state);
+    if (state === 'idle') preferences.check();
+  },
   onApplied: () => {
     showBooks();
     closeDeleted?.();
@@ -62,6 +68,7 @@ function syncNow() {
   sync.run();
 }
 const status = syncStatus({ storage, sync, unlock });
+const preferences = settings({ storage });
 const panel = importPanel({
   storage,
   parsers,
@@ -77,7 +84,7 @@ const books = shelf({
   filter: filters.filter,
   onClear: filters.clear,
   onOpen: ({ book, downloaded }) => (downloaded ? openBook(book) : download(book)),
-  onMore: ({ book }) => openMenu(book),
+  onMore: openMenu,
   empty: () =>
     emptyState({
       icon: 'book',
@@ -90,6 +97,7 @@ const books = shelf({
           }),
     }),
 });
+const main = h('main', { className: 'library__main' }, books.el);
 const library = h(
   'div',
   { className: 'library' },
@@ -101,14 +109,16 @@ const library = h(
     panel.el,
     status.el,
     filters.toggle,
+    preferences.el,
   ),
-  h('main', { className: 'library__main' }, books.el),
+  main,
 );
 app.append(library);
+startInstallGuide(main);
 showBooks();
 
 /** 書架上每本書的「更多」 */
-function openMenu(book: Book) {
+function openMenu({ book, downloaded }: Entry) {
   const item = (label: string, onClick: () => unknown, variant?: 'danger') =>
     button({
       label,
@@ -122,6 +132,11 @@ function openMenu(book: Book) {
     title: book.title,
     content: [
       item('編輯書籍資訊', () => edit(book)),
+      downloading.has(book.id)
+        ? item('取消下載', () => downloading.get(book.id)?.abort())
+        : downloaded
+          ? item('移除下載', () => removeDownload(book))
+          : item('下載到這台裝置', () => download(book, false)),
       item('刪除書籍', () => remove(book), 'danger'),
     ],
   });
@@ -140,6 +155,27 @@ async function edit(book: Book) {
   });
 }
 
+async function removeDownload(book: Book) {
+  const refuse = () => toast('這本書還沒上傳到雲端，移除會失去內容。同步完成後再試一次。');
+  try {
+    const waiting = await storage.listChanges();
+    if (waiting.some(({ key }) => key === `book:${book.id}`)) return refuse();
+    const confirmed =
+      navigator.onLine ||
+      (await confirmDialog({
+        title: `移除《${book.title}》的下載？`,
+        body: '目前沒有網路，移除後要等連線才能重新下載。',
+        confirmLabel: '移除下載',
+      }));
+    if (!confirmed) return;
+    if (!(await storage.removeDownload(book.id))) return refuse();
+    toast('已從這台裝置移除下載，閱讀進度會保留。');
+  } catch {
+    toast('無法移除下載。請重新載入後再試一次。');
+  }
+  showBooks();
+}
+
 async function remove(book: Book) {
   const confirmed = await confirmDialog({
     title: `刪除《${book.title}》？`,
@@ -148,6 +184,7 @@ async function remove(book: Book) {
     danger: true,
   });
   if (!confirmed) return;
+  downloading.get(book.id)?.abort();
   try {
     await storage.deleteBook(book.id);
   } catch {
@@ -167,18 +204,25 @@ async function showBooks() {
 }
 
 /** 正在下載的書 */
-const downloading = new Set<string>();
-/** 下載完成後直接開啟；期間已開始看別本書時不打斷 */
-async function download(book: Book) {
+const downloading = new Map<string, AbortController>();
+/** open：下載完成後直接開啟；期間已開始看別本書時不打斷 */
+async function download(book: Book, open = true) {
   if (downloading.has(book.id)) return;
-  downloading.add(book.id);
+  const controller = new AbortController();
+  const { signal } = controller;
+  downloading.set(book.id, controller);
   books.setDownload(book.id, 0);
   try {
     await downloadBook(storage, book.id, {
+      signal,
       onProgress: (fraction) => books.setDownload(book.id, fraction),
     });
-    if (!library.hidden) await openBook(book);
+    if (open && !library.hidden) await openBook(book);
   } catch (error) {
+    if (signal.aborted) {
+      await storage.removeDownload(book.id).catch(() => {}); // 清掉已下載的部分
+      return;
+    }
     const code = error instanceof ApiFailure || error instanceof StorageError ? error.code : '';
     if (code === 'deleted') await storage.dropBook(book.id).catch(() => {});
     const messages: Partial<Record<typeof code, string>> = {
@@ -192,7 +236,7 @@ async function download(book: Book) {
         if (!(await unlock())) return;
         syncNow(); // 同步也在等待解鎖
       }
-      download(book);
+      download(book, open);
     };
     toast(
       messages[code] ?? '下載沒有完成。再試一次會從中斷處繼續。',
@@ -219,6 +263,7 @@ async function openBook(book: Book) {
     if (!warned) toast('無法保存閱讀位置。請確認裝置還有儲存空間。');
     warned = true;
   });
+  let saved = Promise.resolve();
   const remote = remoteProgress(progress?.readAt ?? 0);
   const view = reader({
     book,
@@ -227,7 +272,7 @@ async function openBook(book: Book) {
     ...(progress && { position: progress.position }),
     onMove: (position, fraction) => {
       remote.moved(position);
-      save({ bookId: book.id, position, fraction, readAt: Date.now() });
+      saved = save({ bookId: book.id, position, fraction, readAt: Date.now() });
       syncSoon();
     },
     onClose: () => history.back(),
@@ -264,7 +309,7 @@ async function openBook(book: Book) {
       receive = undefined;
       closeDeleted = undefined;
       document.removeEventListener('visibilitychange', onResume);
-      syncNow();
+      saved.then(syncNow); // 等最後一頁寫入，否則這次同步會漏掉它
       library.hidden = false;
       showBooks().then(() => books.focus(book.id));
     },
@@ -282,9 +327,7 @@ sync.run();
 if (import.meta.env.PROD) {
   // 等畫面與第一次同步都開始後，再下載離線要用的檔案
   addEventListener('load', () => {
-    navigator.serviceWorker
-      ?.register('/sw.js', { updateViaCache: 'none' })
-      .catch((error) => console.warn('無法啟用離線開啟', error));
+    startUpdates(main).catch((error) => console.warn('無法啟用離線開啟', error));
   });
 }
 // 請瀏覽器不要在空間不足時自動清除書籍；不同意也能使用

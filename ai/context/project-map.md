@@ -43,11 +43,14 @@
 | `src/sync.ts` | 送出佇列、重試與拉取雲端變更 | 各種變更的送出函式在 `src/transfer.ts` |
 | `src/shelf-filter.ts` | 書庫的搜尋、閱讀狀態與排序 | 同上 |
 | `src/book-edit.ts` | 編輯書名、作者與封面 | 同上；縮圖在 `src/parsers/cover.ts` |
+| `src/update.ts` | 註冊 service worker、新版提示與更新 | 換版規則見 `architecture-map.md`；測試為 `dev/update.test.ts` |
+| `src/install.ts`、`public/` | iPhone 加入主畫面的說明；app 名稱與圖示 | 圖示的來源是 `public/icon.svg`，改動後要重新輸出三個 PNG |
+| `src/settings.ts` | 設定面板：雲端與裝置用量、各書大小、額度提醒 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-設定.md` |
 | `src/sync-status.ts` | 書庫的同步狀態、失敗原因與重試 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-書庫.md` |
 | `src/transfer.ts` | 上傳與下載整本書，送出修改、刪除與進度 | 整合測試使用 `dev/test-server.ts` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB）與變更佇列 | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `sw/` | service worker：讓 app 離線也能開啟 | `sw/plugin.ts` 在打包時填入檔案清單；開發模式不啟用 |
-| `dev/*.test.ts` | 在真正的瀏覽器操作整個 app | 雙裝置同步 `e2e.test.ts`、離線開啟 `offline.test.ts`；沒有安裝 WebKit 時改用或只用 Chrome |
+| `dev/*.test.ts` | 在真正的瀏覽器操作整個 app | 雙裝置同步 `e2e.test.ts`、離線開啟 `offline.test.ts`、版本更新 `update.test.ts`；沒有安裝 WebKit 時改用或只用 Chrome |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `.github/workflows/deploy.yml`、`.github/smoke.sh` | 自動檢查、部署與部署後檢查 | |
 | `cloudflare.config.ts` | Worker 設定 | 外掛 2.x 不讀 `wrangler.jsonc` |

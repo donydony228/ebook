@@ -186,5 +186,6 @@ async function downloadFile(
   }
   const blob = new Blob(chunks);
   if ((await sha256(blob)) !== hash) throw new ApiFailure('hash_mismatch');
+  init.signal?.throwIfAborted(); // 取消後就不再寫入檔案
   return blob;
 }

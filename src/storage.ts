@@ -270,6 +270,21 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       });
     },
 
+    /**
+     * 只移除這台裝置上的內容，保留書籍資訊、封面與進度。回傳是否已移除。
+     * 還沒上傳完成的書不移除：這台裝置上的可能是唯一一份。
+     */
+    removeDownload(bookId: string): Promise<boolean> {
+      return write(['content', 'files', 'queue'], async (tx) => {
+        if (await tx.objectStore('queue').getKey(`book:${bookId}`)) return false;
+        await tx.objectStore('content').delete(bookId);
+        // cover 排在 image:* 與 original 之前
+        const others = IDBKeyRange.bound([bookId, 'cover'], [bookId, []], true);
+        await tx.objectStore('files').delete(others);
+        return true;
+      });
+    },
+
     async deleteBook(bookId: string) {
       await write([...BOOK_STORES, 'queue'], async (tx) => {
         await remove(tx, bookId);

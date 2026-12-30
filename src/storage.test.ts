@@ -56,6 +56,28 @@ test('刪除只影響指定的書，且不留下任何資料', async () => {
   expect(await s.saveProgress(progress('a'))).toBe(false);
 });
 
+test('移除下載只清掉內容；還沒上傳完成的書不移除', async () => {
+  const s = createStorage(freshName());
+  const files = { cover: new Blob(['封面']), 'image:0': new Blob(['圖']), original: new Blob() };
+  for (const id of ['a', 'ab']) await s.saveBook(book(id), content, files);
+  await s.saveProgress(progress());
+  const before = await s.getParts('a');
+  expect(await s.removeDownload('a')).toBe(false);
+  expect(await s.getParts('a')).toEqual(before);
+
+  const change = (await s.listChanges()).find((c) => c.key === 'book:a');
+  if (!change) throw new Error('沒有等待上傳');
+  await s.failChange(change, 0, 'storage_full'); // 不再自動重試，仍然沒有上傳
+  expect(await s.removeDownload('a')).toBe(false);
+  await s.finishChange(change);
+  expect(await s.removeDownload('a')).toBe(true);
+  expect(await s.getParts('a')).toMatchObject({ book: book(), content: undefined });
+  expect((await s.getParts('a')).files.map((f) => f.name)).toEqual(['cover']);
+  expect(await s.getProgress('a')).toEqual(progress());
+  expect((await s.getParts('ab')).files).toHaveLength(3); // 不影響其他書
+  expect(await s.getContent('ab')).toBeDefined();
+});
+
 test('重新存入同一本書時清掉舊檔案', async () => {
   const s = createStorage(freshName());
   await s.saveBook(book(), content, { 'image:old': new Blob(['x']) });

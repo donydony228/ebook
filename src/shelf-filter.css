@@ -23,7 +23,4 @@
   .filters .segmented__options {
     grid-template-columns: repeat(4, 1fr);
   }
-  .filters__toggle {
-    margin-right: calc(-1 * var(--space-12));
-  }
 }
