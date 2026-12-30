@@ -1,19 +1,21 @@
-import type { TocEntry } from '../shared/book';
-import type { TextPosition } from './reader';
+import type { Position, TocEntry } from '../shared/book';
 import { emptyState, h, openSheet } from './ui';
 
-const isAfter = (a: TextPosition, b: TextPosition) =>
-  (a.chapter - b.chapter || a.block - b.block || a.offset - b.offset) > 0;
+/** 兩者須為同一種位置 */
+function isAfter(a: Position, b: Position): boolean {
+  if (a.kind === 'page' || b.kind === 'page')
+    return a.kind === b.kind && 'page' in a && 'page' in b && a.page > b.page;
+  return (a.chapter - b.chapter || a.block - b.block || a.offset - b.offset) > 0;
+}
 
 /** 開啟目錄面板並捲到目前章節。回傳關閉函式。 */
 export function openToc(options: {
   toc: TocEntry[];
-  position: TextPosition;
-  onSelect: (target: TextPosition) => void;
+  position: Position;
+  onSelect: (target: Position) => void;
 }): () => void {
-  let current: { target: TextPosition; el: HTMLElement } | undefined;
-  const items = options.toc.flatMap(({ title, depth, target }) => {
-    if (target.kind !== 'text') return []; // 原頁模式由 TASK-035 處理
+  let current: { target: Position; el: HTMLElement } | undefined;
+  const items = options.toc.map(({ title, depth, target }) => {
     const el = h(
       'button',
       {

@@ -76,7 +76,11 @@ export function startAppearance() {
 }
 
 /** 開啟外觀面板；每次調整立即套用並保存，再觸發 onChange 讓內文重新排版。回傳關閉函式。 */
-export function openAppearance(onChange: () => void): () => void {
+export function openAppearance(
+  onChange: () => unknown,
+  /** 原頁模式只能換主題，字體與排版不適用 */
+  { themeOnly = false } = {},
+): () => void {
   let current = loadAppearance();
   const controls = h('div', { className: 'appearance' });
 
@@ -120,6 +124,7 @@ export function openAppearance(onChange: () => void): () => void {
       lightTheme,
       segmented({
         label: '字體',
+        disabled: themeOnly,
         value: current.font,
         options: [
           { value: 'serif', label: '明體' },
@@ -129,6 +134,7 @@ export function openAppearance(onChange: () => void): () => void {
       }),
       slider({
         label: '字級',
+        disabled: themeOnly,
         ...SIZE,
         value: current.size,
         format: (value) => `${value} px`,
@@ -136,6 +142,7 @@ export function openAppearance(onChange: () => void): () => void {
       }).el,
       segmented({
         label: '行距',
+        disabled: themeOnly,
         value: current.leading,
         options: [
           { value: 'tight', label: '緊' },
@@ -146,6 +153,7 @@ export function openAppearance(onChange: () => void): () => void {
       }),
       segmented({
         label: '邊距',
+        disabled: themeOnly,
         value: current.margin,
         options: [
           { value: 'narrow', label: '窄' },
@@ -165,5 +173,14 @@ export function openAppearance(onChange: () => void): () => void {
       render();
     },
   });
-  return openSheet({ title: '閱讀外觀', content: [controls, reset] });
+  return openSheet({
+    title: '閱讀外觀',
+    content: [
+      ...(themeOnly
+        ? [h('p', { className: 'text-sub' }, '原頁模式只能更換主題，字體與排版不適用。')]
+        : []),
+      controls,
+      reset,
+    ],
+  });
 }

@@ -42,7 +42,7 @@ class Resources {
 }
 
 /** 每本書用自己的 Worker：異常檔案讓它停不下來時，可以直接終止 */
-async function openPdf(file: Blob, step: Step) {
+export async function openPdf(file: Blob, step: Step) {
   const worker = new Worker(workerUrl, { type: 'module' });
   const crashed = new Promise<never>((_, reject) => {
     worker.addEventListener('error', (e) => {

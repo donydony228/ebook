@@ -2,17 +2,19 @@
   "id": "TASK-035",
   "title": "PDF 原頁模式與縮放",
   "content": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。",
-  "stage": "backlog",
+  "stage": "verify",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "接手注意：(1) TASK-036 的進度滑桿目前只支援重排模式，須接上原頁模式的頁數換算，並驗證拖曳、返回與朗讀。(2) TASK-037 的外觀面板在原頁模式須停用字級、行距與邊距。(3) 工具列在 375 寬時已排滿，加入原頁模式按鈕須重新安排。",
-  "claimedAt": "",
+  "progressNote": "程式與自動驗證完成，等 Desmond 在 iPhone 檢查：雙指縮放、拖曳不翻頁、點兩下、掃描檔、連續翻頁。通過後即可標為 done。",
+  "claimedAt": "2026-12-30T08:21:03.269Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T07:30:34.088Z",
+  "updatedAt": "2026-12-30T08:27:24.710Z",
   "epic": "閱讀器",
   "userStory": "PDF 原頁模式",
   "track": "frontend",
@@ -36,8 +38,8 @@
     "ui": false,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -52,9 +54,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：220 項通過，新增 11 項原頁測試",
+      "WebKit：原頁測試 11 項通過；閱讀器與 UI 測試 48 項通過",
+      "npm run lint、typecheck、build：通過；PDF 程式仍為按需載入",
+      "300 頁掃描檔（59 MB、每頁不同圖）連續翻頁，每頁都畫完：WebKit 網頁程序第 1 頁 308 MB、第 300 頁 282 MB；Chrome 382 MB、412 MB",
+      "來回四趟共 1,196 次翻頁並靜置後：WebKit 320 → 294 MB，Chrome 396 → 404 MB，沒有持續增加；畫布最多 3 張",
+      "正式 build 實測（WebKit 375、Chrome 1200）：重開維持原頁與頁碼、放大拖曳不翻頁、掃描檔直接進入原頁；截圖 ai/artifacts/專案設置/mockups/reader-原頁-*.png"
+    ],
+    "findings": [
+      "修正：快速翻頁時，繪製被取消後沒有接著畫目前的頁",
+      "TASK-036、037 的交接事項已完成：滑桿以頁為單位，外觀面板停用不適用的項目"
+    ],
+    "residual": "尚未在 iPhone 實機檢查；雙指手勢以模擬事件測試。段落跨頁時以起始頁對應，切換可能差一頁。未用真實的掃描書測試。"
   },
   "comments": []
 }

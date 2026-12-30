@@ -3,7 +3,7 @@ import './styles/base.css';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import indexHtml from '../index.html?raw';
-import type { Block, Book, BookContent } from '../shared/book';
+import type { Block, Book, BookContent, Position } from '../shared/book';
 import { applyAppearance, loadAppearance, startAppearance } from './appearance';
 import { reader, type TextPosition } from './reader';
 
@@ -59,7 +59,7 @@ async function open(
   options: {
     position?: TextPosition;
     files?: Record<string, Blob>;
-    onMove?: (position: TextPosition, fraction: number) => void;
+    onMove?: (position: Position, fraction: number) => void;
   } = {},
 ) {
   view = reader({
@@ -72,7 +72,8 @@ async function open(
   });
   document.body.append(view.el);
   await frame();
-  return view;
+  const opened = view;
+  return { ...opened, position: () => opened.position() as TextPosition };
 }
 // 多數測試在翻頁後立即讀取畫面，所以關閉動畫
 beforeEach(() => document.documentElement.style.setProperty('--duration-base', '0s'));
@@ -777,7 +778,9 @@ test('窄螢幕與長章名：工具列維持兩排，百分比不被擠掉', as
   const output = box(document.querySelector('.reader output') as Element);
   expect(output.right).toBeLessThanOrEqual(bar.right);
   expect(output.width).toBeGreaterThan(30);
-  const buttons = [...document.querySelectorAll('.reader__bar button')].map((b) => box(b).top);
+  const buttons = [...document.querySelectorAll('.reader__bar button')]
+    .filter((b) => b.checkVisibility())
+    .map((b) => box(b).top);
   expect(new Set(buttons).size).toBe(1);
 });
 

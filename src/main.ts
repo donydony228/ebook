@@ -63,8 +63,6 @@ async function showBooks() {
 }
 
 async function openBook(book: Book) {
-  // 由 TASK-035 的原頁模式取代
-  if (!book.reflowable) return toast('這是掃描檔，只能看原頁。原頁閱讀功能尚未完成。');
   const [content, progress] = await Promise.all([
     storage.getContent(book.id),
     storage.getProgress(book.id),
@@ -81,7 +79,7 @@ async function openBook(book: Book) {
     book,
     content,
     storage,
-    ...(progress?.position.kind === 'text' && { position: progress.position }),
+    ...(progress && { position: progress.position }),
     onMove: (position, fraction) =>
       save({ bookId: book.id, position, fraction, readAt: Date.now() }),
     onClose: () => history.back(),

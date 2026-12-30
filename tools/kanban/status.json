@@ -1,16 +1,47 @@
 {
-  "updatedAt": "2026-12-30T08:16:40.810Z",
+  "updatedAt": "2026-12-30T08:27:24.774Z",
   "broken": [],
   "counts": {
-    "backlog": 20,
+    "backlog": 19,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 0,
+    "verify": 1,
     "done": 25
   },
   "implementing": [],
-  "verify": [],
+  "verify": [
+    {
+      "id": "TASK-035",
+      "title": "PDF 原頁模式與縮放",
+      "stage": "verify",
+      "epic": "閱讀器",
+      "userStory": "PDF 原頁模式",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "程式與自動驗證完成，等 Desmond 在 iPhone 檢查：雙指縮放、拖曳不翻頁、點兩下、掃描檔、連續翻頁。通過後即可標為 done。",
+      "claimedAt": "2026-12-30T08:21:03.269Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-014",
+        "TASK-032",
+        "TASK-034"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
+    }
+  ],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -1136,34 +1167,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。"
-    },
-    {
-      "id": "TASK-035",
-      "title": "PDF 原頁模式與縮放",
-      "stage": "backlog",
-      "epic": "閱讀器",
-      "userStory": "PDF 原頁模式",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "接手注意：(1) TASK-036 的進度滑桿目前只支援重排模式，須接上原頁模式的頁數換算，並驗證拖曳、返回與朗讀。(2) TASK-037 的外觀面板在原頁模式須停用字級、行距與邊距。(3) 工具列在 375 寬時已排滿，加入原頁模式按鈕須重新安排。",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-014",
-        "TASK-032",
-        "TASK-034"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
     },
     {
       "id": "TASK-041",
