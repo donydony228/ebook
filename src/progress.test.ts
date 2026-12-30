@@ -1,0 +1,55 @@
+import { expect, test } from 'vitest';
+import type { Block } from '../shared/book';
+import { latestWriter, progressScale } from './progress';
+
+const p = (n: number): Block => ({
+  type: 'paragraph',
+  spans: [{ text: '字'.repeat(n - 1) }, { text: '尾', bold: true }],
+});
+const image: Block = { type: 'image', imageId: '1', alt: '' };
+const at = (chapter: number, block: number, offset = 0) =>
+  ({ kind: 'text', chapter, block, offset }) as const;
+
+test('依字數計算全書比例，隨位置遞增', () => {
+  const scale = progressScale({
+    chapters: [
+      { title: '', blocks: [p(49), image, p(48)] }, // 50 + 1 + 49
+      { title: '', blocks: [] },
+      { title: '', blocks: [p(99)] }, // 100
+    ],
+    toc: [],
+  });
+  expect(scale(at(0, 0))).toBe(0);
+  expect(scale(at(0, 0, 20))).toBe(0.1);
+  expect(scale(at(0, 1))).toBe(0.25);
+  expect(scale(at(0, 2))).toBe(0.255);
+  expect(scale(at(1, 0))).toBe(0.5);
+  expect(scale(at(2, 0, 50))).toBe(0.75);
+  expect(progressScale({ chapters: [], toc: [] })(at(0, 0))).toBe(0);
+});
+
+test('寫入途中只保留最新的值，失敗後仍可繼續', async () => {
+  const written: number[] = [];
+  const finish: Array<(ok: boolean) => void> = [];
+  let errors = 0;
+  const save = latestWriter(
+    (value: number) => {
+      written.push(value);
+      return new Promise<void>((resolve, reject) => {
+        finish.push((ok) => (ok ? resolve() : reject(new Error())));
+      });
+    },
+    () => errors++,
+  );
+  const tick = () => new Promise((r) => setTimeout(r));
+  for (const n of [1, 2, 3, 4]) save(n);
+  expect(written).toEqual([1]); // 第一筆立即寫入
+  finish[0]?.(false);
+  await tick();
+  expect(written).toEqual([1, 4]);
+  finish[1]?.(true);
+  await tick();
+  save(5);
+  expect(written).toEqual([1, 4, 5]);
+  expect(errors).toBe(1);
+});

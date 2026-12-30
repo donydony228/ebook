@@ -54,13 +54,18 @@ let view: ReturnType<typeof reader> | undefined;
 const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 async function open(
   content: BookContent,
-  options: { position?: TextPosition; files?: Record<string, Blob> } = {},
+  options: {
+    position?: TextPosition;
+    files?: Record<string, Blob>;
+    onMove?: (position: TextPosition, fraction: number) => void;
+  } = {},
 ) {
   view = reader({
     book,
     content,
     storage: { getFile: async (_id, name) => options.files?.[name] },
     ...(options.position && { position: options.position }),
+    ...(options.onMove && { onMove: options.onMove }),
     onClose: () => {},
   });
   document.body.append(view.el);
@@ -221,6 +226,8 @@ test('從指定位置開啟；位置失效時退到同章開頭', async () => {
   r.goTo(at(1, 9, 5));
   expect(r.position()).toEqual(at(1, 0, 0));
   expect(labelText()).toMatch(/^章2　1／/);
+  r.goTo(at(1, 1, text.length));
+  expect(r.position()).toEqual(at(1, 0, 0));
   r.goTo(at(7, 0, 0));
   expect(r.position()).toEqual(at(0, 0, 0));
 });
@@ -485,4 +492,47 @@ test('翻頁有動畫，途中位置仍正確；連續翻頁不會停在兩頁�
   await page.viewport(430, 844);
   await frame();
   expect(flowOf().getAnimations()).toHaveLength(0);
+});
+
+test('翻頁後回報位置與百分比；開書與改變尺寸不回報，字級不影響百分比', async () => {
+  await page.viewport(390, 844);
+  const onMove = vi.fn();
+  const content = contentOf([p(long(200))], [p(long(200, 200))]);
+  const r = await open(content, { onMove });
+  await page.viewport(844, 390);
+  await frame();
+  r.prev(); // 已在書首
+  expect(onMove).not.toHaveBeenCalled();
+  await page.viewport(390, 844);
+  await frame();
+  r.next();
+  expect(onMove).toHaveBeenLastCalledWith(
+    r.position(),
+    expect.closeTo(r.position().offset / 11_000, 1),
+  );
+
+  // 同一個位置，換字級後重新開書，百分比相同且看得到同一句
+  const middle: TextPosition = { kind: 'text', chapter: 1, block: 0, offset: 2000 };
+  r.goTo(middle);
+  const [, fraction] = onMove.mock.lastCall ?? [];
+  expect(fraction).toBeGreaterThan(0.5);
+  expect(fraction).toBeLessThan(1);
+  const start = long(200, 200).slice(2000, 2010);
+  r.destroy();
+  document.documentElement.style.setProperty('--reading-size', '30px');
+  const again = await open(content, { onMove, position: middle });
+  expect(visibleText()).toContain(start);
+  again.goTo(middle);
+  expect(onMove.mock.lastCall?.[1]).toBe(fraction);
+  document.documentElement.style.removeProperty('--reading-size');
+
+  again.goTo({ ...middle, offset: long(200, 200).length - 1 });
+  expect(onMove.mock.lastCall?.[1]).toBe(1); // 最後一頁
+});
+
+test('只有一頁的書，繼續翻頁時視為讀完', async () => {
+  const onMove = vi.fn();
+  const r = await open(contentOf([p('只有一頁')]), { onMove });
+  r.next();
+  expect(onMove.mock.lastCall?.[1]).toBe(1);
 });

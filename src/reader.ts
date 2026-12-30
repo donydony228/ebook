@@ -1,4 +1,5 @@
 import type { Block, Book, BookContent, Position } from '../shared/book';
+import { progressScale, textLength } from './progress';
 import './reader.css';
 import type { createStorage } from './storage';
 import { button, h, toast } from './ui';
@@ -36,10 +37,13 @@ export function reader(options: {
   content: BookContent;
   storage: Pick<ReturnType<typeof createStorage>, 'getFile'>;
   position?: TextPosition;
+  /** 使用者移動到新位置後觸發；開書與改變尺寸不算。fraction 為 0 到 1，最後一頁為 1 */
+  onMove?: (position: TextPosition, fraction: number) => void;
   onClose: () => void;
 }) {
   const { book, content, storage } = options;
   const { chapters } = content;
+  const fractionOf = progressScale(content);
   /** 目前頁面的開頭。改變尺寸時不更新，來回縮放才不會逐漸偏移 */
   let anchor: TextPosition = { kind: 'text', chapter: 0, block: 0, offset: 0 };
   let page = 0;
@@ -199,6 +203,11 @@ export function reader(options: {
     anchor = positionOf(page);
   }
 
+  function moved() {
+    const finished = page === pageCount - 1 && anchor.chapter >= chapters.length - 1;
+    options.onMove?.({ ...anchor }, finished ? 1 : fractionOf(anchor));
+  }
+
   let hintedAt = Number.NEGATIVE_INFINITY;
   function stopAt(message: string) {
     slide(true); // 滑到一半時彈回
@@ -211,16 +220,19 @@ export function reader(options: {
     if (page < pageCount - 1) turnTo(page + 1, true);
     else if (anchor.chapter < chapters.length - 1) openChapter(anchor.chapter + 1, 'first');
     else stopAt('已經是最後一頁');
+    moved(); // 只有一頁的書，要在最後一頁繼續翻才知道讀完
   }
   function prev() {
     if (page > 0) turnTo(page - 1, true);
     else if (anchor.chapter > 0) openChapter(anchor.chapter - 1, 'last');
-    else stopAt('已經是第一頁');
+    else return stopAt('已經是第一頁');
+    moved();
   }
   /** 位置失效時退到同章開頭；章節也不存在時退到書首 */
   function goTo(position: TextPosition) {
     const chapter = chapters[position.chapter] ? position.chapter : 0;
-    const valid = chapter === position.chapter && chapters[chapter]?.blocks[position.block];
+    const block = chapters[position.chapter]?.blocks[position.block];
+    const valid = block && position.offset < Math.max(1, textLength(block));
     renderChapter(chapter);
     anchor = valid ? { ...position } : { kind: 'text', chapter, block: 0, offset: 0 };
     layout();
@@ -313,7 +325,10 @@ export function reader(options: {
     el,
     next,
     prev,
-    goTo,
+    goTo(position: TextPosition) {
+      goTo(position);
+      moved();
+    },
     position: (): TextPosition => ({ ...anchor }),
     focus: () => view.focus(),
     destroy() {

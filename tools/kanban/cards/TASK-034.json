@@ -2,17 +2,19 @@
   "id": "TASK-034",
   "title": "保存與恢復閱讀位置",
   "content": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-022 同步時讀取 progress；TASK-036 使用 src/progress.ts 的百分比；PDF 原頁模式的位置由 TASK-035 接上。",
+  "claimedAt": "2026-12-30T00:04:11.956Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.831Z",
+  "updatedAt": "2026-12-30T00:06:07.523Z",
   "epic": "閱讀器",
   "userStory": "記住閱讀位置",
   "track": "frontend",
@@ -34,12 +36,12 @@
     "ui": false,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
     "mockupDecision": "",
     "taskCard": "",
     "verificationReport": "",
@@ -50,9 +52,16 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 173 項測試，新增 4 項",
+      "突然關閉（Chrome 與 WebKit 實際頁面）: 連續快速翻 30 頁後立即重新整理，回到同一頁；翻頁後立即讓 Chrome 分頁當掉，只損失最後一次翻頁",
+      "旋轉與字級: 改變尺寸不觸發寫入；換字級後從同一位置開啟，看得到同一句且百分比相同",
+      "變異測試: 7 個全部抓到，未修改的對照組通過"
+    ],
+    "findings": [
+      "[Claude] 實測發現並修正：快速翻頁時每頁各排一筆寫入，立即關閉會遺失約 9 頁；改為同時只寫一筆並保留最新位置。"
+    ],
+    "residual": "切換重排與原頁模式的位置恢復由 TASK-035 完成。尚未在 iPhone 實機確認直接滑掉 app 的情況。"
   },
   "comments": []
 }

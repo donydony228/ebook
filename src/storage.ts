@@ -137,6 +137,10 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       return (await (await open()).get('files', [bookId, file]))?.blob;
     },
 
+    async getProgress(bookId: string): Promise<Progress | undefined> {
+      return (await open()).get('progress', bookId);
+    },
+
     /** 書已刪除時不寫入，避免留下孤兒進度。回傳是否已保存。 */
     saveProgress(progress: Progress): Promise<boolean> {
       return write(['books', 'progress'], async (tx) => {

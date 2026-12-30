@@ -3,6 +3,7 @@ import './styles/base.css';
 import { api } from './api';
 import { importPanel } from './import-panel';
 import { parsers } from './parsers';
+import { latestWriter } from './progress';
 import { reader } from './reader';
 import { createStorage } from './storage';
 import { button, emptyState, h, toast } from './ui';
@@ -59,10 +60,27 @@ async function showBooks() {
 }
 
 async function openBook(book: Book) {
-  const content = await storage.getContent(book.id).catch(() => undefined);
+  const [content, progress] = await Promise.all([
+    storage.getContent(book.id),
+    storage.getProgress(book.id),
+  ]).catch(() => []);
   if (!content) return toast('無法開啟這本書。請重新載入後再試一次。');
   const opener = document.activeElement;
-  const view = reader({ book, content, storage, onClose: () => history.back() });
+  let warned = false;
+  // 每次翻頁都寫入：iPhone 關閉 app 時不保證有機會補存
+  const save = latestWriter(storage.saveProgress, () => {
+    if (!warned) toast('無法保存閱讀位置。請確認裝置還有儲存空間。');
+    warned = true;
+  });
+  const view = reader({
+    book,
+    content,
+    storage,
+    ...(progress?.position.kind === 'text' && { position: progress.position }),
+    onMove: (position, fraction) =>
+      save({ bookId: book.id, position, fraction, readAt: Date.now() }),
+    onClose: () => history.back(),
+  });
   // 讓 iPhone 的返回手勢與瀏覽器的上一頁回到書庫，而不是離開 app
   history.pushState(null, '');
   addEventListener(

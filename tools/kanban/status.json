@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T00:00:07.601Z",
+  "updatedAt": "2026-12-30T00:06:07.529Z",
   "broken": [],
   "counts": {
-    "backlog": 28,
+    "backlog": 27,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
-    "done": 16
+    "done": 17
   },
   "implementing": [],
   "verify": [
@@ -503,6 +503,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立閱讀畫面、內容區塊顯示、CSS 多欄分頁，以及「頁面與閱讀位置」的雙向換算。可參考 fa1ea57 的 src/reader.js。\n\n【非目標】不做手勢、目錄、原頁模式與外觀設定介面。\n\n【驗收標準】內容不裁切、不重疊；標題、圖片與長段落正常分頁；改變尺寸後仍停在同一段落；長章節開啟時不明顯卡頓。\n\n【驗證方法】位置換算測試、三種手機尺寸與桌面截圖、長章節效能紀錄。\n\n【具體風險】檔案處理：這裡顯示來自外部檔案的內容，若繞過純資料區塊直接輸出 HTML，會重新引入腳本注入。"
+    },
+    {
+      "id": "TASK-034",
+      "title": "保存與恢復閱讀位置",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "記住閱讀位置",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-022 同步時讀取 progress；TASK-036 使用 src/progress.ts 的百分比；PDF 原頁模式的位置由 TASK-035 接上。",
+      "claimedAt": "2026-12-30T00:04:11.956Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-031"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。"
     }
   ],
   "backlog": [
@@ -953,32 +981,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】開啟章節目錄、標示目前章節，並點選跳轉；支援多層目錄。\n\n【非目標】不編輯目錄。\n\n【驗收標準】跳轉位置正確；長目錄開啟時捲到目前章節；沒有目錄的書顯示合理說明；可用鍵盤關閉。\n\n【驗證方法】多層、超長與無目錄的測試與截圖。\n\n【具體風險】未識別出高風險清單中的任一類；目錄標題以文字輸出。"
-    },
-    {
-      "id": "TASK-034",
-      "title": "保存與恢復閱讀位置",
-      "stage": "backlog",
-      "epic": "閱讀器",
-      "userStory": "記住閱讀位置",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-031"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。"
     },
     {
       "id": "TASK-035",
