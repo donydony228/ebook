@@ -1,47 +1,16 @@
 {
-  "updatedAt": "2026-12-30T08:27:24.774Z",
+  "updatedAt": "2026-12-30T09:01:06.214Z",
   "broken": [],
   "counts": {
     "backlog": 19,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 1,
-    "done": 25
+    "verify": 0,
+    "done": 26
   },
   "implementing": [],
-  "verify": [
-    {
-      "id": "TASK-035",
-      "title": "PDF 原頁模式與縮放",
-      "stage": "verify",
-      "epic": "閱讀器",
-      "userStory": "PDF 原頁模式",
-      "agent": "Claude Code",
-      "reviewers": [
-        "Claude Code"
-      ],
-      "blockedReason": "",
-      "progressNote": "程式與自動驗證完成，等 Desmond 在 iPhone 檢查：雙指縮放、拖曳不翻頁、點兩下、掃描檔、連續翻頁。通過後即可標為 done。",
-      "claimedAt": "2026-12-30T08:21:03.269Z",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-014",
-        "TASK-032",
-        "TASK-034"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
-    }
-  ],
+  "verify": [],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -617,6 +586,36 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。"
+    },
+    {
+      "id": "TASK-035",
+      "title": "PDF 原頁模式與縮放",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "PDF 原頁模式",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。Desmond 於 2026-12-30 在 iPhone 檢查，沒有問題；依回饋把書首、書末提示改為 1.5 秒的小型提示。",
+      "claimedAt": "2026-12-30T08:21:03.269Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-014",
+        "TASK-032",
+        "TASK-034"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
     },
     {
       "id": "TASK-036",

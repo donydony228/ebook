@@ -116,6 +116,15 @@ test('提示訊息顯示在面板之上，動作執行後消失', async () => {
   (document.querySelector('.toast button') as HTMLButtonElement).click();
   expect(onClick).toHaveBeenCalledOnce();
   expect(document.querySelector('.toast')).toBeNull();
+
+  toast('一般訊息');
+  toast('已經是最後一頁', 'brief');
+  const [normal, brief] = [...document.querySelectorAll('.toast')] as [Element, Element];
+  expect(brief.getBoundingClientRect().height).toBeLessThan(32);
+  expect(getComputedStyle(brief).pointerEvents).toBe('none');
+  await vi.waitFor(() => expect(brief.isConnected).toBe(false), { timeout: 2000 });
+  expect(normal.isConnected).toBe(true);
+  normal.remove();
 });
 
 test('進度限制在 0–100，未知時不回報數值', () => {

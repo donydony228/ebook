@@ -411,6 +411,13 @@ button.card:active {
   pointer-events: auto;
   animation: rise var(--duration-base) var(--ease-out);
 }
+.toast--brief {
+  min-height: 0;
+  margin-bottom: var(--space-16); /* 不蓋住閱讀畫面的頁碼 */
+  padding: var(--space-4) var(--space-12);
+  font-size: var(--text-sub);
+  pointer-events: none;
+}
 .toast .btn {
   margin-right: calc(-1 * var(--space-12));
   padding: 0 var(--space-12);

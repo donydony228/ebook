@@ -95,7 +95,7 @@
 | 卡片 | `.card` | 靜態、可點擊（用 `<button>`） | surface、shadow-card、radius-card | S4 |
 | 確認對話框 | `confirmDialog` | 一般、危險；預設焦點在取消 | surface、scrim、radius-sheet | S4 |
 | 底部面板 | `openSheet` | 開啟、關閉；不加遮罩；內容過長時標題列固定 | surface、shadow-sheet、radius-sheet | S4 |
-| 提示訊息 | `toast` | 純文字、附動作 | text、bg、shadow-float | S4 |
+| 提示訊息 | `toast` | 純文字、附動作、簡短（`brief`：1.5 秒、較小、不擋觸控） | text、bg、shadow-float | S4 |
 | 進度條 | `progressBar` | 有數值、進度未知 | accent、track | S4 |
 | 空狀態／錯誤 | `emptyState` | 空、錯誤、附動作 | text-sub | S4 |
 | 匯入面板 | `importPanel`（`src/import-panel.ts`，只用於書庫，不在展示頁） | 拖放區：預設、滑過、按下、焦點、拖曳中；每本：等候、進行、完成、失敗、取消 | border、accent、muted、danger、radius-card | TASK-017 |

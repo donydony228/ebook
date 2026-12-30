@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T08:27:24.774Z`
+更新時間：`2026-12-30T09:01:06.214Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 19 | 0 | 0 | 0 | 1 | 25 |
+| 19 | 0 | 0 | 0 | 0 | 26 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -17,9 +17,7 @@ _目前沒有 agent 在實作。_
 
 ## 驗證中（verify）— 可多人加入
 
-- **TASK-035** PDF 原頁模式與縮放 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
-  - 備註：程式與自動驗證完成，等 Desmond 在 iPhone 檢查：雙指縮放、拖曳不翻頁、點兩下、掃描檔、連續翻頁。通過後即可標為 done。
-  - 加入方式：`POST /api/cards/TASK-035/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
+_目前沒有待驗證卡片。_
 
 ## 阻塞（blocked）
 

@@ -269,8 +269,18 @@ export function openSheet(options: {
 
 let toasts: HTMLElement | undefined;
 
-/** 短暫訊息。有動作按鈕時停留較久；游標或焦點停在上面時不消失。 */
-export function toast(message: string, action?: { label: string; onClick: Action }): void {
+/** 簡短提示停留的毫秒數 */
+export const BRIEF = 1500;
+
+/**
+ * 短暫訊息。有動作按鈕時停留較久；游標或焦點停在上面時不消失。
+ * brief 用於不必細讀的操作回饋：較小、較快消失，也不擋觸控。
+ */
+export function toast(
+  message: string,
+  action?: { label: string; onClick: Action } | 'brief',
+): void {
+  const brief = action === 'brief';
   toasts ??= h('div', { className: 'toasts', role: 'status', popover: 'manual' });
   if (!toasts.isConnected) document.body.append(toasts);
   // 重新開啟以移到最上層，避免被面板蓋住
@@ -279,9 +289,10 @@ export function toast(message: string, action?: { label: string; onClick: Action
 
   const el = h(
     'div',
-    { className: 'toast' },
+    { className: brief ? 'toast toast--brief' : 'toast' },
     message,
     action &&
+      !brief &&
       button({
         label: action.label,
         onClick: () => {
@@ -295,7 +306,7 @@ export function toast(message: string, action?: { label: string; onClick: Action
     if (el.matches(':hover, :focus-within')) setTimeout(expire, 1000);
     else el.remove();
   };
-  setTimeout(expire, action ? 8000 : 4000);
+  setTimeout(expire, brief ? BRIEF : action ? 8000 : 4000);
 }
 
 /** value 為 0 到 1；null 代表進度未知 */

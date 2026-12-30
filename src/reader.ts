@@ -5,7 +5,7 @@ import './reader.css';
 import type { createStorage } from './storage';
 import { type Pages, textPages } from './text-pages';
 import { openToc } from './toc';
-import { button, h, slider, toast } from './ui';
+import { BRIEF, button, h, slider, toast } from './ui';
 
 export type TextPosition = Extract<Position, { kind: 'text' }>;
 
@@ -170,9 +170,9 @@ export function reader(options: {
   let hintedAt = Number.NEGATIVE_INFINITY;
   function stopAt(message: string) {
     pages.settle(); // 滑到一半時彈回
-    if (performance.now() - hintedAt < 4000) return; // 上一則提示還在
+    if (performance.now() - hintedAt < BRIEF) return; // 上一則提示還在
     hintedAt = performance.now();
-    toast(message);
+    toast(message, 'brief');
   }
 
   function next() {
