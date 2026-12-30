@@ -90,7 +90,7 @@ const progress = (bookId = 'a', readAt = 1): Progress => ({
 function open(options: Partial<Parameters<typeof createSync>[0]> = {}) {
   const storage = createStorage(name);
   const put = (path: `/api/${string}`, body: unknown, signal: AbortSignal) =>
-    api.api(path, { method: 'PUT', body: JSON.stringify(body), signal });
+    api.api(path, { method: 'PUT', body: JSON.stringify(body), signal }).then(() => undefined);
   const states: string[] = [];
   const sync = createSync({
     storage,
@@ -98,7 +98,8 @@ function open(options: Partial<Parameters<typeof createSync>[0]> = {}) {
       book: (id, signal) => put(`/api/books/${id}`, id, signal),
       progress: async (id, signal) =>
         put(`/api/books/${id}/progress`, (await storage.getProgress(id))?.readAt, signal),
-      delete: (id, signal) => api.api(`/api/books/${id}`, { method: 'DELETE', signal }),
+      delete: (id, signal) =>
+        api.api(`/api/books/${id}`, { method: 'DELETE', signal }).then(() => undefined),
     },
     onState: (state) => states.push(state),
     ...options,
@@ -208,6 +209,20 @@ test('暫時錯誤延後重試，間隔逐次加長，不影響其他書', async
   later();
   await sync.run();
   expect(await keys(storage)).toEqual([]);
+});
+
+test('時鐘過快的裝置送出後改用雲端的時間，才收得到之後的修改', async () => {
+  const cloud = { ...book('a'), updatedAt: 5000, coverSha256: null, totalBytes: 1 };
+  const { storage, sync } = open({ senders: { book: async () => cloud } });
+  const chapters = { chapters: [], toc: [] };
+  await storage.saveBook({ ...book('a'), updatedAt: 9000 }, chapters, {});
+  const edited = { ...cloud, title: '別台改的', updatedAt: 6000 };
+  server.pages = [{ ...empty, books: [edited], cursor: 1 }];
+  await sync.run();
+  expect((await storage.listBooks())[0]?.book).toMatchObject({
+    title: '別台改的',
+    updatedAt: 6000,
+  });
 });
 
 test('等待時間到了會自動重試', async () => {

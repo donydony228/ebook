@@ -1,5 +1,5 @@
 import { type DBSchema, type IDBPDatabase, type IDBPTransaction, openDB } from 'idb';
-import type { ApiErrorCode, ChangesResponse } from '../shared/api';
+import type { ApiErrorCode, ChangesResponse, RemoteBook } from '../shared/api';
 import type { Book, BookContent, Progress } from '../shared/book';
 
 /** 一本書附帶的檔案：原檔、封面，以及內文圖片 */
@@ -157,14 +157,23 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       });
     },
 
-    async listBooks(): Promise<Array<{ book: Book; progress: Progress | undefined }>> {
-      const tx = (await open()).transaction(['books', 'progress']);
-      const [books, progress] = await Promise.all([
+    /** downloaded：內容與檔案都在這台裝置，可離線閱讀 */
+    async listBooks(): Promise<
+      Array<{ book: Book; progress: Progress | undefined; downloaded: boolean }>
+    > {
+      const tx = (await open()).transaction(['books', 'progress', 'content']);
+      const [books, progress, content] = await Promise.all([
         tx.objectStore('books').getAll(),
         tx.objectStore('progress').getAll(),
+        tx.objectStore('content').getAllKeys(),
       ]);
       const byBook = new Map(progress.map((p) => [p.bookId, p]));
-      return books.map((book) => ({ book, progress: byBook.get(book.id) }));
+      const downloaded = new Set(content);
+      return books.map((book) => ({
+        book,
+        progress: byBook.get(book.id),
+        downloaded: downloaded.has(book.id),
+      }));
     },
 
     /** 沒有內容代表這本書尚未下載到這台裝置 */
@@ -174,6 +183,36 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
 
     async getFile(bookId: string, file: FileName): Promise<Blob | undefined> {
       return (await (await open()).get('files', [bookId, file]))?.blob;
+    },
+
+    /** 一本書在這台裝置上的所有資料；讀取自同一時間點 */
+    async getParts(bookId: string) {
+      const tx = (await open()).transaction(['books', 'content', 'files']);
+      const [book, stored, files] = await Promise.all([
+        tx.objectStore('books').get(bookId),
+        tx.objectStore('content').get(bookId),
+        tx.objectStore('files').getAll(filesOf(bookId)),
+      ]);
+      const { bookId: _, ...content } = stored ?? {};
+      return { book, content: stored && (content as BookContent), files };
+    },
+
+    /** 保存一個下載完成的檔案。書已刪除時不寫入，回傳是否已保存。 */
+    saveFile(bookId: string, name: FileName, blob: Blob): Promise<boolean> {
+      return write(['books', 'files'], async (tx) => {
+        if (!(await tx.objectStore('books').getKey(bookId))) return false;
+        await tx.objectStore('files').put({ bookId, name, blob });
+        return true;
+      });
+    },
+
+    /** 所有檔案都保存後才呼叫：有內容即代表整本可離線閱讀 */
+    saveContent(bookId: string, content: BookContent): Promise<boolean> {
+      return write(['books', 'content'], async (tx) => {
+        if (!(await tx.objectStore('books').getKey(bookId))) return false;
+        await tx.objectStore('content').put({ ...content, bookId });
+        return true;
+      });
     },
 
     async getProgress(bookId: string): Promise<Progress | undefined> {
@@ -203,11 +242,17 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       return (await open()).getAll('queue');
     },
 
-    /** 已送達。送出期間又有新的變更時保留，之後再送 */
-    async finishChange({ key, version }: Change) {
-      await write(['queue'], async (tx) => {
+    /**
+     * 已送達，改用雲端回應的書籍資訊：時鐘不準的裝置若保留自己的時間，會略過之後的雲端變更。
+     * 送出期間又有新的變更時，兩者都保留本機的，之後再送。
+     */
+    async finishChange({ key, version }: Change, remote?: RemoteBook) {
+      await write(['books', 'queue'], async (tx) => {
         const now = await tx.objectStore('queue').get(key);
-        if (now?.version === version) await tx.objectStore('queue').delete(key);
+        if (now?.version !== version) return;
+        await tx.objectStore('queue').delete(key);
+        // 書若已刪除，佇列也已一併清除，不會走到這裡
+        if (remote) await tx.objectStore('books').put(toBook(remote));
       });
     },
 
@@ -247,7 +292,8 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
         }
         const deleting = async (id: string) =>
           (await tx.objectStore('queue').getKey(`delete:${id}`)) !== undefined;
-        for (const { coverSha256: _cover, totalBytes: _bytes, ...book } of books) {
+        for (const remote of books) {
+          const book = toBook(remote);
           const local = await tx.objectStore('books').get(book.id);
           if ((local && local.updatedAt >= book.updatedAt) || (await deleting(book.id))) continue;
           await tx.objectStore('books').put(book);
@@ -273,6 +319,9 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
     },
   };
 }
+
+/** 去掉只有雲端才有的欄位 */
+const toBook = ({ coverSha256: _, totalBytes: __, ...book }: RemoteBook): Book => book;
 
 const BOOK_STORES = ['books', 'progress', 'content', 'files'] as const;
 type WriteTx = ReturnType<typeof begin>;

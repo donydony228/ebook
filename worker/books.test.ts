@@ -1,11 +1,8 @@
-// 在本機的 workerd 執行真正的 Worker，並接上模擬的 D1 與 R2。
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
-import { fileURLToPath } from 'node:url';
-import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
-import { build } from 'vite';
+import type { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { KEY, ORIGIN, type Server, startServer } from '../dev/test-server';
 import {
   type ChangesResponse,
   type FileEntry,
@@ -15,62 +12,17 @@ import {
 } from '../shared/api';
 import { bookRoutes } from './books';
 
-const KEY = 'b2'.repeat(32);
-const ORIGIN = 'https://ebook.test';
 const ID = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const SECOND = 1000;
 
 let mf: Miniflare;
 let cookie = '';
-let db: Awaited<ReturnType<Miniflare['getD1Database']>>;
-let bucket: Awaited<ReturnType<Miniflare['getR2Bucket']>>;
+let db: Server['db'];
+let bucket: Server['bucket'];
 
 beforeAll(async () => {
-  const output = await build({
-    configFile: false,
-    logLevel: 'silent',
-    build: {
-      write: false,
-      minify: false,
-      lib: {
-        entry: fileURLToPath(new URL('./index.ts', import.meta.url)),
-        formats: ['es'],
-        fileName: 'worker',
-      },
-    },
-  });
-  const [bundle] = Array.isArray(output) ? output : [output];
-  const chunk = bundle && 'output' in bundle ? bundle.output[0] : undefined;
-  if (chunk?.type !== 'chunk') throw new Error('打包失敗');
-  mf = new Miniflare(
-    convertV4MiniflareOptions({
-      modules: true,
-      script: chunk.code,
-      compatibilityDate: '2026-12-01',
-      bindings: { ACCESS_KEY: KEY },
-      d1Databases: ['DB'],
-      r2Buckets: ['BOOKS'],
-    }),
-  );
-  db = await mf.getD1Database('DB');
-  bucket = await mf.getR2Bucket('BOOKS');
-  const dir = new URL('../migrations/', import.meta.url);
-  for (const file of readdirSync(dir)
-    .filter((f) => f.endsWith('.sql'))
-    .sort()) {
-    const sql = readFileSync(new URL(file, dir), 'utf8').replace(/^\s*--.*$/gm, '');
-    // 觸發器裡也有分號，以行尾的 ); 或 END; 等完整陳述式切開
-    for (const statement of sql.split(/;\n(?!END)/).filter((s) => s.trim()))
-      await db.prepare(statement).run();
-  }
-  const body = JSON.stringify({ key: KEY });
-  const res = await mf.dispatchFetch(`${ORIGIN}/api/unlock`, {
-    method: 'POST',
-    body,
-    headers: { Origin: ORIGIN },
-  });
-  cookie = (res.headers.get('Set-Cookie') ?? '').split(';')[0] ?? '';
+  ({ mf, db, bucket, cookie } = await startServer());
 }, 30 * SECOND);
 afterAll(() => mf?.dispose());
 beforeEach(async () => {

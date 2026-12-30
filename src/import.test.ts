@@ -78,7 +78,7 @@ test('成功時一次存入書籍、內容、原檔、封面與圖片，進度�
   );
   expect(seen).toEqual([0.2, 0.6, 1]);
   expect(book).toMatchObject({ format: 'txt', title: '紅樓夢 上冊', author: '曹雪芹' });
-  expect(await storage.listBooks()).toEqual([{ book, progress: undefined }]);
+  expect(await storage.listBooks()).toEqual([{ book, progress: undefined, downloaded: true }]);
   expect(await storage.getContent(book.id)).toMatchObject(content);
   for (const [name, text] of [
     ['original', '內容'],

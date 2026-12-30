@@ -94,6 +94,9 @@
 - 本機寫入與佇列在同一筆交易（`src/storage.ts` 的 `enqueue`）；新增會改變書籍或進度的函式時也要這樣做。佇列只記哪本書的什麼變了，送出時才讀最新的值。
 - 新的同步種類：在 `ChangeKind` 加一項，並在 `createSync()` 的 `senders` 提供可安全重送的函式，把 `signal` 傳給每個請求。本機寫入後呼叫 `run()`；進度須由呼叫端合併，避免每翻一頁就發出請求。
 - 同步規則：先送出再拉取；同一本書先刪除、再上傳、最後才送進度，前一步失敗時後面等待。離線與 401 全部暫停；暫時錯誤從 5 秒起加倍重試，最長一小時；永久錯誤停止並記在 `Change.error`，再次修改或呼叫 `retry()` 才重送；410 移除本機的書。
+- 書籍上傳與下載在 `src/transfer.ts`。上傳先登記，再依 409 的 `missing` 逐一補傳；`book` 變更只代表上傳整本，修改書籍資訊須另加種類並用 `PATCH`。
+- 裝置上有 `content` 即代表整本可離線閱讀（`listBooks()` 的 `downloaded`）。下載時每個檔案核對後先存，`content` 必須最後才寫入。
+- 需要整合測試時用 `dev/test-server.ts`，它在本機 workerd 執行真正的 Worker。Playwright 的 WebKit 須用 `launchPersistentContext`，無痕模式不能把檔案存進 IndexedDB。
 - 雲端變更一律經 `applyChanges()` 套用：與進度 `cursor` 同一筆交易，不加入佇列。
 - 新格式只需實作 `src/import.ts` 的 `Parser`：頻繁 `await step(進度)`，已知原因拋 `ImportError`。大小、取消、書名與寫入由 `importBook()` 處理，解析器不自行寫入。
 

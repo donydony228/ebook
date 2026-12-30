@@ -1,0 +1,133 @@
+import type {
+  FileEntry,
+  FilesResponse,
+  PutBookRequest,
+  RemoteBook,
+  RemoteFileName,
+} from '../shared/api';
+import type { BookContent } from '../shared/book';
+import { ApiFailure, api } from './api';
+import type { createStorage } from './storage';
+import type { Sender } from './sync';
+
+type Storage = ReturnType<typeof createStorage>;
+
+/** 同時下載的檔案數；圖片多的書逐一下載太慢 */
+const PARALLEL = 4;
+
+async function sha256(blob: Blob): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * 上傳一本書。先試著登記，伺服器會列出缺少的檔案，中斷後重試時就不必重傳整本。
+ * 檔案逐一上傳：同時上傳時，伺服器提早回應可能讓其他連線中斷。
+ */
+export const bookUploader =
+  (storage: Pick<Storage, 'getParts'>): Sender =>
+  async (bookId, signal) => {
+    const { book, content, files } = await storage.getParts(bookId);
+    if (!book || !content) return undefined; // 已刪除，或內容本來就來自雲端
+    const blobs = new Map<string, Blob>();
+    const entries: FileEntry[] = [];
+    const parts: { name: RemoteFileName; blob: Blob }[] = [
+      { name: 'content', blob: new Blob([JSON.stringify(content)]) },
+      ...files,
+    ];
+    for (const { name, blob } of parts) {
+      signal.throwIfAborted();
+      if (blob.size === 0) continue; // 損壞的圖片；雲端不收空檔案
+      const hash = await sha256(blob);
+      blobs.set(hash, blob);
+      entries.push({ name, size: blob.size, sha256: hash });
+    }
+
+    const register = async () => {
+      const body = JSON.stringify({ book, files: entries } satisfies PutBookRequest);
+      const res = await api(`/api/books/${bookId}`, { method: 'PUT', body, signal });
+      return (await res.json()) as RemoteBook;
+    };
+    try {
+      return await register();
+    } catch (error) {
+      if (!(error instanceof ApiFailure) || error.code !== 'incomplete') throw error;
+      for (const hash of error.details.missing ?? []) {
+        const body = blobs.get(hash);
+        if (body) await api(`/api/books/${bookId}/files/${hash}`, { method: 'PUT', body, signal });
+      }
+      return await register();
+    }
+  };
+
+/**
+ * 下載一本書。每個檔案核對後立即保存，中斷後再次呼叫會接續；
+ * 內容最後才寫入，所以沒下載完的書不會被當成可離線閱讀。
+ * 失敗時丟出 ApiFailure 或 StorageError；取消時丟出 signal 的原因。
+ */
+export async function downloadBook(
+  storage: Pick<Storage, 'getParts' | 'saveFile' | 'saveContent'>,
+  bookId: string,
+  options: { signal?: AbortSignal; onProgress?: (fraction: number) => void } = {},
+): Promise<void> {
+  const { signal, onProgress } = options;
+  const init: RequestInit = signal ? { signal } : {};
+  const res = await api(`/api/books/${bookId}/files`, init);
+  const { files } = (await res.json()) as FilesResponse;
+  const saved = new Map((await storage.getParts(bookId)).files.map((f) => [f.name, f.blob]));
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  let loaded = 0;
+  const advance = (bytes: number) => {
+    loaded += bytes;
+    onProgress?.(Math.min(1, loaded / total));
+  };
+
+  let content: BookContent | undefined;
+  const waiting = [...files];
+  let failed = false;
+  const work = async () => {
+    for (let file = waiting.shift(); file && !failed; file = waiting.shift()) {
+      signal?.throwIfAborted();
+      const { name, size } = file;
+      const old = name === 'content' ? undefined : saved.get(name);
+      if (old?.size === size && (await sha256(old)) === file.sha256) {
+        advance(size);
+        continue;
+      }
+      const blob = await downloadFile(bookId, file, init, advance);
+      if (name === 'content') content = JSON.parse(await blob.text());
+      else if (!(await storage.saveFile(bookId, name, blob))) throw new ApiFailure('deleted');
+    }
+  };
+  try {
+    await Promise.all(Array.from({ length: PARALLEL }, work));
+  } finally {
+    failed = true; // 其餘的下載做完手上的檔案就停止
+  }
+  signal?.throwIfAborted();
+  if (!content) throw new ApiFailure('internal');
+  if (!(await storage.saveContent(bookId, content))) throw new ApiFailure('deleted');
+}
+
+async function downloadFile(
+  bookId: string,
+  { sha256: hash, size }: FileEntry,
+  init: RequestInit,
+  advance: (bytes: number) => void,
+): Promise<Blob> {
+  const res = await api(`/api/books/${bookId}/files/${hash}`, init);
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  try {
+    const reader = res.body?.getReader();
+    for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
+      chunks.push(part.value);
+      advance(part.value.length);
+    }
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
+    throw new ApiFailure('offline');
+  }
+  const blob = new Blob(chunks);
+  if (blob.size !== size || (await sha256(blob)) !== hash) throw new ApiFailure('hash_mismatch');
+  return blob;
+}

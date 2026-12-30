@@ -419,6 +419,7 @@ button.card:active {
   pointer-events: none;
 }
 .toast .btn {
+  flex-shrink: 0;
   margin-right: calc(-1 * var(--space-12));
   padding: 0 var(--space-12);
   background: none;

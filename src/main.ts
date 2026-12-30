@@ -1,13 +1,15 @@
 import './styles/tokens.css';
 import './styles/base.css';
-import { api } from './api';
+import { ApiFailure, unlock } from './api';
 import { startAppearance } from './appearance';
 import { importPanel } from './import-panel';
 import { parsers } from './parsers';
 import { latestWriter } from './progress';
 import { reader } from './reader';
-import { createStorage } from './storage';
-import { button, emptyState, h, toast } from './ui';
+import { createStorage, StorageError } from './storage';
+import { createSync } from './sync';
+import { bookUploader, downloadBook } from './transfer';
+import { button, emptyState, h, progressBar, toast } from './ui';
 import './library.css';
 import type { Book } from '../shared/book';
 
@@ -18,7 +20,21 @@ startAppearance();
 
 const storage = createStorage();
 const main = h('div', { className: 'library__main' });
-const panel = importPanel({ storage, parsers, onImported: showBooks });
+const sync = createSync({
+  storage,
+  senders: { book: bookUploader(storage) },
+  onApplied: showBooks,
+});
+const panel = importPanel({
+  storage,
+  parsers,
+  onImported: () => {
+    showBooks();
+    sync.run();
+  },
+});
+/** 正在下載的書與它的進度列 */
+const downloads = new Map<string, ReturnType<typeof progressBar>>();
 const library = h(
   'div',
   { className: 'library' },
@@ -31,16 +47,22 @@ showBooks();
 // 暫時只列書名，供確認匯入結果；書架由 TASK-026 取代。
 async function showBooks() {
   try {
-    const books = (await storage.listBooks())
-      .map(({ book }) => book)
-      .sort((a, b) => b.addedAt - a.addedAt);
+    const books = (await storage.listBooks()).sort((a, b) => b.book.addedAt - a.book.addedAt);
     main.replaceChildren(
       books.length
         ? h(
             'ul',
             { attrs: { role: 'list' } },
-            ...books.map((b) =>
-              h('li', {}, button({ label: b.title, onClick: () => openBook(b) })),
+            ...books.map(({ book, downloaded }) =>
+              h(
+                'li',
+                {},
+                downloads.get(book.id)?.el ??
+                  button({
+                    label: downloaded ? book.title : `${book.title}（尚未下載）`,
+                    onClick: () => (downloaded ? openBook(book) : download(book)),
+                  }),
+              ),
             ),
           )
         : emptyState({
@@ -59,6 +81,40 @@ async function showBooks() {
         action: button({ label: '重新載入', onClick: () => location.reload() }),
       }),
     );
+  }
+}
+
+/** 下載完成後直接開啟；期間已開始看別本書時不打斷 */
+async function download(book: Book) {
+  if (downloads.has(book.id)) return;
+  const bar = progressBar(`正在下載 ${book.title}`, 0);
+  downloads.set(book.id, bar);
+  showBooks();
+  try {
+    await downloadBook(storage, book.id, { onProgress: bar.setValue });
+    downloads.delete(book.id);
+    if (!library.hidden) await openBook(book);
+  } catch (error) {
+    downloads.delete(book.id);
+    const code = error instanceof ApiFailure || error instanceof StorageError ? error.code : '';
+    if (code === 'deleted') await storage.dropBook(book.id).catch(() => {});
+    const messages: Partial<Record<typeof code, string>> = {
+      deleted: '這本書已從雲端刪除。',
+      full: '這台裝置的儲存空間不足。請清出空間後再試一次。',
+      offline: '目前無法連線。連線後再點一次，會從中斷處繼續下載。',
+      unauthorized: '需要解鎖才能下載。',
+    };
+    const retry = async () => {
+      if (code !== 'unauthorized' || (await unlock())) download(book);
+    };
+    toast(
+      messages[code] ?? '下載沒有完成。再試一次會從中斷處繼續。',
+      code === 'deleted'
+        ? undefined
+        : { label: code === 'unauthorized' ? '解鎖' : '再試一次', onClick: retry },
+    );
+  } finally {
+    showBooks();
   }
 }
 
@@ -100,5 +156,5 @@ async function openBook(book: Book) {
   view.focus();
 }
 
-// 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。後端端點完成後，由 TASK-021 改為啟動 src/sync.ts。
-api('/api/usage').catch(() => {});
+// 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。
+sync.run();

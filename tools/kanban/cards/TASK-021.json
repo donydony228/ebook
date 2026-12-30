@@ -2,17 +2,19 @@
   "id": "TASK-021",
   "title": "前端：書籍自動上傳與下載",
   "content": "【目標與範圍】匯入成功後把書籍加入上傳佇列；其他裝置取得書籍清單，並可下載解析後內容與原檔。\n\n【非目標】不提供選擇性管理介面（見 TASK-043）。\n\n【驗收標準】匯入後不需手動操作即上傳；下載完成並檢查完整性後才標示可離線閱讀；中斷後可重試；手機不需重新解析。\n\n【驗證方法】以本機 Worker 做整合測試，含上傳與下載中斷。\n\n【具體風險】網路存取：不完整的下載若被當成完整書籍，離線時才會發現無法閱讀。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-019 審查交接：先送 PUT /api/books/:id，再依 409 的 missing 只上傳缺少的檔案，避免重試時重傳整本。檔案依序上傳，不要並行：伺服器提早回應（檔案已存在或空間已滿）時連線可能先中斷，斷線後先重送登記再續傳。storage_full 不會自動重試，刪除書籍騰出空間後要呼叫 retry()。 applyChanges() 目前捨棄 coverSha256，下載封面需要用到。TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。",
-  "claimedAt": "",
+  "progressNote": "完成。匯入後自動上傳；其他裝置點開尚未下載的書時下載並開啟。",
+  "claimedAt": "2026-12-30T09:51:11.987Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T09:50:25.631Z",
+  "updatedAt": "2026-12-30T09:58:14.257Z",
   "epic": "雲端同步",
   "userStory": "書籍上傳與下載",
   "track": "integration",
@@ -34,8 +36,8 @@
     "ui": false,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -49,9 +51,19 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npx vitest run：301 項通過；typecheck、lint、build 通過",
+      "src/transfer.test.ts：對本機 workerd 執行的真正 Worker 測試，含上傳與下載中斷、內容損壞、取消、下載期間刪除",
+      "WebKit：同步、API 與介面測試 33 項通過",
+      "兩台裝置實測（電腦 Chrome 上傳；手機尺寸的 WebKit 與 Chrome 下載）：Moby-Dick、紅樓夢與中文 PDF，斷線後接續下載，離線可開啟",
+      "變異測試 13 項抓到 12 項；未抓到的一項有後續檢查，結果相同"
+    ],
+    "findings": [
+      "裝置採用雲端回應的書籍時間，時鐘不準也不會略過之後的修改",
+      "移除一段不可能執行到的檢查",
+      "修正提示的按鈕文字折行"
+    ],
+    "residual": "未在 iPhone 實機與正式環境測試。Safari 無痕模式不能保存書檔，無法下載。空間已滿時伺服器可能提早中斷連線，畫面會先當成離線而稍後重試。尚無同步狀態畫面（TASK-024），也不能取消下載（TASK-043）。書庫清單為暫時畫面，由 TASK-026 取代。"
   },
   "comments": []
 }

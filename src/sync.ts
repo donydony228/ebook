@@ -1,4 +1,4 @@
-import type { ApiErrorCode, ChangesResponse } from '../shared/api';
+import type { ApiErrorCode, ChangesResponse, RemoteBook } from '../shared/api';
 import { ApiFailure, api } from './api';
 import type { Change, ChangeKind, createStorage } from './storage';
 
@@ -8,8 +8,9 @@ export type SyncState = 'idle' | 'running' | 'offline' | 'locked';
 /**
  * 送出一種變更：讀取最新的本機資料後呼叫 API，失敗時讓 ApiFailure 直接拋出。
  * 同一筆變更可能送出不只一次，所以必須可安全重送；signal 要傳給每個請求。
+ * 雲端回應書籍資訊時須回傳，讓本機採用。
  */
-export type Sender = (bookId: string, signal: AbortSignal) => Promise<unknown>;
+export type Sender = (bookId: string, signal: AbortSignal) => Promise<RemoteBook | undefined>;
 
 /** 重送也不會成功的錯誤；其餘都視為暫時的 */
 const PERMANENT: ReadonlySet<string> = new Set<ApiErrorCode>([
@@ -56,8 +57,9 @@ export function createSync(options: {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function send(change: Change, sender: Sender) {
+    let accepted: RemoteBook | undefined;
     try {
-      await sender(change.bookId, AbortSignal.timeout(TIMEOUT[change.kind]));
+      accepted = await sender(change.bookId, AbortSignal.timeout(TIMEOUT[change.kind]));
     } catch (error) {
       const code = error instanceof ApiFailure ? error.code : 'internal';
       if (code === 'offline' || code === 'unauthorized') throw error;
@@ -70,7 +72,7 @@ export function createSync(options: {
       }
       return;
     }
-    await storage.finishChange(change);
+    await storage.finishChange(change, accepted);
   }
 
   async function push() {

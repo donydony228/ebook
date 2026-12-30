@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T09:51:10.148Z",
+  "updatedAt": "2026-12-30T09:58:14.262Z",
   "broken": [],
   "counts": {
-    "backlog": 15,
+    "backlog": 14,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 30
+    "done": 31
   },
   "implementing": [],
   "verify": [],
@@ -599,6 +599,34 @@
       "contentPreview": "【目標與範圍】依契約實作書籍列表、增量變更、書名作者封面更新、閱讀進度更新、刪除，以及雲端用量查詢。\n\n【非目標】不做垃圾桶或版本還原。\n\n【驗收標準】較舊的進度不覆蓋較新的；刪除留下標記，離線裝置不會讓書復活；刪除 R2 中途失敗可安全重試；輸入全部驗證。\n\n【驗證方法】D1／R2 整合測試，含衝突、重送、刪除中斷與錯誤輸入。\n\n【具體風險】權限＋檔案處理：刪除會永久移除 R2 書檔且無法還原；條件寫錯可能刪到其他書。"
     },
     {
+      "id": "TASK-021",
+      "title": "前端：書籍自動上傳與下載",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "書籍上傳與下載",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。匯入後自動上傳；其他裝置點開尚未下載的書時下載並開啟。",
+      "claimedAt": "2026-12-30T09:51:11.987Z",
+      "risk": "medium",
+      "track": "integration",
+      "dependsOn": [
+        "TASK-019"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】匯入成功後把書籍加入上傳佇列；其他裝置取得書籍清單，並可下載解析後內容與原檔。\n\n【非目標】不提供選擇性管理介面（見 TASK-043）。\n\n【驗收標準】匯入後不需手動操作即上傳；下載完成並檢查完整性後才標示可離線閱讀；中斷後可重試；手機不需重新解析。\n\n【驗證方法】以本機 Worker 做整合測試，含上傳與下載中斷。\n\n【具體風險】網路存取：不完整的下載若被當成完整書籍，離線時才會發現無法閱讀。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -906,32 +934,6 @@
   ],
   "backlog": [
     {
-      "id": "TASK-021",
-      "title": "前端：書籍自動上傳與下載",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "書籍上傳與下載",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-019 審查交接：先送 PUT /api/books/:id，再依 409 的 missing 只上傳缺少的檔案，避免重試時重傳整本。檔案依序上傳，不要並行：伺服器提早回應（檔案已存在或空間已滿）時連線可能先中斷，斷線後先重送登記再續傳。storage_full 不會自動重試，刪除書籍騰出空間後要呼叫 retry()。 applyChanges() 目前捨棄 coverSha256，下載封面需要用到。TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "integration",
-      "dependsOn": [
-        "TASK-019"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】匯入成功後把書籍加入上傳佇列；其他裝置取得書籍清單，並可下載解析後內容與原檔。\n\n【非目標】不提供選擇性管理介面（見 TASK-043）。\n\n【驗收標準】匯入後不需手動操作即上傳；下載完成並檢查完整性後才標示可離線閱讀；中斷後可重試；手機不需重新解析。\n\n【驗證方法】以本機 Worker 做整合測試，含上傳與下載中斷。\n\n【具體風險】網路存取：不完整的下載若被當成完整書籍，離線時才會發現無法閱讀。"
-    },
-    {
       "id": "TASK-022",
       "title": "前端：閱讀進度同步",
       "stage": "backlog",
@@ -966,7 +968,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。改書名、作者或封面用 PATCH，不可重送 PUT。",
+      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。改書名、作者或封面用 PATCH，不可重送 PUT。 佇列的 book 種類只代表上傳整本，修改書籍資訊要另加種類。",
       "claimedAt": "",
       "risk": "medium",
       "track": "integration",
@@ -1050,7 +1052,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "TASK-021 交接：尚未下載的書在裝置上沒有封面，applyChanges() 捨棄了 coverSha256；要顯示封面須保存它，或由 GET /api/books/:id/files 取得。下載流程在 main.ts 的 download()。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",

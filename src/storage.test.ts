@@ -35,7 +35,7 @@ test('存入後可完整讀回書籍、內容、檔案與進度', async () => {
   await s.saveBook(book(), content, { original: new Blob(['原檔']), 'image:1': new Blob(['圖']) });
   expect(await s.saveProgress(progress())).toBe(true);
 
-  expect(await s.listBooks()).toEqual([{ book: book(), progress: progress() }]);
+  expect(await s.listBooks()).toEqual([{ book: book(), progress: progress(), downloaded: true }]);
   expect(await s.getContent('a')).toMatchObject(content);
   expect(await (await s.getFile('a', 'original'))?.text()).toBe('原檔');
   expect(await s.getFile('a', 'cover')).toBeUndefined();
@@ -102,7 +102,9 @@ test('升級資料庫時保留資料，舊分頁得知需要重新載入', async
 
   const upgrade = vi.fn();
   const next = createStorage(name, [...MIGRATIONS, upgrade]);
-  expect(await next.listBooks()).toEqual([{ book: book(), progress: progress() }]);
+  expect(await next.listBooks()).toEqual([
+    { book: book(), progress: progress(), downloaded: true },
+  ]);
   expect(await (await next.getFile('a', 'cover'))?.text()).toBe('封面');
   expect(upgrade).toHaveBeenCalledOnce();
 
@@ -210,4 +212,36 @@ test('套用雲端變更：較新的為準，刪除優先，且不再送回雲�
   await s.applyChanges({ books: [], progress: [], deleted: ['deleting'], cursor: 3 });
   expect((await s.listChanges()).map((c) => c.key)).toEqual(['book:new', 'book:old']);
   expect(await s.getCursor()).toBe(7);
+});
+
+test('送達後採用雲端的書籍資訊；送出期間又有新變更時保留本機的', async () => {
+  const s = createStorage(freshName());
+  await s.saveBook({ ...book(), updatedAt: 9000 }, content, {});
+  const remote = { ...book(), updatedAt: 5000, coverSha256: null, totalBytes: 1 };
+  const [old] = await s.listChanges();
+  await s.saveBook({ ...book(), updatedAt: 9500 }, content, {});
+  if (!old) throw new Error('沒有變更');
+  await s.finishChange(old, remote);
+  expect((await s.listBooks())[0]?.book.updatedAt).toBe(9500);
+  expect(await s.listChanges()).toHaveLength(1);
+
+  const [now] = await s.listChanges();
+  if (!now) throw new Error('沒有變更');
+  await s.finishChange(now, remote);
+  expect((await s.listBooks())[0]?.book).toEqual({ ...book(), updatedAt: 5000 });
+  expect(await s.listChanges()).toEqual([]);
+
+  // 送出期間已刪除的書不會重新出現
+  await s.saveBook(book(), content, {});
+  const [last] = await s.listChanges();
+  await s.deleteBook('a');
+  if (last) await s.finishChange(last, remote);
+  expect(await s.listBooks()).toEqual([]);
+});
+
+test('書已刪除時不保存下載的檔案與內容', async () => {
+  const s = createStorage(freshName());
+  expect(await s.saveFile('a', 'cover', new Blob(['x']))).toBe(false);
+  expect(await s.saveContent('a', content)).toBe(false);
+  expect(await s.getParts('a')).toEqual({ book: undefined, content: undefined, files: [] });
 });
