@@ -1,16 +1,45 @@
 {
-  "updatedAt": "2026-12-29T23:54:18.168Z",
+  "updatedAt": "2026-12-30T00:00:07.601Z",
   "broken": [],
   "counts": {
-    "backlog": 29,
+    "backlog": 28,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 0,
+    "verify": 1,
     "done": 16
   },
   "implementing": [],
-  "verify": [],
+  "verify": [
+    {
+      "id": "TASK-032",
+      "title": "翻頁手勢、點擊與鍵盤",
+      "stage": "verify",
+      "epic": "閱讀器",
+      "userStory": "翻頁操作",
+      "agent": "Claude",
+      "reviewers": [
+        "Claude"
+      ],
+      "blockedReason": "",
+      "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done。TASK-033 至 037 的按鈕加進 src/reader.ts 的 bar。",
+      "claimedAt": "2026-12-29T23:54:43.763Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-031"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。"
+    }
+  ],
   "blocked": [],
   "ready": [],
   "nextClaim": null,
@@ -898,32 +927,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】提供刪除確認，清楚說明會從雲端與所有裝置永久移除，並交由既有同步機制執行。\n\n【非目標】不做批次刪除、垃圾桶與復原。\n\n【驗收標準】確認畫面顯示書名；取消不改變任何資料；離線刪除會先從本機移除並顯示待同步；與「移除下載」用語明確區分。\n\n【驗證方法】端到端測試與確認畫面截圖。\n\n【具體風險】檔案處理：刪除無法復原，誤觸或與「移除下載」混淆會永久失去雲端書檔。"
-    },
-    {
-      "id": "TASK-032",
-      "title": "翻頁手勢、點擊與鍵盤",
-      "stage": "backlog",
-      "epic": "閱讀器",
-      "userStory": "翻頁操作",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-031"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。"
     },
     {
       "id": "TASK-033",

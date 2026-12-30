@@ -62,16 +62,18 @@ async function openBook(book: Book) {
   const content = await storage.getContent(book.id).catch(() => undefined);
   if (!content) return toast('無法開啟這本書。請重新載入後再試一次。');
   const opener = document.activeElement;
-  const view = reader({
-    book,
-    content,
-    storage,
-    onClose: () => {
+  const view = reader({ book, content, storage, onClose: () => history.back() });
+  // 讓 iPhone 的返回手勢與瀏覽器的上一頁回到書庫，而不是離開 app
+  history.pushState(null, '');
+  addEventListener(
+    'popstate',
+    () => {
       view.destroy();
       library.hidden = false;
       if (opener instanceof HTMLElement) opener.focus();
     },
-  });
+    { once: true },
+  );
   library.hidden = true;
   app?.append(view.el);
   view.focus();

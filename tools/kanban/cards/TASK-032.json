@@ -2,17 +2,19 @@
   "id": "TASK-032",
   "title": "翻頁手勢、點擊與鍵盤",
   "content": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。",
-  "stage": "backlog",
+  "stage": "verify",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude",
+  "reviewers": [
+    "Claude"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done。TASK-033 至 037 的按鈕加進 src/reader.ts 的 bar。",
+  "claimedAt": "2026-12-29T23:54:43.763Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.822Z",
+  "updatedAt": "2026-12-30T00:00:07.594Z",
   "epic": "閱讀器",
   "userStory": "翻頁操作",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,16 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "lint、typecheck、test、build: 全數通過，共 169 項測試，新增 7 項操作測試",
+      "WebKit 27.2: 19 項閱讀器測試全部通過",
+      "真實觸控（Chrome 模擬手機）: 滑動、跨章、上下滑不翻頁、點擊、返回書庫皆正確；WebKit 的點擊與返回也正確",
+      "變異測試: 13 個全部抓到，未修改的對照組通過"
+    ],
+    "findings": [
+      "[Claude] 自審：從螢幕邊緣 24px 內開始的滑動不處理；開書時加入一筆瀏覽紀錄，返回手勢會回到書庫而不是離開 app。"
+    ],
+    "residual": "尚未在 iPhone 實機檢查：邊緣返回、長按選字與滑動手感只有模擬結果。"
   },
   "comments": []
 }

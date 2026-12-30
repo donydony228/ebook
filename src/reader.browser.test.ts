@@ -1,7 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
-import { afterEach, expect, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import type { Block, Book, BookContent } from '../shared/book';
 import { reader, type TextPosition } from './reader';
 
@@ -67,8 +67,11 @@ async function open(
   await frame();
   return view;
 }
+// 多數測試在翻頁後立即讀取畫面，所以關閉動畫
+beforeEach(() => document.documentElement.style.setProperty('--duration-base', '0s'));
 afterEach(() => {
   view?.destroy();
+  for (const el of document.querySelectorAll('.toast')) el.remove();
   document.body.replaceChildren();
 });
 
@@ -196,7 +199,7 @@ test('很長的章名不會撐寬畫面', async () => {
   expect(viewBox().width).toBe(375);
   const last = [...document.querySelectorAll('button')].at(-1);
   expect(last?.getBoundingClientRect().right).toBeLessThanOrEqual(375);
-  const count = document.querySelector('.reader__label :last-child') as HTMLElement;
+  const count = document.querySelector('.reader__bar .reader__label :last-child') as HTMLElement;
   expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth || count.offsetWidth);
   expect(count.getBoundingClientRect().right).toBeLessThan(
     document.querySelectorAll('button')[1]?.getBoundingClientRect().left ?? 0,
@@ -295,4 +298,191 @@ test('長章節開啟與翻頁不明顯卡頓', async () => {
   console.info(`開啟 ${Math.round(opened)} ms，每次翻頁 ${turned.toFixed(1)} ms，${pages()[1]} 頁`);
   expect(opened).toBeLessThan(2000);
   expect(turned).toBeLessThan(50);
+});
+
+// ---- 操作 ----
+
+const root = () => document.querySelector('.reader') as HTMLElement;
+const flowOf = () => document.querySelector('.reader__flow') as HTMLElement;
+const barOpen = () =>
+  getComputedStyle(document.querySelector('.reader__bar') as Element).pointerEvents !== 'none';
+const toasts = () => [...document.querySelectorAll('.toast')].map((t) => t.textContent);
+
+function pointer(type: string, x: number, y = 400, init: PointerEventInit = {}) {
+  flowOf().dispatchEvent(
+    new PointerEvent(type, {
+      clientX: x,
+      clientY: y,
+      pointerType: 'touch',
+      isPrimary: true,
+      bubbles: true,
+      ...init,
+    }),
+  );
+}
+function swipe(from: number, to: number, options: { y?: number; init?: PointerEventInit } = {}) {
+  const { y = 0, init } = options;
+  pointer('pointerdown', from, 400, init);
+  for (let i = 1; i <= 5; i++)
+    pointer('pointermove', from + ((to - from) * i) / 5, 400 + (y * i) / 5, init);
+  pointer('pointerup', to, 400 + y, init);
+}
+function tap(x: number) {
+  pointer('pointerdown', x);
+  pointer('pointerup', x);
+  flowOf().dispatchEvent(new MouseEvent('click', { clientX: x, clientY: 400, bubbles: true }));
+}
+
+test('左右滑動翻頁並可跨章；距離不足、上下滑動與螢幕邊緣不翻頁', async () => {
+  await page.viewport(390, 844);
+  await open(contentOf([p(long(60))], [p('終')]));
+  const [, count] = pages();
+  swipe(300, 100);
+  expect(pages()[0]).toBe(2);
+  swipe(10, 300); // iPhone 返回手勢
+  swipe(385, 100);
+  expect(pages()[0]).toBe(2);
+  swipe(100, 300);
+  expect(pages()[0]).toBe(1);
+  swipe(300, 270); // 太短
+  swipe(300, 240, { y: 200 }); // 上下
+  swipe(300, 100, { init: { pointerType: 'mouse' } }); // 滑鼠是選字
+  expect(pages()[0]).toBe(1);
+  expect(flowOf().style.translate).toBe('0px');
+  for (let i = 0; i < count; i++) swipe(300, 100);
+  expect(labelText()).toBe('章2　1／1');
+  swipe(100, 300);
+  expect(labelText()).toBe(`章1　${count}／${count}`);
+});
+
+test('頁面跟著手指移動；中斷或多指時彈回', async () => {
+  await page.viewport(390, 844);
+  await open(contentOf([p(long(60))]));
+  const offset = () => Number.parseFloat(flowOf().style.translate);
+  pointer('pointerdown', 300);
+  pointer('pointermove', 200);
+  expect(offset()).toBe(-100);
+  pointer('pointercancel', 200);
+  expect(offset()).toBe(0);
+  pointer('pointerdown', 300);
+  pointer('pointermove', 200);
+  pointer('pointerdown', 100, 100, { isPrimary: false });
+  pointer('pointerup', 100);
+  expect(offset()).toBe(0);
+  expect(pages()[0]).toBe(1);
+});
+
+test('點兩側翻頁，點中間顯示或收起工具列', async () => {
+  await page.viewport(390, 844);
+  await open(contentOf([p(long(60))]));
+  expect(barOpen()).toBe(true); // 開書時先露出
+  tap(350);
+  expect(pages()[0]).toBe(2);
+  expect(barOpen()).toBe(false);
+  tap(195);
+  expect(barOpen()).toBe(true);
+  expect(pages()[0]).toBe(2);
+  tap(195);
+  expect(barOpen()).toBe(false);
+  tap(40);
+  expect(pages()[0]).toBe(1);
+});
+
+test('選字時不翻頁，點一下只取消選取', async () => {
+  await page.viewport(390, 844);
+  await open(contentOf([p(long(60))]));
+  getSelection()?.setBaseAndExtent(flowOf().firstChild as Node, 0, flowOf().firstChild as Node, 1);
+  swipe(300, 100);
+  tap(350);
+  expect(pages()[0]).toBe(1);
+  pointer('pointerdown', 350); // 按下時仍有選取，瀏覽器隨後才清除
+  getSelection()?.removeAllRanges();
+  flowOf().dispatchEvent(new MouseEvent('click', { clientX: 350, clientY: 400, bubbles: true }));
+  expect(pages()[0]).toBe(1);
+  // 拖到一半才開始選字
+  pointer('pointerdown', 300);
+  pointer('pointermove', 200);
+  getSelection()?.setBaseAndExtent(flowOf().firstChild as Node, 0, flowOf().firstChild as Node, 1);
+  pointer('pointermove', 150);
+  pointer('pointerup', 100);
+  expect(pages()[0]).toBe(1);
+  expect(flowOf().style.translate).toBe('0px');
+  getSelection()?.removeAllRanges();
+  tap(350);
+  expect(pages()[0]).toBe(2);
+});
+
+test('書首與書末有提示，短時間內不重複', async () => {
+  await page.viewport(390, 844);
+  await open(contentOf([p('只有一頁')]));
+  swipe(300, 100);
+  tap(350);
+  expect(toasts()).toEqual(['已經是最後一頁']);
+  view?.destroy();
+  await open(contentOf([p('只有一頁')]));
+  swipe(100, 300);
+  expect(toasts()).toContain('已經是第一頁');
+});
+
+test('鍵盤翻頁；組合鍵、對話框與按鈕上的空白鍵不受影響', async () => {
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(200))]));
+  r.focus();
+  await userEvent.keyboard('{ArrowRight}{PageDown} ');
+  expect(pages()[0]).toBe(4);
+  await userEvent.keyboard('{ArrowLeft}{PageUp}');
+  expect(pages()[0]).toBe(2);
+  await userEvent.keyboard('{Shift>} {/Shift}');
+  expect(pages()[0]).toBe(1);
+  await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
+  expect(pages()[0]).toBe(1);
+  const dialog = document.createElement('dialog');
+  document.body.append(dialog);
+  dialog.showModal();
+  await userEvent.keyboard('{ArrowRight}');
+  expect(pages()[0]).toBe(1);
+  dialog.remove();
+
+  // 收起的工具列用 Tab 移入時會顯示；收起時焦點回到內文
+  r.focus();
+  await userEvent.keyboard('{Escape}');
+  expect(barOpen()).toBe(true);
+  await userEvent.keyboard('{Escape}');
+  expect(barOpen()).toBe(false);
+  const next = [...document.querySelectorAll<HTMLElement>('.reader button')].at(-1);
+  next?.focus();
+  expect(barOpen()).toBe(true);
+  await userEvent.keyboard(' ');
+  expect(pages()[0]).toBe(2);
+  expect(document.activeElement).toBe(next);
+  await userEvent.keyboard('{ArrowRight}');
+  expect(pages()[0]).toBe(3);
+  expect(barOpen()).toBe(false);
+  expect(document.activeElement?.className).toBe('reader__view');
+
+  r.destroy();
+  await userEvent.keyboard('{ArrowRight}'); // 關閉後不再監聽
+  expect(root()).toBeNull();
+});
+
+test('翻頁有動畫，途中位置仍正確；連續翻頁不會停在兩頁之間', async () => {
+  document.documentElement.style.setProperty('--duration-base', '150ms');
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(200))]));
+  r.next();
+  expect(flowOf().getAnimations().length).toBe(1);
+  const during = r.position();
+  r.next();
+  r.prev();
+  expect(r.position()).toEqual(during);
+  await Promise.all(
+    flowOf()
+      .getAnimations()
+      .map((a) => a.finished),
+  );
+  expect(flowOf().getBoundingClientRect().left).toBeCloseTo(28 - 390, 0);
+  // 改變尺寸時直接定位
+  await page.viewport(430, 844);
+  await frame();
+  expect(flowOf().getAnimations()).toHaveLength(0);
 });

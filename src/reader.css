@@ -1,4 +1,6 @@
 .reader {
+  position: relative;
+  touch-action: pan-y; /* 左右滑動由程式處理 */
   display: grid;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); /* 長章名不可撐寬畫面 */
   height: 100dvh;
@@ -24,6 +26,9 @@
   font-size: var(--reading-size);
   line-height: var(--reading-leading);
   overflow-wrap: anywhere;
+}
+.reader__flow.is-turning {
+  transition: translate var(--duration-base) var(--ease-out);
 }
 .reader__flow > * {
   margin-bottom: 0.5em;
@@ -86,18 +91,8 @@
   border: 0;
   border-top: 1px solid var(--color-border);
 }
-.reader__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: var(--space-12) var(--space-16) calc(var(--safe-bottom) + var(--space-12));
-}
 .reader__label {
   display: flex;
-  flex: 1;
   min-width: 0;
   white-space: nowrap;
 }
@@ -107,4 +102,35 @@
 }
 .reader__label :last-child {
   flex: none;
+}
+.reader > .reader__label {
+  --padding-bottom: calc(var(--safe-bottom) + var(--space-12));
+  justify-content: center;
+  min-height: calc(1lh + var(--space-12) + var(--padding-bottom)); /* 填入文字前後高度不變 */
+  padding: var(--space-12) var(--reading-margin) var(--padding-bottom);
+}
+.reader__bar {
+  position: absolute;
+  inset: auto var(--space-12) calc(var(--safe-bottom) + var(--space-8));
+  z-index: var(--z-toolbar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out);
+}
+.reader__bar:not(.is-open, :focus-within) {
+  opacity: 0;
+  translate: 0 var(--space-12);
+  pointer-events: none;
+}
+.reader__bar .reader__label {
+  flex: 1;
 }

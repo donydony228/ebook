@@ -1,9 +1,13 @@
 import type { Block, Book, BookContent, Position } from '../shared/book';
 import './reader.css';
 import type { createStorage } from './storage';
-import { button, h } from './ui';
+import { button, h, toast } from './ui';
 
 export type TextPosition = Extract<Position, { kind: 'text' }>;
+
+/** 從這個距離內開始的滑動留給 iPhone 的返回手勢 */
+const SYSTEM_EDGE = 24;
+const SWIPE_DISTANCE = 40;
 
 const TAGS = { paragraph: 'p', listItem: 'p', quote: 'blockquote', code: 'pre' } as const;
 
@@ -44,9 +48,10 @@ export function reader(options: {
 
   const flow = h('article', { className: 'reader__flow' });
   const view = h('div', { className: 'reader__view', tabIndex: -1 }, flow);
-  const title = h('span');
-  const count = h('span');
-  const label = h('p', { className: 'reader__label text-sub' }, title, count);
+  const label = (props = {}) =>
+    h('p', { className: 'reader__label text-sub', ...props }, h('span'), h('span'));
+  const foot = label({ role: 'status' });
+  const barLabel = label();
   const back = button({
     label: '返回書庫',
     icon: 'back',
@@ -55,12 +60,16 @@ export function reader(options: {
   });
   const previous = button({ label: '上一頁', onClick: prev });
   const following = button({ label: '下一頁', onClick: next });
-  const el = h(
-    'section',
-    { className: 'reader', ariaLabel: book.title },
-    view,
-    h('div', { className: 'reader__bar' }, back, label, previous, following),
+  // 收起時只是看不見：朗讀仍讀得到，用 Tab 移進去也會顯示
+  const bar = h(
+    'div',
+    { className: 'reader__bar', role: 'toolbar', ariaLabel: '閱讀工具列' },
+    back,
+    barLabel,
+    previous,
+    following,
   );
+  const el = h('section', { className: 'reader', ariaLabel: book.title }, view, foot, bar);
 
   // ---- 頁面與閱讀位置的換算 ----
 
@@ -156,11 +165,18 @@ export function reader(options: {
     for (const img of flow.querySelectorAll('img')) loadImage(img);
   }
 
-  function showPage(target: number) {
+  function slide(animate: boolean, offset = 0) {
+    flow.classList.toggle('is-turning', animate);
+    flow.style.translate = `${offset - page * pageStep()}px`;
+  }
+
+  function showPage(target: number, animate = false) {
     page = Math.min(Math.max(0, target), pageCount - 1);
-    flow.style.translate = `${-page * pageStep()}px`;
-    title.textContent = chapters[anchor.chapter]?.title || book.title;
-    count.textContent = `　${page + 1}／${pageCount}`;
+    slide(animate);
+    for (const { firstChild, lastChild } of [foot, barLabel]) {
+      if (firstChild) firstChild.textContent = chapters[anchor.chapter]?.title || book.title;
+      if (lastChild) lastChild.textContent = `　${page + 1}／${pageCount}`;
+    }
     previous.disabled = page === 0 && anchor.chapter === 0;
     following.disabled = page === pageCount - 1 && anchor.chapter >= chapters.length - 1;
   }
@@ -178,18 +194,28 @@ export function reader(options: {
     layout();
     if (target === 'last') turnTo(pageCount - 1);
   }
-  function turnTo(target: number) {
-    showPage(target);
+  function turnTo(target: number, animate = false) {
+    showPage(target, animate);
     anchor = positionOf(page);
   }
 
+  let hintedAt = Number.NEGATIVE_INFINITY;
+  function stopAt(message: string) {
+    slide(true); // 滑到一半時彈回
+    if (performance.now() - hintedAt < 4000) return; // 上一則提示還在
+    hintedAt = performance.now();
+    toast(message);
+  }
+
   function next() {
-    if (page < pageCount - 1) turnTo(page + 1);
+    if (page < pageCount - 1) turnTo(page + 1, true);
     else if (anchor.chapter < chapters.length - 1) openChapter(anchor.chapter + 1, 'first');
+    else stopAt('已經是最後一頁');
   }
   function prev() {
-    if (page > 0) turnTo(page - 1);
+    if (page > 0) turnTo(page - 1, true);
     else if (anchor.chapter > 0) openChapter(anchor.chapter - 1, 'last');
+    else stopAt('已經是第一頁');
   }
   /** 位置失效時退到同章開頭；章節也不存在時退到書首 */
   function goTo(position: TextPosition) {
@@ -200,12 +226,88 @@ export function reader(options: {
     layout();
   }
 
+  // ---- 操作 ----
+
+  function showBar(open: boolean) {
+    if (!open && bar.contains(document.activeElement)) view.focus();
+    bar.classList.toggle('is-open', open);
+  }
+  function turn(direction: 'next' | 'prev') {
+    showBar(false);
+    if (direction === 'next') next();
+    else prev();
+  }
+
+  const selecting = () => getSelection()?.isCollapsed === false;
+  let press: { x: number; y: number; selecting: boolean; swipe: boolean } | undefined;
+  let dragging = false;
+  const cancelDrag = () => {
+    if (dragging) slide(true);
+    if (press) press.swipe = false;
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return cancelDrag();
+    dragging = false;
+    press = {
+      x: e.clientX,
+      y: e.clientY,
+      selecting: selecting(),
+      // 滑鼠拖曳是選字
+      swipe:
+        e.pointerType !== 'mouse' &&
+        !bar.contains(e.target as Node) &&
+        e.clientX >= SYSTEM_EDGE &&
+        e.clientX <= innerWidth - SYSTEM_EDGE,
+    };
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!press?.swipe || !e.isPrimary) return;
+    if (selecting()) return cancelDrag(); // 長按後拖曳選字
+    const x = e.clientX - press.x;
+    if (!dragging && (Math.abs(x) < 10 || Math.abs(x) < Math.abs(e.clientY - press.y))) return;
+    dragging = true;
+    const more = x < 0 ? page < pageCount - 1 : page > 0;
+    slide(false, more ? x : x / 3); // 本章沒有下一頁可露出時，移動得較少
+  });
+  el.addEventListener('pointerup', (e) => {
+    if (!dragging || !press?.swipe || !e.isPrimary) return;
+    press.swipe = false;
+    const x = e.clientX - press.x;
+    if (Math.abs(x) < SWIPE_DISTANCE) slide(true);
+    else turn(x < 0 ? 'next' : 'prev');
+  });
+  el.addEventListener('pointercancel', cancelDrag);
+  el.addEventListener('click', (e) => {
+    if (dragging || bar.contains(e.target as Node)) return;
+    if (press?.selecting || selecting()) return; // 正在選字，或這一下是用來取消選取
+    const { left, width } = el.getBoundingClientRect();
+    const at = (e.clientX - left) / width;
+    if (at < 1 / 3) turn('prev');
+    else if (at > 2 / 3) turn('next');
+    else showBar(!bar.classList.contains('is-open'));
+  });
+
+  function onKey(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    const target = e.target as Element;
+    if (target.matches('input, select') || (e.key === ' ' && target.matches('button'))) return;
+    if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) turn('next');
+    else if (['ArrowLeft', 'PageUp', ' '].includes(e.key)) turn('prev');
+    else if (e.key === 'Escape') showBar(!bar.classList.contains('is-open'));
+    else return;
+    e.preventDefault();
+  }
+  document.addEventListener('keydown', onKey);
+
   // 首次放進畫面時也會觸發，那時才量得到尺寸
   const resized = new ResizeObserver(layout);
   resized.observe(view);
   // load 不會冒泡，所以在擷取階段監聽；圖片載入後才知道高度
   flow.addEventListener('load', layout, true);
   goTo(options.position ?? anchor);
+  showBar(true); // 開書時先露出，翻頁後收起
 
   return {
     el,
@@ -216,6 +318,7 @@ export function reader(options: {
     focus: () => view.focus(),
     destroy() {
       resized.disconnect();
+      document.removeEventListener('keydown', onKey);
       releaseImages();
       el.remove();
     },
