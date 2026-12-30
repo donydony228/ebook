@@ -2,19 +2,20 @@
   "id": "TASK-042",
   "title": "安裝到 iPhone 主畫面",
   "content": "【目標與範圍】設定 app 名稱、圖示與全螢幕顯示，並在 iPhone Safari 顯示加入主畫面的步驟。\n\n【非目標】不上架 App Store，不做推播。\n\n【驗收標準】從主畫面開啟時沒有瀏覽器列；內容不被瀏海或底部橫條遮住；已安裝後不顯示指引；指引可關閉；提醒安裝後需在 app 內解鎖一次。\n\n【驗證方法】iPhone 實機安裝紀錄與截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只涉及安裝資訊與說明。",
-  "stage": "verify",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
   "agent": "Claude Code",
   "reviewers": [
-    "Claude Code"
+    "Claude Code",
+    "Desmond"
   ],
   "blockedReason": "",
-  "progressNote": "程式完成，只差 iPhone 實機：加入主畫面後，確認沒有瀏覽器列、內容不被瀏海與底部橫條遮住、不再顯示說明，並附截圖。",
+  "progressNote": "完成。",
   "claimedAt": "2026-12-30T15:04:56.200Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T15:04:56.624Z",
+  "updatedAt": "2026-12-30T21:55:02.798Z",
   "epic": "離線安裝與儲存管理",
   "userStory": "安裝到 iPhone 主畫面",
   "track": "frontend",
@@ -32,7 +33,7 @@
     "human_approval_recorded": false
   },
   "gates": {
-    "product": false,
+    "product": true,
     "ui": true,
     "architecture": true,
     "security": true,
@@ -58,10 +59,11 @@
       "npm run check 通過"
     ],
     "findings": [
+      "Desmond 以 iPhone（iOS 26.6）從主畫面開啟：截圖沒有瀏覽器列，直放與橫放的內文都避開瀏海與底部橫條",
       "截圖：mockups/install-*",
       "原本橫放時左右沒有避開瀏海，已補上"
     ],
-    "residual": "iPhone 實機尚未測試。"
+    "residual": "主畫面 app 與 Safari 的資料分開，安裝後需重新下載書。"
   },
   "comments": []
 }

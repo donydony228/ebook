@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T21:47:08.822Z`
+更新時間：`2026-12-30T21:55:03.282Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 1 | 0 | 0 | 1 | 43 |
+| 0 | 0 | 0 | 0 | 0 | 45 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -17,13 +17,11 @@ _目前沒有 agent 在實作。_
 
 ## 驗證中（verify）— 可多人加入
 
-- **TASK-042** 安裝到 iPhone 主畫面 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
-  - 備註：程式完成，只差 iPhone 實機：加入主畫面後，確認沒有瀏覽器列、內容不被瀏海與底部橫條遮住、不再顯示說明，並附截圖。
-  - 加入方式：`POST /api/cards/TASK-042/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
+_目前沒有待驗證卡片。_
 
 ## 阻塞（blocked）
 
-- **TASK-025** 雙裝置同步端到端驗證 — 原因：等修正部署後，Desmond 以 iPhone 重新確認
+_無_
 
 ## 就緒可領（ready）
 
