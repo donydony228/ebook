@@ -19,7 +19,7 @@
 }
 .reader__flow {
   height: 100%;
-  columns: 1;
+  columns: 1 100vw; /* iOS 26 只寫欄數 1 時不會分欄，整章會變成一頁 */
   column-fill: auto;
   column-gap: calc(2 * var(--reading-margin)); /* 下一頁正好落在可視範圍外 */
   font-family: var(--reading-font);

@@ -424,6 +424,26 @@ test('選字時不翻頁，點一下只取消選取', async () => {
   expect(pages()[0]).toBe(2);
 });
 
+test('剛放進畫面、還沒排版就翻頁，不會誤認為書末', () => {
+  const onMove = vi.fn();
+  const view = reader({
+    book,
+    content: contentOf(Array.from({ length: 60 }, (_, i) => p(long(i)))),
+    storage: { getFile: async () => undefined },
+    position: at(0, 24),
+    onMove,
+    onClose() {},
+  });
+  document.body.append(view.el);
+  // iOS 26 需要指定欄寬才會分頁；測試用的瀏覽器較新，不指定也會通過其他測試
+  expect(getComputedStyle(flowOf()).columnWidth).not.toBe('auto');
+  view.next();
+  expect(toasts()).toEqual([]);
+  expect(onMove.mock.lastCall?.[0].block).toBeGreaterThanOrEqual(24);
+  expect(onMove.mock.lastCall?.[1]).toBeLessThan(1);
+  view.destroy();
+});
+
 test('書首與書末有提示，短時間內不重複', async () => {
   await page.viewport(390, 844);
   await open(contentOf([p('只有一頁')]));

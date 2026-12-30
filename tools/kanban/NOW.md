@@ -3,7 +3,7 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T15:04:56.630Z`
+更新時間：`2026-12-30T21:47:08.822Z`
 
 ## 計數
 
@@ -23,7 +23,7 @@ _目前沒有 agent 在實作。_
 
 ## 阻塞（blocked）
 
-- **TASK-025** 雙裝置同步端到端驗證 — 原因：等 Desmond 回到電腦：在專用 Chrome 視窗輸入金鑰，之後才能測正式環境與 iPhone 實機
+- **TASK-025** 雙裝置同步端到端驗證 — 原因：等修正部署後，Desmond 以 iPhone 重新確認
 
 ## 就緒可領（ready）
 

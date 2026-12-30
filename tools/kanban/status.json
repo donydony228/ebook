@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T15:04:56.630Z",
+  "updatedAt": "2026-12-30T21:47:08.822Z",
   "broken": [],
   "counts": {
     "backlog": 0,
@@ -49,8 +49,8 @@
       "userStory": "書籍上傳與下載",
       "agent": "Claude Code",
       "reviewers": [],
-      "blockedReason": "等 Desmond 回到電腦：在專用 Chrome 視窗輸入金鑰，之後才能測正式環境與 iPhone 實機",
-      "progressNote": "dev/e2e.test.ts 完成，本機通過（npx vitest run --project e2e）。下一步：以 E2E_URL、E2E_PROFILE 對正式環境執行，再做 iPhone 實機步驟。編輯與刪除的按鈕完成後（TASK-029、030），可直接用畫面操作。",
+      "blockedReason": "等修正部署後，Desmond 以 iPhone 重新確認",
+      "progressNote": "正式環境自動化雙裝置測試通過。iPhone（iOS 26.6）實測：同步位置正確（第 25 段），但內文沒有切頁，只有 1/1。原因：iOS 26 的 columns: 1 不會分欄，改為 columns: 1 100vw（已在該 iPhone 實機量測）。另修正剛開書就翻頁會誤判為書末並存成 100%。雲端留有三本「同步測試 iPhone」書；完成後要刪除，並清除測試設定檔的登入狀態。",
       "claimedAt": "2026-12-30T11:39:58.309Z",
       "risk": "medium",
       "track": "integration",

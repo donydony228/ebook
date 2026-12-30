@@ -130,7 +130,8 @@ beforeAll(async () => {
     const context = await (safari ? webkit : chromium).launchPersistentContext(
       profile || mkdtempSync(join(tmpdir(), 'e2e-')), // WebKit 的無痕模式不能存檔案
       {
-        ...(!safari && { channel: 'chrome' }),
+        // WebKit 的請求經過 service worker 時，page.route 攔不到
+        ...(safari ? { serviceWorkers: 'block' as const } : { channel: 'chrome' }),
         ...(kind === 'pc'
           ? { viewport: { width: 1280, height: 800 } }
           : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),

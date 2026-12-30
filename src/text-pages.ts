@@ -67,7 +67,8 @@ export function textPages(options: {
   /** 目前頁面的開頭。改變尺寸時不更新，來回縮放才不會逐漸偏移 */
   let anchor: TextPosition = { kind: 'text', chapter: 0, block: 0, offset: 0 };
   let page = 0;
-  let pageCount = 1;
+  /** 0 代表還沒量過 */
+  let pageCount = 0;
   let imageUrls: string[] = [];
 
   const flow = h('article', { className: 'reader__flow' });
@@ -197,6 +198,11 @@ export function textPages(options: {
     anchor = positionOf(page);
   }
 
+  /** 剛打開就翻頁時可能還沒排版，會把第一頁誤認成最後一頁，並記錄為讀完 */
+  function measure() {
+    if (!pageCount) layout();
+  }
+
   // 首次放進畫面時也會觸發，那時才量得到尺寸
   const resized = new ResizeObserver(layout);
   resized.observe(el);
@@ -206,9 +212,15 @@ export function textPages(options: {
   return {
     el,
     page: () => page,
-    pageCount: () => pageCount,
-    atStart: () => page === 0 && anchor.chapter === 0,
-    atEnd: () => page === pageCount - 1 && anchor.chapter >= chapters.length - 1,
+    pageCount: () => Math.max(1, pageCount),
+    atStart() {
+      measure();
+      return page === 0 && anchor.chapter === 0;
+    },
+    atEnd() {
+      measure();
+      return page >= pageCount - 1 && anchor.chapter >= chapters.length - 1;
+    },
     position: () => ({ ...anchor }),
     /** 位置失效時退到同章開頭；章節也不存在時退到書首 */
     goTo(position) {
