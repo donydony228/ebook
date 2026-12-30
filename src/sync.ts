@@ -11,7 +11,11 @@ export type SyncState = 'idle' | 'running' | 'offline' | 'locked';
  * 同一筆變更可能送出不只一次，所以必須可安全重送；signal 要傳給每個請求。
  * 雲端回應書籍資訊或進度時須回傳，讓本機採用。
  */
-export type Sender = (bookId: string, signal: AbortSignal) => Promise<Accepted | undefined>;
+export type Sender = (
+  bookId: string,
+  signal: AbortSignal,
+  change: Change,
+) => Promise<Accepted | undefined>;
 
 /** 重送也不會成功的錯誤；其餘都視為暫時的 */
 const PERMANENT: ReadonlySet<string> = new Set<ApiErrorCode>([
@@ -24,12 +28,14 @@ const PERMANENT: ReadonlySet<string> = new Set<ApiErrorCode>([
   'storage_full',
 ]);
 
-/** 書籍要先上傳，雲端才能接受它的進度 */
-const ORDER: Record<ChangeKind, number> = { delete: 0, book: 1, progress: 2 };
+/** 書籍要先上傳，雲端才能接受它的修改與進度；封面不影響閱讀，最後才下載 */
+const ORDER: Record<ChangeKind, number> = { delete: 0, book: 1, edit: 2, progress: 3, cover: 4 };
 const TIMEOUT: Record<ChangeKind, number> = {
   delete: 60_000,
   book: 30 * 60_000, // 上傳大檔案
+  edit: 5 * 60_000,
   progress: 30_000,
+  cover: 5 * 60_000,
 };
 const MAX_DELAY = 60 * 60_000;
 
@@ -62,7 +68,7 @@ export function createSync(options: {
   async function send(change: Change, sender: Sender) {
     let accepted: Accepted | undefined;
     try {
-      accepted = await sender(change.bookId, AbortSignal.timeout(TIMEOUT[change.kind]));
+      accepted = await sender(change.bookId, AbortSignal.timeout(TIMEOUT[change.kind]), change);
     } catch (error) {
       const code = error instanceof ApiFailure ? error.code : 'internal';
       if (code === 'offline' || code === 'unauthorized') throw error;
@@ -76,16 +82,17 @@ export function createSync(options: {
       return;
     }
     await storage.finishChange(change, accepted);
+    if (accepted?.book) options.onApplied?.(); // 可能是其他裝置較新的修改
     if (accepted?.progress) options.onProgress?.(accepted.progress);
   }
 
-  async function push() {
+  async function push(only?: ChangeKind) {
     /** 這一輪不再處理的書 */
     const waiting = new Set<string>();
     for (;;) {
-      const changes = (await storage.listChanges()).sort(
-        (a, b) => ORDER[a.kind] - ORDER[b.kind] || a.queuedAt - b.queuedAt,
-      );
+      const changes = (await storage.listChanges())
+        .filter((change) => !only || change.kind === only)
+        .sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.queuedAt - b.queuedAt);
       // 每送完一筆就重新讀取，才會包含剛加入的變更
       const next = changes.find((change) => {
         if (waiting.has(change.bookId)) return false;
@@ -123,6 +130,7 @@ export function createSync(options: {
     try {
       await push();
       await pull();
+      await push('cover'); // 剛得知的封面
       failures = 0;
     } catch (error) {
       const code = error instanceof ApiFailure ? error.code : 'internal';

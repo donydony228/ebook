@@ -5,7 +5,8 @@ import type { Book, BookContent, Progress } from '../shared/book';
 /** 一本書附帶的檔案：原檔、封面，以及內文圖片 */
 export type FileName = 'original' | 'cover' | `image:${string}`;
 
-export type ChangeKind = 'book' | 'progress' | 'delete';
+/** book：上傳整本；edit：修改書名、作者或封面；cover：下載其他裝置更換的封面 */
+export type ChangeKind = 'book' | 'edit' | 'progress' | 'delete' | 'cover';
 
 /**
  * 等待送出的變更。只記錄哪本書的什麼變了，送出時才讀取最新的值；
@@ -25,12 +26,18 @@ export interface Change {
   retryAt: number;
   /** 不會自動重試的錯誤 */
   error?: ApiErrorCode;
+  /** edit 才有：封面也換了。沒換時不可送出，這台的封面可能不是最新的 */
+  withCover?: boolean;
+  /** cover 才有：要下載的檔案 */
+  sha256?: string;
 }
 
 /** 雲端接受變更後回應的內容 */
 export interface Accepted {
   book?: RemoteBook;
   progress?: Progress;
+  /** 下載完成的封面 */
+  cover?: Blob;
 }
 
 interface Schema extends DBSchema {
@@ -65,6 +72,8 @@ export const MIGRATIONS: readonly Migration[] = [
       for (const id of ids) await tx.objectStore('queue').put(change(kind, id));
     }
   },
+  // 之前收到的書沒有記下封面，重新取得一次所有變更
+  (_db, tx) => tx.objectStore('sync').delete('cursor'),
 ];
 
 /** full：空間不足；outdated：其他分頁已升級資料庫，本頁需重新載入 */
@@ -240,6 +249,27 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       });
     },
 
+    /** 修改書籍資訊。書已刪除時不寫入，回傳是否已保存。 */
+    editBook(
+      bookId: string,
+      { cover, ...changes }: { title?: string; author?: string; cover?: Blob },
+    ): Promise<boolean> {
+      return write(['books', 'files', 'queue'], async (tx) => {
+        const known = await tx.objectStore('books').get(bookId);
+        if (!known) return false;
+        // 一定比已知的晚，時鐘較慢的裝置才改得動
+        const updatedAt = Math.max(Date.now(), known.updatedAt + 1);
+        await tx.objectStore('books').put({ ...known, ...changes, updatedAt });
+        const waiting = await tx.objectStore('queue').get(`edit:${bookId}`);
+        await enqueue(tx, 'edit', bookId, { withCover: !!cover || !!waiting?.withCover });
+        if (cover) {
+          await tx.objectStore('files').put({ bookId, name: 'cover', blob: cover });
+          await tx.objectStore('queue').delete(`cover:${bookId}`); // 不讓雲端的舊封面蓋回來
+        }
+        return true;
+      });
+    },
+
     async deleteBook(bookId: string) {
       await write([...BOOK_STORES, 'queue'], async (tx) => {
         await remove(tx, bookId);
@@ -257,14 +287,17 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
      * 已送達，改用雲端回應的內容：時鐘不準的裝置若保留自己的時間，會略過之後的雲端變更。
      * 送出期間又有新的變更時，兩者都保留本機的，之後再送。
      */
-    async finishChange({ key, version }: Change, { book, progress }: Accepted = {}) {
-      await write(['books', 'progress', 'queue'], async (tx) => {
+    async finishChange({ key, version, bookId }: Change, { book, progress, cover }: Accepted = {}) {
+      await write(['books', 'progress', 'files', 'queue'], async (tx) => {
         const now = await tx.objectStore('queue').get(key);
         if (now?.version !== version) return;
         await tx.objectStore('queue').delete(key);
         // 書若已刪除，佇列也已一併清除，不會走到這裡
-        if (book) await tx.objectStore('books').put(toBook(book));
+        // 上傳整本期間又修改了書籍資訊時，保留本機的
+        if (book && !(await tx.objectStore('queue').getKey(`edit:${book.id}`)))
+          await adopt(tx, book);
         if (progress) await tx.objectStore('progress').put(progress);
+        if (cover) await tx.objectStore('files').put({ bookId, name: 'cover', blob: cover });
       });
     },
 
@@ -305,10 +338,12 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
         const deleting = async (id: string) =>
           (await tx.objectStore('queue').getKey(`delete:${id}`)) !== undefined;
         for (const remote of books) {
-          const book = toBook(remote);
-          const local = await tx.objectStore('books').get(book.id);
-          if ((local && local.updatedAt >= book.updatedAt) || (await deleting(book.id))) continue;
-          await tx.objectStore('books').put(book);
+          const { id } = remote;
+          if (await deleting(id)) continue;
+          const local = await tx.objectStore('books').get(id);
+          if (!local || local.updatedAt < remote.updatedAt) await adopt(tx, remote);
+          else if (!(await tx.objectStore('files').getKey([id, 'cover'])))
+            await fetchCover(tx, remote);
         }
         for (const item of progress) {
           const local = await tx.objectStore('progress').get(item.bookId);
@@ -351,13 +386,28 @@ function change(kind: ChangeKind, bookId: string): Change {
 }
 
 /** 與資料同一筆交易寫入，兩者才會同時成功或失敗 */
-async function enqueue(tx: WriteTx, kind: ChangeKind, bookId: string) {
-  const next = change(kind, bookId);
+async function enqueue(
+  tx: WriteTx,
+  kind: ChangeKind,
+  bookId: string,
+  extra: Pick<Change, 'withCover' | 'sha256'> = {},
+) {
+  const next = { ...change(kind, bookId), ...extra };
   const old = await tx.objectStore('queue').get(next.key);
   // 沿用重試間隔，伺服器異常時才不會每翻一頁就重試
   await tx
     .objectStore('queue')
     .put(old && !old.error ? { ...next, attempts: old.attempts, retryAt: old.retryAt } : next);
+}
+
+/** 改用雲端的書籍資訊；封面另外下載 */
+async function adopt(tx: WriteTx, remote: RemoteBook) {
+  await tx.objectStore('books').put(toBook(remote));
+  await fetchCover(tx, remote);
+}
+
+async function fetchCover(tx: WriteTx, { id, coverSha256: sha256 }: RemoteBook) {
+  if (sha256) await enqueue(tx, 'cover', id, { sha256 });
 }
 
 /** 移除這本書的所有資料，以及不再需要送出的變更 */
@@ -366,8 +416,8 @@ async function remove(tx: WriteTx, bookId: string) {
   await tx.objectStore('progress').delete(bookId);
   await tx.objectStore('content').delete(bookId);
   await tx.objectStore('files').delete(filesOf(bookId));
-  await tx.objectStore('queue').delete(`book:${bookId}`);
-  await tx.objectStore('queue').delete(`progress:${bookId}`);
+  for (const kind of ['book', 'edit', 'progress', 'cover'] satisfies ChangeKind[])
+    await tx.objectStore('queue').delete(`${kind}:${bookId}`);
 }
 
 function begin(db: IDBPDatabase<Schema>, stores: StoreName[]) {

@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T10:02:12.228Z",
+  "updatedAt": "2026-12-30T10:07:25.167Z",
   "broken": [],
   "counts": {
-    "backlog": 13,
+    "backlog": 12,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 32
+    "done": 33
   },
   "implementing": [],
   "verify": [],
@@ -655,6 +655,34 @@
       "contentPreview": "【目標與範圍】把本機閱讀位置合併後送出，開書或回到 app 時取得較新的位置。\n\n【非目標】不做多裝置即時同步，不保留進度歷史。\n\n【驗收標準】換裝置後回到同一段落；以最後閱讀時間決定勝負；閱讀途中不會突然跳頁，而是提示是否前往較新的位置；翻頁不會每次都發出請求。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線衝突與裝置時間偏差。\n\n【具體風險】網路存取：裝置時間不準時，舊進度可能覆蓋新進度。"
     },
     {
+      "id": "TASK-023",
+      "title": "前端：書籍資料與刪除同步",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "書籍資料與刪除同步",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。書名、作者、封面與刪除可跨裝置同步；畫面由 TASK-029、030 提供。",
+      "claimedAt": "2026-12-30T10:03:17.186Z",
+      "risk": "medium",
+      "track": "integration",
+      "dependsOn": [
+        "TASK-020"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】把書名、作者、封面與刪除變更加入佇列，並套用其他裝置的變更。\n\n【非目標】不做編輯與刪除的畫面（見 TASK-029、TASK-030）。\n\n【驗收標準】任一裝置的修改會反映到另一台；離線刪除於連線後生效；已刪除的書不會因舊裝置上線而復活。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線編輯與刪除衝突。\n\n【具體風險】檔案處理：錯誤套用刪除標記，會移除裝置上仍需要的書。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -962,32 +990,6 @@
   ],
   "backlog": [
     {
-      "id": "TASK-023",
-      "title": "前端：書籍資料與刪除同步",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "書籍資料與刪除同步",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。改書名、作者或封面用 PATCH，不可重送 PUT。 佇列的 book 種類只代表上傳整本，修改書籍資訊要另加種類。",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "integration",
-      "dependsOn": [
-        "TASK-020"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】把書名、作者、封面與刪除變更加入佇列，並套用其他裝置的變更。\n\n【非目標】不做編輯與刪除的畫面（見 TASK-029、TASK-030）。\n\n【驗收標準】任一裝置的修改會反映到另一台；離線刪除於連線後生效；已刪除的書不會因舊裝置上線而復活。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線編輯與刪除衝突。\n\n【具體風險】檔案處理：錯誤套用刪除標記，會移除裝置上仍需要的書。"
-    },
-    {
       "id": "TASK-024",
       "title": "同步狀態顯示",
       "stage": "backlog",
@@ -1054,7 +1056,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "TASK-021 交接：尚未下載的書在裝置上沒有封面，applyChanges() 捨棄了 coverSha256；要顯示封面須保存它，或由 GET /api/books/:id/files 取得。下載流程在 main.ts 的 download()。",
+      "progressNote": "TASK-021、023 交接：封面已會自動下載到裝置，包含尚未下載整本的書，用 storage.getFile(id, 'cover') 讀取；封面下載完成目前不會觸發 onApplied，書架須自行更新。下載流程在 main.ts 的 download()。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",
@@ -1143,7 +1145,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "TASK-023 交接：呼叫 storage.editBook() 後再觸發同步。伺服器要求書名 1 到 500 字、作者最多 500 字，表單須先擋下，否則該筆修改會停止重試。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",
@@ -1170,7 +1172,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "TASK-023 交接：呼叫 storage.deleteBook() 後再觸發同步；待同步的刪除在 listChanges() 的 delete 種類。",
       "claimedAt": "",
       "risk": "medium",
       "track": "frontend",

@@ -266,3 +266,22 @@ test('進度的時間一定比已知的晚；送達後採用雲端回應的進�
   await s.finishChange(sent, { progress: cloud });
   expect(await s.getProgress('a')).toEqual(cloud);
 });
+
+test('下載封面期間又換了封面，不會被舊的蓋掉；已刪除的書不能修改', async () => {
+  const s = createStorage(freshName());
+  expect(await s.editBook('a', { title: 'x' })).toBe(false);
+  await s.applyChanges({
+    books: [{ ...remote('a', 5), coverSha256: 'f'.repeat(64) }],
+    progress: [],
+    deleted: [],
+    cursor: 1,
+  });
+  const [fetching] = await s.listChanges();
+  expect(fetching).toMatchObject({ key: 'cover:a', sha256: 'f'.repeat(64) });
+  await s.editBook('a', { cover: new Blob(['自選']) });
+  if (fetching) await s.finishChange(fetching, { cover: new Blob(['雲端']) });
+  expect(await (await s.getFile('a', 'cover'))?.text()).toBe('自選');
+  expect((await s.listChanges()).map((c) => c.key)).toEqual(['edit:a']);
+  await s.deleteBook('a');
+  expect((await s.listChanges()).map((c) => c.key)).toEqual(['delete:a']);
+});

@@ -2,17 +2,19 @@
   "id": "TASK-023",
   "title": "前端：書籍資料與刪除同步",
   "content": "【目標與範圍】把書名、作者、封面與刪除變更加入佇列，並套用其他裝置的變更。\n\n【非目標】不做編輯與刪除的畫面（見 TASK-029、TASK-030）。\n\n【驗收標準】任一裝置的修改會反映到另一台；離線刪除於連線後生效；已刪除的書不會因舊裝置上線而復活。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線編輯與刪除衝突。\n\n【具體風險】檔案處理：錯誤套用刪除標記，會移除裝置上仍需要的書。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。改書名、作者或封面用 PATCH，不可重送 PUT。 佇列的 book 種類只代表上傳整本，修改書籍資訊要另加種類。",
-  "claimedAt": "",
+  "progressNote": "完成。書名、作者、封面與刪除可跨裝置同步；畫面由 TASK-029、030 提供。",
+  "claimedAt": "2026-12-30T10:03:17.186Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T09:58:14.143Z",
+  "updatedAt": "2026-12-30T10:07:25.161Z",
   "epic": "雲端同步",
   "userStory": "書籍資料與刪除同步",
   "track": "integration",
@@ -34,8 +36,8 @@
     "ui": false,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -49,9 +51,18 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npx vitest run：312 項通過；typecheck、lint、build 通過",
+      "WebKit：同步測試通過",
+      "對真正的 Worker 測試兩台裝置：雙向修改、離線各自修改、時鐘慢一小時、離線刪除、已刪除的書不復活、不影響其他書",
+      "兩個瀏覽器實測（電腦 Chrome、手機尺寸 WebKit，真實 HTTP）：修改與封面雙向一致，離線刪除於連線後生效，正在閱讀的書被刪除時回到書庫並提示",
+      "變異測試 12 項抓到 10 項；其餘一項為多餘程式已移除，一項已補測試"
+    ],
+    "findings": [
+      "修正：為封面增加的第二次送出會重送正在變動的進度，改為只處理封面",
+      "以 Playwright 攔截請求時 WebKit 會遺失檔案內容，真實 HTTP 正常"
+    ],
+    "residual": "未在 iPhone 實機測試。同一本書兩台同時修改不同欄位時，以整筆較晚的為準，較早的修改會消失。"
   },
   "comments": []
 }

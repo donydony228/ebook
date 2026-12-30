@@ -39,8 +39,8 @@
 | `src/toc.ts` | 目錄面板與目前章節的判斷 | 規則見同一份畫面規格 |
 | `src/appearance.ts` | 閱讀外觀面板，以及本機設定的讀取、套用與保存 | 主題另由 `index.html` 內嵌程式提早套用 |
 | `src/progress.ts` | 全書百分比與閱讀位置的寫入順序 | 百分比只依字數計算，各裝置一致 |
-| `src/sync.ts` | 送出佇列、重試與拉取雲端變更 | 目前送出書籍與進度；刪除由 TASK-023 加入 `senders` |
-| `src/transfer.ts` | 上傳與下載整本書、送出進度 | 整合測試使用 `dev/test-server.ts` |
+| `src/sync.ts` | 送出佇列、重試與拉取雲端變更 | 各種變更的送出函式在 `src/transfer.ts` |
+| `src/transfer.ts` | 上傳與下載整本書，送出修改、刪除與進度 | 整合測試使用 `dev/test-server.ts` |
 | `src/storage.ts` | 裝置端書庫（IndexedDB）與變更佇列 | 改結構時在 `MIGRATIONS` 後面新增一項，不改既有項目 |
 | `worker/` | API | 入口 `worker/index.ts`；有獨立的 tsconfig，不能使用 DOM |
 | `.github/workflows/deploy.yml`、`.github/smoke.sh` | 自動檢查、部署與部署後檢查 | |

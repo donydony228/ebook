@@ -1,6 +1,7 @@
 import type {
   FileEntry,
   FilesResponse,
+  PatchBookRequest,
   PutBookRequest,
   PutProgressRequest,
   RemoteBook,
@@ -61,6 +62,49 @@ export const bookUploader =
     }
   };
 
+/** 送出書名、作者與更換的封面。不可重送整本：這台的檔案清單可能較舊 */
+export const editSender =
+  (storage: Pick<Storage, 'getParts'>): Sender =>
+  async (bookId, signal, { withCover }) => {
+    const { book, files } = await storage.getParts(bookId);
+    if (!book) return undefined;
+    const { title, author, updatedAt } = book;
+    const blob = withCover && files.find((file) => file.name === 'cover')?.blob;
+    const cover = blob && { size: blob.size, sha256: await sha256(blob) };
+    const body = JSON.stringify({
+      updatedAt,
+      title,
+      author,
+      ...(cover && { cover }),
+    } satisfies PatchBookRequest);
+    const patch = async () => {
+      const res = await api(`/api/books/${bookId}`, { method: 'PATCH', body, signal });
+      return { book: (await res.json()) as RemoteBook };
+    };
+    try {
+      return await patch();
+    } catch (error) {
+      if (!cover || !(error instanceof ApiFailure) || error.code !== 'incomplete') throw error;
+      const path = `/api/books/${bookId}/files/${cover.sha256}` as const;
+      await api(path, { method: 'PUT', body: blob, signal });
+      return await patch();
+    }
+  };
+
+export const deleteSender: Sender = async (bookId, signal) => {
+  await api(`/api/books/${bookId}`, { method: 'DELETE', signal });
+  return undefined;
+};
+
+/** 下載其他裝置更換的封面；已經是同一張時不下載 */
+export const coverFetcher =
+  (storage: Pick<Storage, 'getFile'>): Sender =>
+  async (bookId, signal, { sha256: hash }) => {
+    const old = await storage.getFile(bookId, 'cover');
+    if (!hash || (old && (await sha256(old)) === hash)) return undefined;
+    return { cover: await downloadFile(bookId, hash, { signal }) };
+  };
+
 /** 送出最新的閱讀進度；雲端回應較新的一方，可能是其他裝置的 */
 export const progressSender =
   (storage: Pick<Storage, 'getProgress'>): Sender =>
@@ -107,7 +151,7 @@ export async function downloadBook(
         advance(size);
         continue;
       }
-      const blob = await downloadFile(bookId, file, init, advance);
+      const blob = await downloadFile(bookId, file.sha256, init, advance);
       if (name === 'content') content = JSON.parse(await blob.text());
       else if (!(await storage.saveFile(bookId, name, blob))) throw new ApiFailure('deleted');
     }
@@ -124,9 +168,9 @@ export async function downloadBook(
 
 async function downloadFile(
   bookId: string,
-  { sha256: hash, size }: FileEntry,
+  hash: string,
   init: RequestInit,
-  advance: (bytes: number) => void,
+  advance?: (bytes: number) => void,
 ): Promise<Blob> {
   const res = await api(`/api/books/${bookId}/files/${hash}`, init);
   const chunks: Uint8Array<ArrayBuffer>[] = [];
@@ -134,13 +178,13 @@ async function downloadFile(
     const reader = res.body?.getReader();
     for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
       chunks.push(part.value);
-      advance(part.value.length);
+      advance?.(part.value.length);
     }
   } catch (error) {
     if (init.signal?.aborted) throw error;
     throw new ApiFailure('offline');
   }
   const blob = new Blob(chunks);
-  if (blob.size !== size || (await sha256(blob)) !== hash) throw new ApiFailure('hash_mismatch');
+  if ((await sha256(blob)) !== hash) throw new ApiFailure('hash_mismatch');
   return blob;
 }

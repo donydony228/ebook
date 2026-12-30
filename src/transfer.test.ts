@@ -3,8 +3,16 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { ORIGIN, type Server, startServer } from '../dev/test-server';
 import type { ChangesResponse, RemoteBook } from '../shared/api';
 import type { Book, BookContent } from '../shared/book';
-import { createStorage } from './storage';
-import { bookUploader, downloadBook, progressSender } from './transfer';
+import { type Change, createStorage } from './storage';
+import { createSync } from './sync';
+import {
+  bookUploader,
+  coverFetcher,
+  deleteSender,
+  downloadBook,
+  editSender,
+  progressSender,
+} from './transfer';
 
 vi.mock('./unlock', () => ({ requestUnlock: async () => false }));
 
@@ -75,7 +83,7 @@ async function uploaded() {
   const book = newBook();
   const computer = device();
   await computer.saveBook(book, content, FILES);
-  await bookUploader(computer)(book.id, signal());
+  await bookUploader(computer)(book.id, signal(), {} as Change);
   const phone = device();
   const page = (await (await fetch('/api/changes?since=0')).json()) as ChangesResponse;
   await phone.applyChanges(page);
@@ -98,7 +106,7 @@ test('上傳後，另一台裝置下載到相同的內容與檔案', async () =>
   expect(progress).toEqual([...progress].sort((a, b) => a - b));
   expect(progress.at(-1)).toBe(1);
   // 下載不算本機的變更，不會再傳回雲端
-  expect(await phone.listChanges()).toEqual([]);
+  expect((await phone.listChanges()).filter((c) => c.kind !== 'cover')).toEqual([]);
 });
 
 test('上傳中斷時雲端看不到書；重試只傳缺少的檔案', async () => {
@@ -110,7 +118,7 @@ test('上傳中斷時雲端看不到書；重試只傳缺少的檔案', async ()
     if (request.includes('/files/') && ++count === 3) throw new TypeError('斷線');
     return next();
   };
-  await expect(bookUploader(computer)(book.id, signal())).rejects.toMatchObject({
+  await expect(bookUploader(computer)(book.id, signal(), {} as Change)).rejects.toMatchObject({
     code: 'offline',
   });
   expect(uploads()).toHaveLength(2);
@@ -119,12 +127,12 @@ test('上傳中斷時雲端看不到書；重試只傳缺少的檔案', async ()
 
   intercept = (_, next) => next();
   sent = [];
-  const remote = await bookUploader(computer)(book.id, signal());
+  const remote = await bookUploader(computer)(book.id, signal(), {} as Change);
   expect(remote?.book).toMatchObject({ ...book, totalBytes: expect.any(Number) });
   expect(uploads()).toHaveLength(2); // 共 4 種內容，已傳過 2 種
   // 已完成後再送一次，不會重傳
   sent = [];
-  expect(await bookUploader(computer)(book.id, signal())).toEqual(remote);
+  expect(await bookUploader(computer)(book.id, signal(), {} as Change)).toEqual(remote);
   expect(sent).toHaveLength(1);
 });
 
@@ -132,7 +140,8 @@ test('回傳伺服器認可的時間，供時鐘過快的裝置採用', async ()
   const book = { ...newBook(), updatedAt: Date.now() + 1e9 };
   const computer = device();
   await computer.saveBook(book, content, FILES);
-  const remote = (await bookUploader(computer)(book.id, signal()))?.book as RemoteBook;
+  const remote = (await bookUploader(computer)(book.id, signal(), {} as Change))
+    ?.book as RemoteBook;
   expect(remote.updatedAt).toBeLessThanOrEqual(Date.now());
 });
 
@@ -140,10 +149,10 @@ test('空的圖片不上傳；沒有內容或已刪除的書不送出請求', as
   const book = newBook();
   const computer = device();
   await computer.saveBook(book, content, { ...FILES, 'image:2': new Blob([]) });
-  expect(await bookUploader(computer)(book.id, signal())).toBeDefined();
+  expect(await bookUploader(computer)(book.id, signal(), {} as Change)).toBeDefined();
   const { phone, book: other } = await uploaded();
-  expect(await bookUploader(phone)(other.id, signal())).toBeUndefined();
-  expect(await bookUploader(phone)(crypto.randomUUID(), signal())).toBeUndefined();
+  expect(await bookUploader(phone)(other.id, signal(), {} as Change)).toBeUndefined();
+  expect(await bookUploader(phone)(crypto.randomUUID(), signal(), {} as Change)).toBeUndefined();
   expect(sent).toEqual([]);
 });
 
@@ -237,12 +246,12 @@ test('進度以最後閱讀的裝置為準，時鐘不準也能接續', async ()
   /** 如同步流程送出，並採用回應 */
   const send = async (device: typeof phone) => {
     const change = (await device.listChanges()).find((c) => c.kind === 'progress');
-    const accepted = await progressSender(device)(book.id, signal());
+    const accepted = await progressSender(device)(book.id, signal(), {} as Change);
     if (change) await device.finishChange(change, accepted);
     return accepted?.progress;
   };
   const now = Date.now();
-  expect(await progressSender(phone)(book.id, signal())).toBeUndefined(); // 還沒讀過
+  expect(await progressSender(phone)(book.id, signal(), {} as Change)).toBeUndefined(); // 還沒讀過
   await turn(computer, 1, now - 60_000);
   // 手機較早讀過，現在才連線：回應電腦較新的位置，手機改用它
   expect(await turn(phone, 2, now - 120_000)).toMatchObject({ position: position(1) });
@@ -255,4 +264,145 @@ test('進度以最後閱讀的裝置為準，時鐘不準也能接續', async ()
   expect((await computer.getProgress(book.id))?.readAt).toBe(fast?.readAt);
   await new Promise((r) => setTimeout(r, 5));
   expect(await turn(phone, 5, Date.now())).toMatchObject({ position: position(5) });
+});
+
+// ---- 兩台裝置完整同步 ----
+
+/** 在 node 執行完整的同步流程，只補上缺少的瀏覽器功能 */
+function online(storage: ReturnType<typeof device>) {
+  vi.stubGlobal('addEventListener', () => {});
+  vi.stubGlobal('document', { addEventListener: () => {} });
+  vi.stubGlobal('navigator', { locks: { request: (_: string, run: () => unknown) => run() } });
+  const sync = createSync({
+    storage,
+    senders: {
+      delete: deleteSender,
+      book: bookUploader(storage),
+      edit: editSender(storage),
+      progress: progressSender(storage),
+      cover: coverFetcher(storage),
+    },
+  });
+  return sync.run;
+}
+async function pair() {
+  const book = newBook();
+  const [a, b] = [device(), device()];
+  const [syncA, syncB] = [online(a), online(b)];
+  await a.saveBook(book, content, FILES);
+  await syncA();
+  await syncB();
+  const find = async (s: typeof a) =>
+    (await s.listBooks()).find((x) => x.book.id === book.id)?.book;
+  const cover = async (s: typeof a) => (await s.getFile(book.id, 'cover'))?.text();
+  expect(await find(b)).toEqual(book);
+  expect(await cover(b)).toBe('封面'); // 還沒下載整本，也先有封面
+  for (const s of [a, b]) expect(await s.listChanges()).toEqual([]);
+  sent = [];
+  return { id: book.id, a, b, syncA, syncB, find, cover };
+}
+
+test('修改書名、作者與封面會反映到另一台，沒換的不重傳', async () => {
+  const { id, a, b, syncA, syncB, find, cover } = await pair();
+  await a.editBook(id, { title: '新書名' });
+  await syncA();
+  expect(sent.filter((r) => !r.startsWith('GET /api/changes'))).toEqual([`PATCH /api/books/${id}`]);
+  await syncB();
+  expect(await find(b)).toMatchObject({ title: '新書名', author: '曹雪芹' });
+
+  await b.editBook(id, { author: '新作者', cover: new Blob(['新封面']) });
+  await b.editBook(id, { title: '再改' }); // 還沒送出又改，封面仍要送
+  await syncB();
+  await syncA();
+  expect(await find(a)).toMatchObject({ title: '再改', author: '新作者' });
+  expect(await cover(a)).toBe('新封面');
+  expect(await find(a)).toEqual(await find(b));
+
+  // 這台封面還是舊的時，改書名不會把舊封面送回去
+  await a.saveFile(id, 'cover', new Blob(['舊']));
+  await a.editBook(id, { title: '第三次' });
+  await syncA();
+  await syncB();
+  expect(await cover(b)).toBe('新封面');
+  for (const s of [a, b]) expect(await s.listChanges()).toEqual([]);
+});
+
+test('離線各自修改時以較晚的為準，兩台結果相同', async () => {
+  const { id, a, b, syncA, syncB, find, cover } = await pair();
+  await a.editBook(id, { title: '較早', cover: new Blob(['較早']) });
+  await new Promise((r) => setTimeout(r, 5));
+  await b.editBook(id, { title: '較晚', cover: new Blob(['較晚']) });
+  await syncB();
+  await syncA(); // 較早的修改較晚才送達
+  await syncB();
+  for (const s of [a, b]) {
+    expect(await find(s)).toMatchObject({ title: '較晚' });
+    expect(await cover(s)).toBe('較晚');
+    expect(await s.listChanges()).toEqual([]);
+  }
+});
+
+test('時鐘慢一小時的裝置，看過修改後仍能再改', async () => {
+  const { id, a, b, syncA, syncB, find } = await pair();
+  await a.editBook(id, { title: '一' });
+  await syncA();
+  await syncB();
+  const real = Date.now();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(real - 3_600_000);
+  await b.editBook(id, { title: '二' });
+  clock.mockRestore();
+  await syncB();
+  await syncA();
+  expect(await find(a)).toMatchObject({ title: '二' });
+});
+
+test('離線刪除於連線後生效；舊裝置的修改、進度與重新上傳都不會讓書復活', async () => {
+  const { id, a, b, syncA, syncB, find } = await pair();
+  const other = newBook();
+  await b.saveBook(other, content, FILES);
+  await syncB();
+  await syncA();
+
+  await a.deleteBook(id);
+  expect(await find(a)).toBeUndefined();
+  intercept = async () => {
+    throw new TypeError('離線');
+  };
+  await syncA();
+  expect((await a.listChanges()).map((c) => c.kind)).toEqual(['delete']);
+
+  // 另一台離線期間繼續使用這本書
+  await b.editBook(id, { title: '還在改' });
+  await b.saveProgress({ bookId: id, position: { kind: 'page', page: 1 }, fraction: 0, readAt: 1 });
+  intercept = (_, next) => next();
+  await syncA();
+  await syncB();
+  await b.saveBook(newBook(), content, {});
+  for (const s of [a, b]) {
+    expect(await find(s)).toBeUndefined();
+    expect((await s.getParts(id)).files).toEqual([]);
+    expect((await s.listBooks()).map((x) => x.book.id)).toContain(other.id); // 不影響其他書
+  }
+  expect((await a.listChanges()).length).toBe(0);
+  await syncA();
+  expect(await find(a)).toBeUndefined();
+});
+
+test('上傳整本的期間修改書名，不會被上傳的回應蓋掉', async () => {
+  const book = newBook();
+  const a = device();
+  await a.saveBook(book, content, FILES);
+  intercept = async (request, next) => {
+    if (request.includes('/files/')) {
+      intercept = (_, n) => n();
+      await a.editBook(book.id, { title: '上傳中改的' });
+    }
+    return next();
+  };
+  await online(a)();
+  const local = (await a.listBooks()).find((b) => b.book.id === book.id);
+  expect(local?.book.title).toBe('上傳中改的');
+  expect(await a.listChanges()).toEqual([]);
+  const page = (await (await fetch('/api/changes?since=0')).json()) as ChangesResponse;
+  expect(page.books.find((b) => b.id === book.id)?.title).toBe('上傳中改的');
 });

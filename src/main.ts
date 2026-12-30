@@ -8,7 +8,14 @@ import { latestWriter, remoteProgress } from './progress';
 import { reader } from './reader';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
-import { bookUploader, downloadBook, progressSender } from './transfer';
+import {
+  bookUploader,
+  coverFetcher,
+  deleteSender,
+  downloadBook,
+  editSender,
+  progressSender,
+} from './transfer';
 import { button, emptyState, h, progressBar, toast } from './ui';
 import './library.css';
 import type { Book, Progress } from '../shared/book';
@@ -22,12 +29,23 @@ const storage = createStorage();
 const main = h('div', { className: 'library__main' });
 const sync = createSync({
   storage,
-  senders: { book: bookUploader(storage), progress: progressSender(storage) },
-  onApplied: showBooks,
+  senders: {
+    delete: deleteSender,
+    book: bookUploader(storage),
+    edit: editSender(storage),
+    progress: progressSender(storage),
+    cover: coverFetcher(storage),
+  },
+  onApplied: () => {
+    showBooks();
+    closeDeleted?.();
+  },
   onProgress: (progress) => receive?.(progress),
 });
 /** 正在閱讀時，處理雲端送來的進度 */
 let receive: ((progress: Progress) => void) | undefined;
+/** 正在閱讀的書已在其他裝置刪除時，回到書庫 */
+let closeDeleted: (() => Promise<void>) | undefined;
 /** 翻頁時不必每次都送出，每 30 秒合併成一次；離開 app 或關閉書時會立即送出 */
 let soon: ReturnType<typeof setTimeout> | undefined;
 function syncSoon() {
@@ -167,6 +185,13 @@ async function openBook(book: Book) {
       },
     });
   };
+  closeDeleted = async () => {
+    const books = await storage.listBooks().catch(() => undefined);
+    if (!closeDeleted || !books || books.some((b) => b.book.id === book.id)) return;
+    closeDeleted = undefined; // 只返回一次
+    history.back();
+    toast('這本書已在其他裝置刪除。');
+  };
   const onResume = async () => {
     if (document.visibilityState !== 'visible') return;
     const known = await storage.getProgress(book.id).catch(() => undefined);
@@ -180,6 +205,7 @@ async function openBook(book: Book) {
     () => {
       view.destroy();
       receive = undefined;
+      closeDeleted = undefined;
       document.removeEventListener('visibilitychange', onResume);
       syncNow();
       library.hidden = false;
