@@ -2,17 +2,19 @@
   "id": "TASK-038",
   "title": "閱讀主題：亮色、暗色與護眼",
   "content": "【目標與範圍】以 S3 的語意 token 提供三種主題，並套用到書庫與閱讀器。\n\n【非目標】不提供自訂顏色，不反轉 PDF 原頁或圖片顏色。\n\n【驗收標準】切換時立即生效；啟動時不閃白；三種主題的文字對比皆達 WCAG AA。\n\n【驗證方法】三種主題的主要畫面截圖與對比檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只變更樣式。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-039 加入跟隨系統時，index.html 的內嵌程式也要能判斷系統主題，否則啟動會閃白。",
+  "claimedAt": "2026-12-30T07:58:29.153Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.847Z",
+  "updatedAt": "2026-12-30T07:59:58.306Z",
   "epic": "閱讀外觀設定",
   "userStory": "閱讀主題",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
+    "commands": [
+      "npm test：187 項通過，含三種主題的 WCAG AA 對比檢查；新增主題切換與提早套用測試",
+      "WebKit 執行 reader 與 ui 測試：45 項通過",
+      "npm run lint、typecheck、build：通過",
+      "正式 build，主程式刻意延後 1.5 秒：三種主題在 WebKit 與 Chrome 都已是正確底色；截圖 mockups/themes-手機.png、themes-電腦.png"
+    ],
     "findings": [],
-    "residual": ""
+    "residual": "切換主題目前只能從閱讀器的外觀面板進入。未在實體 iPhone 檢查啟動畫面與狀態列；從主畫面啟動時的底色由 TASK-042 處理。"
   },
   "comments": []
 }

@@ -1,18 +1,21 @@
 import { button, h, openSheet, segmented, slider } from './ui';
 
+/** index.html 也會讀取，改名時須一併修改 */
 const KEY = 'appearance';
+const THEME = { light: '亮色', sepia: '護眼', dark: '暗色' };
 const SIZE = { min: 16, max: 30 };
 const LEADING = { tight: '1.5', normal: '1.7', loose: '2' };
 const MARGIN = { narrow: '16px', normal: '28px', wide: '40px' };
 
 export interface Appearance {
+  theme: keyof typeof THEME;
   size: number;
   leading: keyof typeof LEADING;
   margin: keyof typeof MARGIN;
 }
 
-/** 與 tokens.css 的內文預設相同 */
-const DEFAULTS: Appearance = { size: 20, leading: 'normal', margin: 'normal' };
+/** 與 tokens.css 的預設相同 */
+const DEFAULTS: Appearance = { theme: 'light', size: 20, leading: 'normal', margin: 'normal' };
 
 /** 讀取這台裝置的設定；缺少或無效的項目各自退回預設 */
 export function loadAppearance(): Appearance {
@@ -22,10 +25,11 @@ export function loadAppearance(): Appearance {
   } catch {
     // 內容損壞，或瀏覽器不允許存取
   }
-  const { size, leading, margin } = saved;
+  const { theme, size, leading, margin } = saved;
   const known = <T extends object>(table: T, key: unknown): key is keyof T =>
     typeof key === 'string' && Object.hasOwn(table, key);
   return {
+    theme: known(THEME, theme) ? theme : DEFAULTS.theme,
     size:
       Number.isInteger(size) && Number(size) >= SIZE.min && Number(size) <= SIZE.max
         ? Number(size)
@@ -35,8 +39,9 @@ export function loadAppearance(): Appearance {
   };
 }
 
-export function applyAppearance({ size, leading, margin }: Appearance) {
-  const { style } = document.documentElement;
+export function applyAppearance({ theme, size, leading, margin }: Appearance) {
+  const { style, dataset } = document.documentElement;
+  dataset.theme = theme;
   style.setProperty('--reading-size', `${size}px`);
   style.setProperty('--reading-leading', LEADING[leading]);
   style.setProperty('--reading-margin', MARGIN[margin]);
@@ -60,6 +65,16 @@ export function openAppearance(onChange: () => void): () => void {
 
   function render() {
     controls.replaceChildren(
+      segmented({
+        label: '主題',
+        value: current.theme,
+        options: (['light', 'sepia', 'dark'] as const).map((theme) => ({
+          value: theme,
+          label: THEME[theme],
+          theme,
+        })),
+        onChange: (theme) => update({ theme }),
+      }),
       slider({
         label: '字級',
         ...SIZE,

@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T07:30:34.137Z",
+  "updatedAt": "2026-12-30T07:59:58.359Z",
   "broken": [],
   "counts": {
-    "backlog": 24,
+    "backlog": 23,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
-    "done": 20
+    "done": 21
   },
   "implementing": [],
   "verify": [
@@ -627,6 +627,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立閱讀器內的外觀面板與共用設定儲存，提供字級、行距與邊距調整並即時預覽。\n\n【非目標】不做每本書獨立設定，設定不跨裝置同步。\n\n【驗收標準】調整後停在同一段落；重新開啟後保留設定；最大字級不破版；可一鍵恢復預設；原頁模式停用不適用的選項。\n\n【驗證方法】設定儲存測試、最小與最大組合截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只保存本機偏好。"
+    },
+    {
+      "id": "TASK-038",
+      "title": "閱讀主題：亮色、暗色與護眼",
+      "stage": "done",
+      "epic": "閱讀外觀設定",
+      "userStory": "閱讀主題",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-039 加入跟隨系統時，index.html 的內嵌程式也要能判斷系統主題，否則啟動會閃白。",
+      "claimedAt": "2026-12-30T07:58:29.153Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-037"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】以 S3 的語意 token 提供三種主題，並套用到書庫與閱讀器。\n\n【非目標】不提供自訂顏色，不反轉 PDF 原頁或圖片顏色。\n\n【驗收標準】切換時立即生效；啟動時不閃白；三種主題的文字對比皆達 WCAG AA。\n\n【驗證方法】三種主題的主要畫面截圖與對比檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只變更樣式。"
     }
   ],
   "backlog": [
@@ -1079,32 +1107,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
-    },
-    {
-      "id": "TASK-038",
-      "title": "閱讀主題：亮色、暗色與護眼",
-      "stage": "backlog",
-      "epic": "閱讀外觀設定",
-      "userStory": "閱讀主題",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-037"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】以 S3 的語意 token 提供三種主題，並套用到書庫與閱讀器。\n\n【非目標】不提供自訂顏色，不反轉 PDF 原頁或圖片顏色。\n\n【驗收標準】切換時立即生效；啟動時不閃白；三種主題的文字對比皆達 WCAG AA。\n\n【驗證方法】三種主題的主要畫面截圖與對比檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只變更樣式。"
     },
     {
       "id": "TASK-039",

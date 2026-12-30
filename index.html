@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>電子書</title>
+    <!-- 主程式載入前先套用主題，啟動時才不會閃白。鍵與格式見 src/appearance.ts -->
+    <script>
+      try {
+        document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('appearance')).theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <main id="app"></main>

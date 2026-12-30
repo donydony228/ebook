@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import indexHtml from '../index.html?raw';
 import type { Block, Book, BookContent } from '../shared/book';
 import { applyAppearance, loadAppearance } from './appearance';
 import { reader, type TextPosition } from './reader';
@@ -79,6 +80,7 @@ afterEach(() => {
   view?.destroy();
   localStorage.clear();
   document.documentElement.removeAttribute('style');
+  delete document.documentElement.dataset.theme;
   for (const el of document.querySelectorAll('.toast')) el.remove();
   document.body.replaceChildren();
 });
@@ -814,7 +816,12 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(visibleText()).toContain(text);
   expect(r.position()).toEqual(start);
   expect(onMove).not.toHaveBeenCalled();
-  expect(loadAppearance()).toEqual({ size: 30, leading: 'loose', margin: 'wide' });
+  expect(loadAppearance()).toEqual({
+    theme: 'light',
+    size: 30,
+    leading: 'loose',
+    margin: 'wide',
+  });
 
   choose('恢復預設');
   await frame();
@@ -824,7 +831,7 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(sheet()?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe('20');
   expect(
     [...document.querySelectorAll('dialog[open] label:has(:checked)')].map((l) => l.textContent),
-  ).toEqual(['適中', '適中']);
+  ).toEqual(['亮色', '適中', '適中']);
 
   await userEvent.keyboard('{Escape}');
   expect(sheet()).toBeNull();
@@ -834,8 +841,8 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
 });
 
 test('保存的外觀內容損壞時，只有無效的項目退回預設', () => {
-  const defaults = { size: 20, leading: 'normal', margin: 'normal' };
-  for (const bad of ['{', 'null', '3', '{"size":99,"leading":"toString","margin":1}']) {
+  const defaults = { theme: 'light', size: 20, leading: 'normal', margin: 'normal' };
+  for (const bad of ['{', 'null', '3', '{"theme":"x","size":99,"leading":"toString","margin":1}']) {
     localStorage.setItem('appearance', bad);
     expect(loadAppearance()).toEqual(defaults);
   }
@@ -851,7 +858,7 @@ test.each([
   '%i×%i、字級 %i：內文與多層清單不被裁切',
   async (width, height, size, leading, margin) => {
     await page.viewport(width, height);
-    applyAppearance({ size, leading, margin });
+    applyAppearance({ theme: 'light', size, leading, margin });
     const blocks: Block[] = [
       ...MIXED,
       { type: 'listItem', marker: '•', depth: 9, spans: [{ text: long(2) }] },
@@ -869,3 +876,35 @@ test.each([
     expect(Number.parseFloat(paddingLeft)).toBeLessThan(width / 2);
   },
 );
+
+test('切換主題立即生效並保存；主程式載入前就能套用', async () => {
+  const root = document.documentElement;
+  const background = () => getComputedStyle(root).backgroundColor;
+  await open(contentOf([p('甲')]));
+  const light = background();
+  button('閱讀外觀').click();
+  const seen = new Set([light]);
+  for (const name of ['護眼', '暗色']) {
+    choose(name);
+    seen.add(background());
+  }
+  expect(seen.size).toBe(3);
+  const dark = background();
+
+  // 重新啟動：只執行 index.html 的內嵌程式
+  const early = indexHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1] as string;
+  const boot = () => {
+    delete root.dataset.theme;
+    const script = document.createElement('script');
+    script.textContent = early;
+    document.body.append(script);
+  };
+  boot();
+  expect(background()).toBe(dark);
+  for (const saved of [undefined, '{', '{"size":20}']) {
+    localStorage.clear();
+    if (saved) localStorage.setItem('appearance', saved);
+    boot();
+    expect(background()).toBe(light);
+  }
+});
