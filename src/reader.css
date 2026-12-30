@@ -132,10 +132,17 @@
   translate: 0 var(--space-12);
   pointer-events: none;
 }
-.reader__bar .reader__label {
+.reader__bar .slider {
   flex: 1 0 100%;
-  justify-content: center;
+  min-width: 0;
   padding: var(--space-4) var(--space-12) 0;
+}
+.reader__bar .slider__head {
+  gap: var(--space-12);
+}
+.reader__bar output {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 .reader__bar .btn--icon + .btn:not(.btn--icon) {
   margin-left: auto;

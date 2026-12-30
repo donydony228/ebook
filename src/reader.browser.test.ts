@@ -665,3 +665,113 @@ test('沒有目錄時說明原因；離開閱讀器時一併關閉', async () =>
   r.destroy();
   expect(sheet()).toBeNull();
 });
+
+// ---- 進度滑桿 ----
+
+const seekBar = () => document.querySelector('.reader input[type="range"]') as HTMLInputElement;
+const seekText = () => document.querySelector('.reader .slider__head')?.textContent ?? '';
+const undo = () => button('回到跳轉前的位置');
+function drag(value: number) {
+  seekBar().valueAsNumber = value;
+  seekBar().dispatchEvent(new Event('input', { bubbles: true }));
+}
+function drop(value: number) {
+  drag(value);
+  seekBar().dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+test('拖曳滑桿時只預覽章名，放開才跳轉，並可返回原位', async () => {
+  await page.viewport(390, 844);
+  const onMove = vi.fn();
+  const r = await open(contentOf([p(long(200))], [p(long(200, 200))], [p(long(200, 400))]), {
+    onMove,
+  });
+  expect(seekText()).toMatch(/章1　1／\d+0\.0%$/);
+  expect(undo().checkVisibility()).toBe(false);
+  r.next();
+  const origin = r.position();
+  onMove.mockClear();
+
+  drag(500);
+  expect(seekText()).toMatch(/章250\.0%$/);
+  expect(seekBar().getAttribute('aria-valuetext')).toBe('章2，50.0%');
+  expect(r.position()).toEqual(origin);
+  await page.viewport(400, 844); // 拖曳中重新排版不影響滑桿
+  await frame();
+  expect(seekBar().valueAsNumber).toBe(500);
+  expect(onMove).not.toHaveBeenCalled();
+
+  drop(800);
+  expect(r.position().chapter).toBe(2);
+  expect(onMove).toHaveBeenCalledOnce();
+  expect(onMove.mock.lastCall?.[1]).toBeCloseTo(0.8, 3);
+  const { offset } = r.position();
+  expect(visibleText()).toContain(long(200, 400).slice(offset, offset + 5));
+  expect(barOpen()).toBe(true); // 可繼續調整
+
+  drop(400); // 連續調整時仍回到最初的位置
+  undo().click();
+  expect(r.position()).toEqual(origin);
+  expect(undo().checkVisibility()).toBe(false);
+  expect(document.activeElement?.className).toBe('reader__view');
+
+  // 跳轉後翻過頁，再跳轉時以新的位置為準
+  drop(400);
+  r.next();
+  const later = r.position();
+  drop(900);
+  undo().click();
+  expect(r.position()).toEqual(later);
+
+  // 重新開書後百分比不變
+  for (const value of [401, 606, 777]) {
+    drop(value);
+    const position = r.position();
+    r.goTo(position);
+    expect(seekBar().valueAsNumber).toBe(value);
+  }
+
+  drop(1000);
+  expect(onMove.mock.lastCall?.[1]).toBe(1);
+  expect(seekText()).toMatch(/章3　(\d+)／(?:\1)100\.0%$/);
+});
+
+test('滑桿跟著翻頁更新；用鍵盤可一格一格往回，Esc 收起工具列', async () => {
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(60))]));
+  r.next();
+  expect(seekBar().valueAsNumber).toBeGreaterThan(0);
+  drop(1000);
+  seekBar().focus();
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+  expect(seekBar().valueAsNumber).toBe(997); // 仍在最後一頁也不會彈回 100%
+  await userEvent.keyboard('{Escape}');
+  expect(barOpen()).toBe(false);
+  expect(document.activeElement?.className).toBe('reader__view');
+});
+
+test('用滑鼠拖曳滑桿並在內文上放開時不翻頁', async () => {
+  await page.viewport(390, 844);
+  const r = await open(contentOf([p(long(400))]));
+  await userEvent.dragAndDrop(seekBar(), flowOf(), {
+    sourcePosition: { x: 12, y: 22 },
+    targetPosition: { x: 330, y: 300 },
+  });
+  expect(seekBar().valueAsNumber).toBeGreaterThan(700);
+  expect(r.position()).toEqual(at(0, 0, r.position().offset));
+  expect(undo().checkVisibility()).toBe(true);
+  expect(barOpen()).toBe(true); // 翻頁會收起工具列
+});
+
+test('窄螢幕與長章名：工具列維持兩排，百分比不被擠掉', async () => {
+  await page.viewport(375, 667);
+  await open({ chapters: [{ title: '很長的章名'.repeat(20), blocks: [p(long(60))] }], toc: [] });
+  drop(500);
+  const box = (el: Element) => el.getBoundingClientRect();
+  const bar = box(document.querySelector('.reader__bar') as Element);
+  const output = box(document.querySelector('.reader output') as Element);
+  expect(output.right).toBeLessThanOrEqual(bar.right);
+  expect(output.width).toBeGreaterThan(30);
+  const buttons = [...document.querySelectorAll('.reader__bar button')].map((b) => box(b).top);
+  expect(new Set(buttons).size).toBe(1);
+});

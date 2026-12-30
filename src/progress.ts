@@ -7,15 +7,37 @@ export const textLength = (block: Block) =>
 /** 圖片與分隔線也算一個字，只有圖片的書才有進度 */
 const weight = (block: Block) => textLength(block) + 1;
 
-/** 以字數計算位置在全書的比例（0 到 1），與字級、螢幕尺寸無關，各裝置結果一致 */
-export function progressScale({ chapters }: BookContent): (position: TextPosition) => number {
+/** 以字數換算位置與全書的比例（0 到 1），與字級、螢幕尺寸無關，各裝置結果一致 */
+export function progressScale({ chapters }: BookContent) {
   const starts = [0];
   for (const { blocks } of chapters)
     starts.push(blocks.reduce((sum, b) => sum + weight(b), starts.at(-1) ?? 0));
   const total = starts.at(-1) || 1;
-  return ({ chapter, block, offset }) => {
-    const before = chapters[chapter]?.blocks.slice(0, block) ?? [];
-    return (before.reduce((sum, b) => sum + weight(b), starts[chapter] ?? 0) + offset) / total;
+  return {
+    fractionOf({ chapter, block, offset }: TextPosition): number {
+      const before = chapters[chapter]?.blocks.slice(0, block) ?? [];
+      return (before.reduce((sum, b) => sum + weight(b), starts[chapter] ?? 0) + offset) / total;
+    },
+    /** 比例所在的字；1 為全書最後一個字 */
+    positionAt(fraction: number): TextPosition {
+      const target = Math.round(fraction * total);
+      // 沒有內容的章節起點與下一章相同，取後面的；1 則落在最後一章
+      const chapter = Math.max(
+        0,
+        starts.slice(0, chapters.length).findLastIndex((start) => start <= target),
+      );
+      const blocks = chapters[chapter]?.blocks ?? [];
+      let rest = target - (starts[chapter] ?? 0);
+      let block = 0;
+      for (const b of blocks.slice(0, -1)) {
+        if (rest < weight(b)) break;
+        rest -= weight(b);
+        block++;
+      }
+      const found = blocks[block];
+      const length = found ? textLength(found) : 0;
+      return { kind: 'text', chapter, block, offset: Math.min(rest, Math.max(0, length - 1)) };
+    },
   };
 }
 

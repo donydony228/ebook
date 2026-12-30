@@ -2,17 +2,19 @@
   "id": "TASK-036",
   "title": "進度條與百分比",
   "content": "【目標與範圍】顯示全書百分比，並可拖曳進度條跳到任意位置；拖曳時預覽章節名稱。\n\n【非目標】不顯示剩餘閱讀時間。\n\n【驗收標準】放開後才跳轉；可返回跳轉前的位置；螢幕閱讀器可讀取數值；重排與原頁模式都可用。\n\n【驗證方法】位置換算測試、操作截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機位置。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-035 加入原頁模式時，須讓滑桿依 PDF 頁數換算並驗證拖曳、返回與朗讀。",
+  "claimedAt": "2026-12-30T06:52:49.929Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.839Z",
+  "updatedAt": "2026-12-30T06:57:07.781Z",
   "epic": "閱讀器",
   "userStory": "進度條快速跳頁",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：181 項通過，新增 4 項滑桿測試並擴充位置換算測試",
+      "WebKit 執行 reader 與 ui 測試：39 項通過",
+      "npm run lint、typecheck、build：通過",
+      "實際畫面以滑鼠拖曳（WebKit 375、390 寬，Chrome 1200 寬）：拖曳時不跳轉、在內文上放開不翻頁、重開後章節、頁碼與百分比相同；截圖 mockups/reader-進度*.png"
+    ],
+    "findings": [
+      "修正：.btn 的 display 會蓋過 hidden 屬性，已加入 .btn[hidden]",
+      "修正：滑桿取值與位置換算的捨入方式不同，重開後 60.6% 變成 60.5%，已統一"
+    ],
+    "residual": "驗收標準的「原頁模式可用」尚未驗證：該模式由 TASK-035 建立。未在實體 iPhone 上拖曳滑桿，也未用 VoiceOver 實測。"
   },
   "comments": []
 }

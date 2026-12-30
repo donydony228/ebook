@@ -31,6 +31,7 @@ const PATHS = {
   settings:
     'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 10-4 0M6 17a2 2 0 104 0 2 2 0 10-4 0',
   text: 'M3 18l5-12 5 12M5 14h6M21 11v7M21 14.5a3 3 0 11-6 0 3 3 0 016 0',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
   upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
   warning: 'M12 4l9 16H3zM12 10v4M12 17h.01',
 } as const;

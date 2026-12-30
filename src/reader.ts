@@ -3,13 +3,15 @@ import { progressScale, textLength } from './progress';
 import './reader.css';
 import type { createStorage } from './storage';
 import { openToc } from './toc';
-import { button, h, toast } from './ui';
+import { button, h, slider, toast } from './ui';
 
 export type TextPosition = Extract<Position, { kind: 'text' }>;
 
 /** 從這個距離內開始的滑動留給 iPhone 的返回手勢 */
 const SYSTEM_EDGE = 24;
 const SWIPE_DISTANCE = 40;
+/** 滑桿以千分之一為一格：長篇小說的百分之一就有二十多頁 */
+const SCALE = 1000;
 
 const TAGS = { paragraph: 'p', listItem: 'p', quote: 'blockquote', code: 'pre' } as const;
 
@@ -44,7 +46,7 @@ export function reader(options: {
 }) {
   const { book, content, storage } = options;
   const { chapters } = content;
-  const fractionOf = progressScale(content);
+  const { fractionOf, positionAt } = progressScale(content);
   /** 目前頁面的開頭。改變尺寸時不更新，來回縮放才不會逐漸偏移 */
   let anchor: TextPosition = { kind: 'text', chapter: 0, block: 0, offset: 0 };
   let page = 0;
@@ -72,15 +74,50 @@ export function reader(options: {
       closeToc = openToc({ toc: content.toc, position: anchor, onSelect });
     },
   });
+  /** 滑桿選的值。拖曳中與跳轉後都維持它，直到用其他方式移動 */
+  let chosen: number | undefined;
+  let beforeChoosing = anchor;
+  const seek = slider({
+    label: '閱讀進度',
+    min: 0,
+    max: SCALE,
+    value: 0,
+    format: (value) => `${((value / SCALE) * 100).toFixed(1)}%`,
+    onInput: (value) => {
+      if (chosen === undefined) beforeChoosing = anchor;
+      chosen = value;
+      showSeek(true);
+    },
+    onChange: (value) => {
+      jump(positionAt(value / SCALE));
+      chosen = value;
+      showSeek();
+      undo.hidden = false;
+    },
+  });
+  seek.el.querySelector('label')?.classList.add('sr-only'); // 畫面上由章名代替
+  seek.el.querySelector('output')?.before(barLabel);
+  const undo = button({
+    label: '回到跳轉前的位置',
+    icon: 'undo',
+    iconOnly: true,
+    onClick: () => {
+      view.focus(); // 按鈕即將隱藏
+      undo.hidden = true;
+      jump(beforeChoosing);
+    },
+  });
+  undo.hidden = true;
   const previous = button({ label: '上一頁', onClick: prev });
   const following = button({ label: '下一頁', onClick: next });
   // 收起時只是看不見：朗讀仍讀得到，用 Tab 移進去也會顯示
   const bar = h(
     'div',
     { className: 'reader__bar', role: 'toolbar', ariaLabel: '閱讀工具列' },
-    barLabel,
+    seek.el,
     back,
     contents,
+    undo,
     previous,
     following,
   );
@@ -187,15 +224,32 @@ export function reader(options: {
     flow.style.translate = `${offset - page * pageStep()}px`;
   }
 
+  const titleOf = (chapter: number) => chapters[chapter]?.title || book.title;
+  function setLabel({ firstChild, lastChild }: HTMLElement, chapter: number, pages: string) {
+    if (firstChild) firstChild.textContent = titleOf(chapter);
+    if (lastChild) lastChild.textContent = pages;
+  }
+
+  const atEnd = () => page === pageCount - 1 && anchor.chapter >= chapters.length - 1;
+  const fraction = () => (atEnd() ? 1 : fractionOf(anchor));
+
+  /** 更新滑桿與上方的章名；拖曳中顯示放開後會到的章節 */
+  function showSeek(preview = false) {
+    // 讀完才顯示 100%
+    const actual = atEnd() ? SCALE : Math.min(SCALE - 1, Math.round(fractionOf(anchor) * SCALE));
+    seek.setValue(chosen ?? actual);
+    const { chapter } = chosen === undefined ? anchor : positionAt(chosen / SCALE);
+    setLabel(barLabel, chapter, preview ? '' : `　${page + 1}／${pageCount}`);
+    const percent = seek.input.getAttribute('aria-valuetext');
+    seek.input.setAttribute('aria-valuetext', `${titleOf(chapter)}，${percent}`);
+  }
+
   function showPage(target: number, animate = false) {
     page = Math.min(Math.max(0, target), pageCount - 1);
     slide(animate);
-    for (const { firstChild, lastChild } of [foot, barLabel]) {
-      if (firstChild) firstChild.textContent = chapters[anchor.chapter]?.title || book.title;
-      if (lastChild) lastChild.textContent = `　${page + 1}／${pageCount}`;
-    }
+    setLabel(foot, anchor.chapter, `　${page + 1}／${pageCount}`);
     previous.disabled = page === 0 && anchor.chapter === 0;
-    following.disabled = page === pageCount - 1 && anchor.chapter >= chapters.length - 1;
+    following.disabled = atEnd();
   }
 
   /** 內容或尺寸改變後重算頁數，並停在同一個位置 */
@@ -203,6 +257,7 @@ export function reader(options: {
     if (!el.isConnected) return; // 還沒放進畫面，量不到尺寸
     pageCount = Math.max(1, Math.round((flow.scrollWidth + gap()) / pageStep()));
     showPage(pageOf(anchor));
+    showSeek();
   }
 
   function openChapter(chapter: number, target: 'first' | 'last') {
@@ -217,8 +272,9 @@ export function reader(options: {
   }
 
   function moved() {
-    const finished = page === pageCount - 1 && anchor.chapter >= chapters.length - 1;
-    options.onMove?.({ ...anchor }, finished ? 1 : fractionOf(anchor));
+    chosen = undefined;
+    showSeek();
+    options.onMove?.({ ...anchor }, fraction());
   }
 
   let hintedAt = Number.NEGATIVE_INFINITY;
@@ -327,7 +383,11 @@ export function reader(options: {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.querySelector('dialog[open]')) return;
     const target = e.target as Element;
-    if (target.matches('input, select') || (e.key === ' ' && target.matches('button'))) return;
+    if (
+      (target.matches('input, select') && e.key !== 'Escape') ||
+      (e.key === ' ' && target.matches('button'))
+    )
+      return;
     if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) turn('next');
     else if (['ArrowLeft', 'PageUp', ' '].includes(e.key)) turn('prev');
     else if (e.key === 'Escape') showBar(!bar.classList.contains('is-open'));

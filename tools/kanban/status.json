@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T06:30:52.221Z",
+  "updatedAt": "2026-12-30T06:57:07.885Z",
   "broken": [],
   "counts": {
-    "backlog": 26,
+    "backlog": 25,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
-    "done": 18
+    "done": 19
   },
   "implementing": [],
   "verify": [
@@ -559,6 +559,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】翻頁後保存閱讀位置，重新開書、改字級、旋轉螢幕或切換模式後恢復到同一段落。\n\n【非目標】不負責跨裝置傳送（見 TASK-022）。\n\n【驗收標準】直接關閉 app 後最多損失最後一次翻頁；內容變動使位置失效時退到同章開頭；百分比計算一致。\n\n【驗證方法】位置恢復測試，含突然關閉、旋轉與字級變更。\n\n【具體風險】未識別出高風險清單中的任一類；只更新本機進度欄位。"
+    },
+    {
+      "id": "TASK-036",
+      "title": "進度條與百分比",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "進度條快速跳頁",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-035 加入原頁模式時，須讓滑桿依 PDF 頁數換算並驗證拖曳、返回與朗讀。",
+      "claimedAt": "2026-12-30T06:52:49.929Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-034"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】顯示全書百分比，並可拖曳進度條跳到任意位置；拖曳時預覽章節名稱。\n\n【非目標】不顯示剩餘閱讀時間。\n\n【驗收標準】放開後才跳轉；可返回跳轉前的位置；螢幕閱讀器可讀取數值；重排與原頁模式都可用。\n\n【驗證方法】位置換算測試、操作截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機位置。"
     }
   ],
   "backlog": [
@@ -993,7 +1021,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "接手注意：TASK-036 的進度滑桿目前只支援重排模式；本卡須接上原頁模式的頁數換算，並驗證拖曳、返回與朗讀。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",
@@ -1011,32 +1039,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
-    },
-    {
-      "id": "TASK-036",
-      "title": "進度條與百分比",
-      "stage": "backlog",
-      "epic": "閱讀器",
-      "userStory": "進度條快速跳頁",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-034"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】顯示全書百分比，並可拖曳進度條跳到任意位置；拖曳時預覽章節名稱。\n\n【非目標】不顯示剩餘閱讀時間。\n\n【驗收標準】放開後才跳轉；可返回跳轉前的位置；螢幕閱讀器可讀取數值；重排與原頁模式都可用。\n\n【驗證方法】位置換算測試、操作截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機位置。"
     },
     {
       "id": "TASK-037",

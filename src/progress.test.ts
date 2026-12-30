@@ -11,7 +11,7 @@ const at = (chapter: number, block: number, offset = 0) =>
   ({ kind: 'text', chapter, block, offset }) as const;
 
 test('依字數計算全書比例，隨位置遞增', () => {
-  const scale = progressScale({
+  const { fractionOf: scale, positionAt } = progressScale({
     chapters: [
       { title: '', blocks: [p(49), image, p(48)] }, // 50 + 1 + 49
       { title: '', blocks: [] },
@@ -25,7 +25,26 @@ test('依字數計算全書比例，隨位置遞增', () => {
   expect(scale(at(0, 2))).toBe(0.255);
   expect(scale(at(1, 0))).toBe(0.5);
   expect(scale(at(2, 0, 50))).toBe(0.75);
-  expect(progressScale({ chapters: [], toc: [] })(at(0, 0))).toBe(0);
+
+  // 反向換算
+  expect(positionAt(0)).toEqual(at(0, 0));
+  expect(positionAt(0.1)).toEqual(at(0, 0, 20));
+  expect(positionAt(0.25)).toEqual(at(0, 1)); // 圖片
+  expect(positionAt(0.5)).toEqual(at(2, 0)); // 略過沒有內容的章節
+  expect(positionAt(0.75)).toEqual(at(2, 0, 50));
+  expect(positionAt(1)).toEqual(at(2, 0, 98)); // 最後一個字，不超出
+
+  const empty = progressScale({ chapters: [], toc: [] });
+  expect(empty.fractionOf(at(0, 0))).toBe(0);
+  expect(empty.positionAt(1)).toMatchObject({ chapter: 0, block: 0 });
+  const blankEnd = progressScale({
+    chapters: [
+      { title: '', blocks: [p(9)] },
+      { title: '', blocks: [] },
+    ],
+    toc: [],
+  });
+  expect(blankEnd.positionAt(1)).toMatchObject({ chapter: 1, block: 0 });
 });
 
 test('寫入途中只保留最新的值，失敗後仍可繼續', async () => {
