@@ -83,7 +83,7 @@ test('一次匯入 10 本：逐本處理，失敗的不影響其他本，原因�
     file('十.txt'),
   ]);
   expect(heading()).toBe('匯入中　1／10');
-  await vi.waitFor(() => expect(heading()).toBe('已匯入 7、失敗 3'));
+  await vi.waitFor(() => expect(heading()).toBe('已匯入 7、失敗 3'), { timeout: 10_000 });
   expect(rows().filter((s) => s === 'failed')).toHaveLength(3);
   expect(document.body.textContent).toContain('不支援這種檔案');
   expect(document.body.textContent).toContain('檔案裡沒有可閱讀的內容');

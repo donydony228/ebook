@@ -17,6 +17,7 @@ export default defineConfig({
         // 需要真實瀏覽器行為的測試，使用電腦上已安裝的 Chrome
         test: {
           name: 'browser',
+          sequence: { groupOrder: 1 }, // 等 node 測試跑完，避免互搶資源而逾時
           include: ['src/**/*.browser.test.ts'],
           browser: {
             enabled: true,
