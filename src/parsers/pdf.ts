@@ -9,6 +9,7 @@ import {
 } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ImportError, type Parser, type Step } from '../import';
+import { coverScale, drawCover } from './cover';
 import { chapterLevel, toContent } from './lines';
 import {
   type Item,
@@ -22,7 +23,6 @@ import {
 
 /** 平均每頁少於這個字數，視為掃描檔 */
 const MIN_CHARS_PER_PAGE = 25;
-const COVER = { width: 480, height: 960 };
 
 /** 解讀沒有內嵌字體的中文 PDF，以及 JPEG 2000、JBIG2 圖片所需的檔案；用到才下載 */
 const RESOURCES = import.meta.glob<string>(
@@ -157,18 +157,10 @@ async function readMarks(pdf: PDFDocumentProxy, vertical: boolean[], wait: Wait)
 async function renderCover(pdf: PDFDocumentProxy): Promise<Blob | undefined> {
   const page = await pdf.getPage(1);
   const { width, height } = page.getViewport({ scale: 1 });
-  const viewport = page.getViewport({
-    scale: Math.min(COVER.width / width, COVER.height / height),
+  const viewport = page.getViewport({ scale: coverScale(width, height) });
+  return drawCover(viewport.width, viewport.height, (canvas) => {
+    return page.render({ canvas, viewport, annotationMode: AnnotationMode.DISABLE }).promise;
   });
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(viewport.width));
-  canvas.height = Math.max(1, Math.round(viewport.height));
-  await page.render({ canvas, viewport, annotationMode: AnnotationMode.DISABLE }).promise;
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', 0.85),
-  );
-  canvas.width = 0; // Safari 不會立刻回收畫布記憶體
-  return blob ?? undefined;
 }
 
 const count = (lines: Line[][], pattern: RegExp) =>

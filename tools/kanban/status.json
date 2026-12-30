@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T09:01:06.214Z",
+  "updatedAt": "2026-12-30T09:28:18.521Z",
   "broken": [],
   "counts": {
-    "backlog": 19,
+    "backlog": 18,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 26
+    "done": 27
   },
   "implementing": [],
   "verify": [],
@@ -409,6 +409,39 @@
       "contentPreview": "【目標與範圍】以 PDF.js 抽出段落、大綱章節與首頁封面，保留原檔；掃描型標示為只能看原頁。重用 fa1ea57 的 src/parser.js 段落重組邏輯並補測試。\n\n【非目標】不做 OCR，不保證多欄、表格與公式的重排品質。\n\n【驗收標準】中文、英文與中英混排樣本的段落順序正確；沒有大綱仍可閱讀；加密檔回報原因；掃描檔不出現空白重排頁。\n\n【驗證方法】以可散布的樣本 PDF 做自動測試，並人工比對重排結果。\n\n【具體風險】檔案處理：惡意或異常 PDF 可能觸發 PDF.js 漏洞或耗盡記憶體；須使用已修補版本並關閉不需要的執行功能。"
     },
     {
+      "id": "TASK-015",
+      "title": "EPUB 解析器",
+      "stage": "done",
+      "epic": "書籍匯入與解析",
+      "userStory": "匯入 EPUB",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code",
+        "architect",
+        "security-reviewer",
+        "test-engineer"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。安全複審的條件已達成；Desmond 於 2026-12-30 指示「複審通過就提交並部署」。",
+      "claimedAt": "2026-12-30T09:04:56.390Z",
+      "risk": "high",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-013",
+        "TASK-014",
+        "TASK-017"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限；四種格式混合一次匯入 10 本時逐本處理，一本失敗不影響其他本。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身"
+    },
+    {
       "id": "TASK-016",
       "title": "TXT 與 Markdown 解析器",
       "stage": "done",
@@ -771,34 +804,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-015",
-      "title": "EPUB 解析器",
-      "stage": "backlog",
-      "epic": "書籍匯入與解析",
-      "userStory": "匯入 EPUB",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "2026-12-30 Desmond 核准調整：加入四種格式混合匯入的驗收，並依賴 014、017",
-      "claimedAt": "",
-      "risk": "high",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-013",
-        "TASK-014",
-        "TASK-017"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限；四種格式混合一次匯入 10 本時逐本處理，一本失敗不影響其他本。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身"
-    },
     {
       "id": "TASK-018",
       "title": "雲端同步架構基礎：變更佇列",

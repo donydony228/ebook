@@ -4,7 +4,7 @@ import { ImportError, type Step, utf16Encoding } from '../import';
 
 const CHUNK = 512 * 1024;
 /** 沒有章節或章節過長時，切成這個字數左右，避免手機一次排版整本書 */
-const MAX_CHAPTER_CHARS = 30_000;
+export const MAX_CHAPTER_CHARS = 30_000;
 
 const COMMON = new Set(
   '的一是不了在人有我他這这中大來来上個个國国到說说們们為为子和你地出道也時时年得就那要下以生會会自着著去之過过家學学對对可她里裡後后小麼么心多天而能好都然沒没日於于起還还發发成事只作當当想看文無无開开手十用主行方又如前所本見见經经頭头面公同三已老從从動动兩两長长，。「」：！？',
@@ -96,7 +96,8 @@ export function join(a: string, b: string): string {
     : left + right;
 }
 
-const textOf = (block: Block) => ('spans' in block ? block.spans.map((s) => s.text).join('') : '');
+export const textOf = (block: Block) =>
+  'spans' in block ? block.spans.map((s) => s.text).join('') : '';
 
 /** 全書只有一個最上層標題時，它是書名，章節在下一層 */
 export function chapterLevel(blocks: Block[]): number {

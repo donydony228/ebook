@@ -3,13 +3,13 @@ import type { Book, BookContent, BookFormat } from '../shared/book';
 import { type createStorage, type FileName, StorageError } from './storage';
 
 const MESSAGES = {
-  // TASK-015 完成時加上 EPUB
-  unsupported: '不支援這種檔案。目前可匯入 PDF、TXT 與 Markdown。',
+  unsupported: '不支援這種檔案。可匯入 PDF、EPUB、TXT 與 Markdown。',
   unreadable: '無法讀取檔案。請確認檔案仍在原位置，且不是資料夾。',
   empty: '檔案裡沒有可閱讀的內容。',
   corrupt: '無法解析這個檔案，內容可能已損壞。',
   encrypted: '檔案有密碼或 DRM 保護，無法匯入。',
   too_large: `檔案太大。每個檔案上限為 ${MAX_FILE_BYTES / 1e6} MB。`,
+  too_expanded: '檔案解壓縮後太大，無法匯入。',
   too_many_images: '書裡的圖片太多，無法匯入。',
   no_space: '這台裝置的儲存空間不足。請清出空間後再試一次。',
   outdated: 'app 已更新。請重新載入頁面後再試一次。',

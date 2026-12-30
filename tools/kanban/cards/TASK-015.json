@@ -2,17 +2,22 @@
   "id": "TASK-015",
   "title": "EPUB 解析器",
   "content": "【目標與範圍】讀取 EPUB 2／3 的書籍資訊、閱讀順序、目錄、封面與圖片，將 XHTML 轉為共用內容區塊。先評估現成解壓套件。\n\n【非目標】不支援 DRM、固定版面、影音、書內腳本與原書 CSS。\n\n【驗收標準】章節順序與目錄正確；書內腳本與外部資源一律不執行、不載入；有 DRM 時回報原因；解壓總量與檔案數有上限；四種格式混合一次匯入 10 本時逐本處理，一本失敗不影響其他本。\n\n【驗證方法】樣本 EPUB 測試，另含惡意腳本、外部圖片、異常路徑與解壓炸彈測試。\n\n【具體風險】檔案處理：EPUB 內含 HTML，若原樣顯示，惡意腳本可用已解鎖的身分讀取或刪除雲端書籍；壓縮檔可能惡意膨脹耗盡記憶體。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "high",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code",
+    "architect",
+    "security-reviewer",
+    "test-engineer"
+  ],
   "blockedReason": "",
-  "progressNote": "2026-12-30 Desmond 核准調整：加入四種格式混合匯入的驗收，並依賴 014、017",
-  "claimedAt": "",
+  "progressNote": "完成。安全複審的條件已達成；Desmond 於 2026-12-30 指示「複審通過就提交並部署」。",
+  "claimedAt": "2026-12-30T09:04:56.390Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T23:44:21.016Z",
+  "updatedAt": "2026-12-30T09:28:18.469Z",
   "epic": "書籍匯入與解析",
   "userStory": "匯入 EPUB",
   "track": "frontend",
@@ -29,15 +34,15 @@
     "files_known": true,
     "scope_defined": true,
     "verification_contract": true,
-    "human_approval_recorded": false
+    "human_approval_recorded": true
   },
   "gates": {
     "product": false,
     "ui": false,
-    "architecture": false,
-    "security": false,
-    "test": false,
-    "code_review": false
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -52,9 +57,21 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：239 項通過，其中 EPUB 19 項；lint、typecheck、build 通過；npm audit：0 個漏洞",
+      "WebKit：EPUB 與 PDF 測試 38 項通過",
+      "五本公開 EPUB（EPUB 2 與 3，含紅樓夢、西遊記、字體混淆）共 276 萬字，與獨立抽字結果逐字相同，Chrome 與 WebKit 皆然",
+      "正式 build 一次匯入五本：約 0.4 秒；截圖 ai/artifacts/專案設置/mockups/reader-epub-*.png",
+      "變異測試 12 項全部抓到（在最後兩輪安全修正之前執行，未重跑）"
+    ],
+    "findings": [
+      "解壓使用瀏覽器內建 DecompressionStream，不新增套件；已評估 fflate 與 zip.js",
+      "架構審查：有條件通過，5 項必修均已修正（圖片切斷句子、缺少章節、目錄檔正文、編碼、目錄解析）；未送原審查者複審",
+      "測試審查：有條件通過，必修測試均已補上；未送原審查者複審",
+      "安全審查：三輪。沒有找到執行腳本、外部請求或外洩資料的途徑；資源耗盡問題（M1 到 M4、N1 到 N5）均已修正，最後一項依審查者指定的修法與測試完成",
+      "修正：WebKit 的 replace 不理會 sticky 旗標，DOCTYPE 在 Safari 沒有移除"
+    ],
+    "residual": "瀏覽器的 DOMParser 對少數惡意輸入很慢，解析單一檔案期間無法取消；影響限於使用者自行匯入的惡意檔。段落中的圖片移到段後，上標與註腳連結只留文字。未在 iPhone 實機測試；未用有 DRM 的真實書測試。網站尚無 CSP。"
   },
   "comments": []
 }

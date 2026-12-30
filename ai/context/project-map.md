@@ -32,7 +32,7 @@
 | `src/api.ts`、`src/unlock.ts` | API 呼叫與解鎖對話框 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-解鎖.md` |
 | `src/import.ts` | 匯入流程與解析器介面 | 匯入時傳入 `src/parsers/index.ts` 的 `parsers` |
 | `src/import-panel.ts` | 拖放區與逐本匯入進度 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-匯入.md` |
-| `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | `pdf.ts` 負責 PDF.js，`pdf-text.ts` 依位置重組段落，`pdf-sample.ts` 產生測試用 PDF；EPUB 由 TASK-015 加入 |
+| `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | `pdf.ts` 負責 PDF.js，`pdf-text.ts` 依位置重組段落，`epub.ts` 負責 EPUB 的書籍資訊、目錄與圖片，`epub-text.ts` 把 XHTML 轉為內容區塊，`zip.ts` 解壓；`*-sample.ts` 產生測試用檔案 |
 | `src/reader.ts` | 閱讀畫面的外殼：工具列、滑桿、手勢與模式切換 | 規則見 `ai/artifacts/專案設置/screen-spec-閱讀.md` |
 | `src/text-pages.ts` | 重排分頁，以及頁面與閱讀位置的換算；定義兩種模式共用的 `Pages` | 同上 |
 | `src/pdf-pages.ts` | PDF 原頁的繪製與縮放，以及頁碼與重排位置互換 | 同上；進入原頁才載入 PDF.js |
