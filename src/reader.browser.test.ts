@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import indexHtml from '../index.html?raw';
 import type { Block, Book, BookContent } from '../shared/book';
-import { applyAppearance, loadAppearance } from './appearance';
+import { applyAppearance, loadAppearance, startAppearance } from './appearance';
 import { reader, type TextPosition } from './reader';
 
 const book: Book = {
@@ -785,8 +785,7 @@ test('窄螢幕與長章名：工具列維持兩排，百分比不被擠掉', as
 
 const choose = (name: string) =>
   [...document.querySelectorAll<HTMLElement>('dialog[open] .segmented label, dialog[open] .btn')]
-    .filter((el) => el.textContent === name)
-    .at(-1)
+    .find((el) => el.textContent === name)
     ?.click();
 function setSize(value: number) {
   const input = sheet()?.querySelector('input[type="range"]') as HTMLInputElement;
@@ -817,7 +816,8 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(r.position()).toEqual(start);
   expect(onMove).not.toHaveBeenCalled();
   expect(loadAppearance()).toEqual({
-    theme: 'light',
+    theme: 'auto',
+    lightTheme: 'light',
     size: 30,
     leading: 'loose',
     margin: 'wide',
@@ -831,7 +831,7 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(sheet()?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe('20');
   expect(
     [...document.querySelectorAll('dialog[open] label:has(:checked)')].map((l) => l.textContent),
-  ).toEqual(['亮色', '適中', '適中']);
+  ).toEqual(['跟隨系統', '亮色', '適中', '適中']);
 
   await userEvent.keyboard('{Escape}');
   expect(sheet()).toBeNull();
@@ -841,8 +841,19 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
 });
 
 test('保存的外觀內容損壞時，只有無效的項目退回預設', () => {
-  const defaults = { theme: 'light', size: 20, leading: 'normal', margin: 'normal' };
-  for (const bad of ['{', 'null', '3', '{"theme":"x","size":99,"leading":"toString","margin":1}']) {
+  const defaults = {
+    theme: 'auto',
+    lightTheme: 'light',
+    size: 20,
+    leading: 'normal',
+    margin: 'normal',
+  };
+  for (const bad of [
+    '{',
+    'null',
+    '3',
+    '{"theme":"x","lightTheme":"dark","size":99,"leading":"toString","margin":1}',
+  ]) {
     localStorage.setItem('appearance', bad);
     expect(loadAppearance()).toEqual(defaults);
   }
@@ -858,7 +869,7 @@ test.each([
   '%i×%i、字級 %i：內文與多層清單不被裁切',
   async (width, height, size, leading, margin) => {
     await page.viewport(width, height);
-    applyAppearance({ theme: 'light', size, leading, margin });
+    applyAppearance({ theme: 'light', lightTheme: 'light', size, leading, margin });
     const blocks: Block[] = [
       ...MIXED,
       { type: 'listItem', marker: '•', depth: 9, spans: [{ text: long(2) }] },
@@ -877,6 +888,14 @@ test.each([
   },
 );
 
+/** 重新啟動：只執行 index.html 的內嵌程式 */
+function boot() {
+  delete document.documentElement.dataset.theme;
+  const script = document.createElement('script');
+  script.textContent = indexHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1] as string;
+  document.body.append(script);
+}
+
 test('切換主題立即生效並保存；主程式載入前就能套用', async () => {
   const root = document.documentElement;
   const background = () => getComputedStyle(root).backgroundColor;
@@ -891,14 +910,6 @@ test('切換主題立即生效並保存；主程式載入前就能套用', async
   expect(seen.size).toBe(3);
   const dark = background();
 
-  // 重新啟動：只執行 index.html 的內嵌程式
-  const early = indexHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1] as string;
-  const boot = () => {
-    delete root.dataset.theme;
-    const script = document.createElement('script');
-    script.textContent = early;
-    document.body.append(script);
-  };
   boot();
   expect(background()).toBe(dark);
   for (const saved of [undefined, '{', '{"size":20}']) {
@@ -906,5 +917,51 @@ test('切換主題立即生效並保存；主程式載入前就能套用', async
     if (saved) localStorage.setItem('appearance', saved);
     boot();
     expect(background()).toBe(light);
+  }
+});
+
+test('跟隨系統：系統切換時即時更新，淺色可用護眼；手動選定後不受影響', async () => {
+  const system = Object.assign(new EventTarget(), { matches: false });
+  const spy = vi.spyOn(window, 'matchMedia').mockReturnValue(system as unknown as MediaQueryList);
+  const setSystem = (dark: boolean) => {
+    system.matches = dark;
+    system.dispatchEvent(new Event('change'));
+  };
+  const theme = () => document.documentElement.dataset.theme;
+  const lightChoice = () =>
+    [...document.querySelectorAll('dialog[open] fieldset')].find((f) =>
+      f.textContent?.startsWith('系統為淺色時使用'),
+    ) as HTMLElement;
+  try {
+    startAppearance();
+    expect(theme()).toBe('light'); // 預設跟隨系統
+    setSystem(true);
+    expect(theme()).toBe('dark');
+
+    await open(contentOf([p('甲')]));
+    button('閱讀外觀').click();
+    lightChoice().querySelectorAll('label')[1]?.click();
+    expect(theme()).toBe('dark'); // 系統仍是深色
+    setSystem(false);
+    expect(theme()).toBe('sepia');
+    boot();
+    expect(theme()).toBe('sepia');
+
+    choose('亮色');
+    expect(lightChoice().checkVisibility()).toBe(false);
+    setSystem(true);
+    expect(theme()).toBe('light');
+    boot();
+    expect(theme()).toBe('light');
+
+    choose('跟隨系統');
+    expect(theme()).toBe('dark');
+    expect(lightChoice().checkVisibility()).toBe(true);
+    boot();
+    expect(theme()).toBe('dark');
+    setSystem(false);
+    expect(theme()).toBe('sepia'); // 保留先前的選擇
+  } finally {
+    spy.mockRestore();
   }
 });

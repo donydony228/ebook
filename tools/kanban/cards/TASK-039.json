@@ -2,17 +2,19 @@
   "id": "TASK-039",
   "title": "跟隨系統深色模式",
   "content": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。",
-  "stage": "backlog",
+  "stage": "verify",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done：外觀面板選「跟隨系統」，從控制中心切換深色模式，畫面應立即跟著變；關閉後重開不閃白。",
+  "claimedAt": "2026-12-30T08:00:53.670Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.851Z",
+  "updatedAt": "2026-12-30T08:02:05.537Z",
   "epic": "閱讀外觀設定",
   "userStory": "跟隨系統深色模式",
   "track": "frontend",
@@ -31,16 +33,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -50,9 +52,14 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
+    "commands": [
+      "npm test：188 項通過，新增 1 項跟隨系統測試",
+      "WebKit 執行 reader 與 ui 測試：46 項通過",
+      "npm run lint、typecheck、build：通過",
+      "正式 build，WebKit 375 寬與 Chrome 1200 寬模擬系統切換：即時更新、淺色用護眼、手動選定不受影響、選回後恢復，且主程式載入前底色都正確；截圖 mockups/theme-跟隨系統-*.png"
+    ],
     "findings": [],
-    "residual": ""
+    "residual": "尚未在 iPhone 實機檢查。375×667 的小螢幕上，選跟隨系統時面板佔滿 80% 高度，內文只露出約兩行；TASK-040 再加字體選項時需留意。"
   },
   "comments": []
 }

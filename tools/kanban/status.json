@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-30T07:59:58.359Z",
+  "updatedAt": "2026-12-30T08:02:05.643Z",
   "broken": [],
   "counts": {
-    "backlog": 23,
+    "backlog": 22,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
-    "verify": 1,
+    "verify": 2,
     "done": 21
   },
   "implementing": [],
@@ -38,6 +38,34 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】加入左右滑動、點擊兩側翻頁、點中間切換工具列與電腦鍵盤操作，並可跨章節翻頁。\n\n【非目標】不做上下捲動閱讀與擬真翻頁動畫。\n\n【驗收標準】不與 iPhone 邊緣返回手勢衝突；選取文字時不誤翻頁；書首與書末有提示；尊重減少動態效果設定。\n\n【驗證方法】手勢與鍵盤的瀏覽器測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機操作。"
+    },
+    {
+      "id": "TASK-039",
+      "title": "跟隨系統深色模式",
+      "stage": "verify",
+      "epic": "閱讀外觀設定",
+      "userStory": "跟隨系統深色模式",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done：外觀面板選「跟隨系統」，從控制中心切換深色模式，畫面應立即跟著變；關閉後重開不閃白。",
+      "claimedAt": "2026-12-30T08:00:53.670Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-038"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-風格方向.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。"
     }
   ],
   "blocked": [],
@@ -1109,32 +1137,6 @@
       "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
     },
     {
-      "id": "TASK-039",
-      "title": "跟隨系統深色模式",
-      "stage": "backlog",
-      "epic": "閱讀外觀設定",
-      "userStory": "跟隨系統深色模式",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-038"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】在主題選項加入「跟隨系統」並設為預設，系統切換時即時更新。\n\n【非目標】不做定時切換。\n\n【驗收標準】手動選定主題後不受系統影響；選回跟隨系統後恢復自動；淺色時可指定使用亮色或護眼。\n\n【驗證方法】模擬系統主題切換的測試、iPhone 實機檢查。\n\n【具體風險】未識別出高風險清單中的任一類；只讀取系統顯示偏好。"
-    },
-    {
       "id": "TASK-040",
       "title": "字體選擇：黑體與明體",
       "stage": "backlog",
@@ -1143,7 +1145,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "",
+      "progressNote": "接手注意：375×667 的小螢幕上，外觀面板在「跟隨系統」時已佔滿 80% 高度，加入字體選項時需安排版面，讓內文仍看得到變化。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",

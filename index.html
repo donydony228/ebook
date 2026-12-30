@@ -6,9 +6,16 @@
     <title>電子書</title>
     <!-- 主程式載入前先套用主題，啟動時才不會閃白。鍵與格式見 src/appearance.ts -->
     <script>
-      try {
-        document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('appearance')).theme;
-      } catch {}
+      {
+        let saved;
+        try {
+          saved = JSON.parse(localStorage.getItem('appearance'));
+        } catch {}
+        const { theme = 'auto', lightTheme = 'light' } = saved ?? {};
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          theme === 'auto' ? (dark ? 'dark' : lightTheme) : theme;
+      }
     </script>
   </head>
   <body>

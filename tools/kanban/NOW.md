@@ -3,13 +3,13 @@
 > 本檔由 `tools/kanban/server.mjs` 在每次寫入卡片後自動覆寫。
 > **任何新 session／清掉 context 的 agent 請先讀這份**，再讀 `ai/process/session-handoff.md`。
 
-更新時間：`2026-12-30T07:59:58.359Z`
+更新時間：`2026-12-30T08:02:05.643Z`
 
 ## 計數
 
 | backlog | blocked | ready | implementing | verify | done |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 23 | 0 | 0 | 0 | 1 | 21 |
+| 22 | 0 | 0 | 0 | 2 | 21 |
 
 ## 進行中（implementing）— 誰正在做什麼
 
@@ -20,6 +20,9 @@ _目前沒有 agent 在實作。_
 - **TASK-032** 翻頁手勢、點擊與鍵盤 — 實作 agent: `Claude` · reviewers: `Claude`
   - 備註：程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done。TASK-033 至 037 的按鈕加進 src/reader.ts 的 bar。
   - 加入方式：`POST /api/cards/TASK-032/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
+- **TASK-039** 跟隨系統深色模式 — 實作 agent: `Claude Code` · reviewers: `Claude Code`
+  - 備註：程式與自動測試完成，等 Desmond 在 iPhone 實機檢查後標為 done：外觀面板選「跟隨系統」，從控制中心切換深色模式，畫面應立即跟著變；關閉後重開不閃白。
+  - 加入方式：`POST /api/cards/TASK-039/join-verify` body `{"agent":"你的名字"}` 或直接改 JSON 的 `reviewers`
 
 ## 阻塞（blocked）
 

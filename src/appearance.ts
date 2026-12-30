@@ -2,20 +2,29 @@ import { button, h, openSheet, segmented, slider } from './ui';
 
 /** index.html 也會讀取，改名時須一併修改 */
 const KEY = 'appearance';
-const THEME = { light: '亮色', sepia: '護眼', dark: '暗色' };
+const LIGHT_THEME = { light: '亮色', sepia: '護眼' };
+const THEME = { auto: '跟隨系統', ...LIGHT_THEME, dark: '暗色' };
 const SIZE = { min: 16, max: 30 };
 const LEADING = { tight: '1.5', normal: '1.7', loose: '2' };
 const MARGIN = { narrow: '16px', normal: '28px', wide: '40px' };
 
 export interface Appearance {
   theme: keyof typeof THEME;
+  /** 跟隨系統且系統為淺色時使用 */
+  lightTheme: keyof typeof LIGHT_THEME;
   size: number;
   leading: keyof typeof LEADING;
   margin: keyof typeof MARGIN;
 }
 
-/** 與 tokens.css 的預設相同 */
-const DEFAULTS: Appearance = { theme: 'light', size: 20, leading: 'normal', margin: 'normal' };
+/** 內文數值與 tokens.css 的預設相同 */
+const DEFAULTS: Appearance = {
+  theme: 'auto',
+  lightTheme: 'light',
+  size: 20,
+  leading: 'normal',
+  margin: 'normal',
+};
 
 /** 讀取這台裝置的設定；缺少或無效的項目各自退回預設 */
 export function loadAppearance(): Appearance {
@@ -25,11 +34,12 @@ export function loadAppearance(): Appearance {
   } catch {
     // 內容損壞，或瀏覽器不允許存取
   }
-  const { theme, size, leading, margin } = saved;
+  const { theme, lightTheme, size, leading, margin } = saved;
   const known = <T extends object>(table: T, key: unknown): key is keyof T =>
     typeof key === 'string' && Object.hasOwn(table, key);
   return {
     theme: known(THEME, theme) ? theme : DEFAULTS.theme,
+    lightTheme: known(LIGHT_THEME, lightTheme) ? lightTheme : DEFAULTS.lightTheme,
     size:
       Number.isInteger(size) && Number(size) >= SIZE.min && Number(size) <= SIZE.max
         ? Number(size)
@@ -39,12 +49,25 @@ export function loadAppearance(): Appearance {
   };
 }
 
-export function applyAppearance({ theme, size, leading, margin }: Appearance) {
+const systemDark = () => matchMedia('(prefers-color-scheme: dark)');
+
+/** 目前套用的設定 */
+let active = DEFAULTS;
+
+export function applyAppearance(appearance: Appearance) {
+  active = appearance;
+  const { theme, lightTheme, size, leading, margin } = appearance;
   const { style, dataset } = document.documentElement;
-  dataset.theme = theme;
+  dataset.theme = theme === 'auto' ? (systemDark().matches ? 'dark' : lightTheme) : theme;
   style.setProperty('--reading-size', `${size}px`);
   style.setProperty('--reading-leading', LEADING[leading]);
   style.setProperty('--reading-margin', MARGIN[margin]);
+}
+
+/** 啟動時呼叫一次：套用保存的設定，並在系統切換深淺色時更新 */
+export function startAppearance() {
+  applyAppearance(loadAppearance());
+  systemDark().addEventListener('change', () => applyAppearance(active));
 }
 
 /** 開啟外觀面板；每次調整立即套用並保存，再觸發 onChange 讓內文重新排版。回傳關閉函式。 */
@@ -64,17 +87,32 @@ export function openAppearance(onChange: () => void): () => void {
   }
 
   function render() {
+    const lightTheme = segmented({
+      label: '系統為淺色時使用',
+      value: current.lightTheme,
+      options: (['light', 'sepia'] as const).map((theme) => ({
+        value: theme,
+        label: LIGHT_THEME[theme],
+        theme,
+      })),
+      onChange: (lightTheme) => update({ lightTheme }),
+    });
+    lightTheme.hidden = current.theme !== 'auto';
     controls.replaceChildren(
       segmented({
         label: '主題',
         value: current.theme,
-        options: (['light', 'sepia', 'dark'] as const).map((theme) => ({
+        options: (['auto', 'light', 'sepia', 'dark'] as const).map((theme) => ({
           value: theme,
           label: THEME[theme],
-          theme,
+          ...(theme !== 'auto' && { theme }),
         })),
-        onChange: (theme) => update({ theme }),
+        onChange: (theme) => {
+          update({ theme });
+          lightTheme.hidden = theme !== 'auto';
+        },
       }),
+      lightTheme,
       slider({
         label: '字級',
         ...SIZE,
