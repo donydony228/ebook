@@ -125,13 +125,13 @@ test.for(browsers)(
             { metadata: `<dc:title>${name} 電子書</dc:title>` },
           ),
         ],
-        // 沒有內嵌字體，原頁模式需要額外的對照表
+        // 沒有內嵌字體，原頁模式需要額外的對照表；用英文字母，沒有中文字體的 CI 也畫得出來
         [
           'b.pdf',
           makePdf({
             pages: typeset(text('文件')),
             info: { title: `${name} 文件` },
-            big5: { hex: 'a4a4a4e5' },
+            big5: { hex: '4142434445464748' },
           }),
         ],
       ];
