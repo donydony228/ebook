@@ -1,4 +1,4 @@
-import type { Block, BookContent } from '../shared/book';
+import type { Block, BookContent, Position, Progress } from '../shared/book';
 import type { TextPosition } from './reader';
 
 export const textLength = (block: Block) =>
@@ -58,5 +58,33 @@ export function latestWriter<T>(write: (value: T) => Promise<unknown>, onError: 
       await write(next).catch(onError);
     }
     writing = false;
+  };
+}
+
+/**
+ * 閱讀期間判斷雲端送來的進度是否來自其他裝置，且比開始閱讀時更新。
+ * 不能只和目前的進度比：剛回到 app 就翻頁時，自己的時間已經比較晚，其他裝置的位置會被忽略。
+ * since 為開始閱讀時已知的進度時間。
+ */
+export function remoteProgress(since: number) {
+  const key = (p: Position) =>
+    p.kind === 'page' ? `${p.page}` : `${p.chapter}/${p.block}/${p.offset}`;
+  /** 自己走過的位置；送出後雲端會再傳回來 */
+  const own = new Set<string>();
+  return {
+    moved(position: Position) {
+      own.add(key(position));
+    },
+    /** 離開後又回到 app，readAt 為目前保存的進度時間 */
+    resumed(readAt: number) {
+      since = readAt;
+      own.clear();
+    },
+    /** 同一筆進度只會回報一次 */
+    isNewer({ position, readAt }: Progress): boolean {
+      if (readAt <= since || own.has(key(position))) return false;
+      since = readAt;
+      return true;
+    },
   };
 }

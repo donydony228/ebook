@@ -2,10 +2,11 @@ import type {
   FileEntry,
   FilesResponse,
   PutBookRequest,
+  PutProgressRequest,
   RemoteBook,
   RemoteFileName,
 } from '../shared/api';
-import type { BookContent } from '../shared/book';
+import type { BookContent, Progress } from '../shared/book';
 import { ApiFailure, api } from './api';
 import type { createStorage } from './storage';
 import type { Sender } from './sync';
@@ -49,15 +50,27 @@ export const bookUploader =
       return (await res.json()) as RemoteBook;
     };
     try {
-      return await register();
+      return { book: await register() };
     } catch (error) {
       if (!(error instanceof ApiFailure) || error.code !== 'incomplete') throw error;
       for (const hash of error.details.missing ?? []) {
         const body = blobs.get(hash);
         if (body) await api(`/api/books/${bookId}/files/${hash}`, { method: 'PUT', body, signal });
       }
-      return await register();
+      return { book: await register() };
     }
+  };
+
+/** 送出最新的閱讀進度；雲端回應較新的一方，可能是其他裝置的 */
+export const progressSender =
+  (storage: Pick<Storage, 'getProgress'>): Sender =>
+  async (bookId, signal) => {
+    const progress = await storage.getProgress(bookId);
+    if (!progress) return undefined;
+    const { position, fraction, readAt } = progress;
+    const body = JSON.stringify({ position, fraction, readAt } satisfies PutProgressRequest);
+    const res = await api(`/api/books/${bookId}/progress`, { method: 'PUT', body, signal });
+    return { progress: (await res.json()) as Progress };
   };
 
 /**

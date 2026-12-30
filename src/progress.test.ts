@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Block } from '../shared/book';
-import { latestWriter, progressScale } from './progress';
+import { latestWriter, progressScale, remoteProgress } from './progress';
 
 const p = (n: number): Block => ({
   type: 'paragraph',
@@ -71,4 +71,30 @@ test('寫入途中只保留最新的值，失敗後仍可繼續', async () => {
   save(5);
   expect(written).toEqual([1, 4, 5]);
   expect(errors).toBe(1);
+});
+
+test('只回報其他裝置較新的進度，且同一筆只回報一次', () => {
+  const from = (offset: number, readAt: number) => ({
+    bookId: 'a',
+    position: at(0, 0, offset),
+    fraction: 0,
+    readAt,
+  });
+  const remote = remoteProgress(100);
+  expect(remote.isNewer(from(1, 100))).toBe(false); // 開書時已知
+  remote.moved(at(0, 0, 5));
+  remote.moved(at(0, 0, 6));
+  expect(remote.isNewer(from(5, 200))).toBe(false); // 自己送出的
+  expect(remote.isNewer(from(9, 150))).toBe(true); // 其他裝置的，即使剛才已經翻頁
+  expect(remote.isNewer(from(9, 150))).toBe(false);
+  expect(remote.isNewer(from(8, 120))).toBe(false);
+
+  // 離開期間其他裝置讀到自己走過的位置，也要回報
+  remote.resumed(300);
+  expect(remote.isNewer(from(6, 300))).toBe(false);
+  expect(remote.isNewer(from(5, 400))).toBe(true);
+  // 原頁與重排的位置不混淆
+  remote.moved({ kind: 'page', page: 3 });
+  expect(remote.isNewer({ ...from(0, 500), position: { kind: 'page', page: 3 } })).toBe(false);
+  expect(remote.isNewer({ ...from(0, 500), position: at(3, 0, 0) })).toBe(true);
 });

@@ -213,7 +213,7 @@ test('暫時錯誤延後重試，間隔逐次加長，不影響其他書', async
 
 test('時鐘過快的裝置送出後改用雲端的時間，才收得到之後的修改', async () => {
   const cloud = { ...book('a'), updatedAt: 5000, coverSha256: null, totalBytes: 1 };
-  const { storage, sync } = open({ senders: { book: async () => cloud } });
+  const { storage, sync } = open({ senders: { book: async () => ({ book: cloud }) } });
   const chapters = { chapters: [], toc: [] };
   await storage.saveBook({ ...book('a'), updatedAt: 9000 }, chapters, {});
   const edited = { ...cloud, title: '別台改的', updatedAt: 6000 };
@@ -223,6 +223,34 @@ test('時鐘過快的裝置送出後改用雲端的時間，才收得到之後�
     title: '別台改的',
     updatedAt: 6000,
   });
+});
+
+test('收到的進度逐筆通知，包含送出後雲端回應的', async () => {
+  const seen: Progress[] = [];
+  const winner = progress('a', 50);
+  const { storage, sync } = open({
+    senders: { book: async () => undefined, progress: async () => ({ progress: winner }) },
+    onProgress: (p) => seen.push(p),
+  });
+  await save(storage);
+  await storage.saveProgress(progress('a', 9));
+  server.pages = [{ ...empty, progress: [progress('a', 60), progress('b', 70)], cursor: 1 }];
+  await sync.run();
+  expect(seen).toEqual([winner, progress('a', 60), progress('b', 70)]);
+  expect((await storage.getProgress('a'))?.readAt).toBe(60);
+});
+
+test('離開 app 時立即送出，回來時取得變更', async () => {
+  const { storage, sync } = open();
+  await sync.run();
+  await save(storage);
+  const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  document.dispatchEvent(new Event('visibilitychange'));
+  await vi.waitFor(() => expect(server.received).toEqual(['PUT /api/books/a']));
+  await vi.waitFor(() => expect(server.since).toHaveLength(2));
+  state.mockReturnValue('visible');
+  document.dispatchEvent(new Event('visibilitychange'));
+  await vi.waitFor(() => expect(server.since).toHaveLength(3));
 });
 
 test('等待時間到了會自動重試', async () => {

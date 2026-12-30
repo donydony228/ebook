@@ -1,6 +1,7 @@
-import type { ApiErrorCode, ChangesResponse, RemoteBook } from '../shared/api';
+import type { ApiErrorCode, ChangesResponse } from '../shared/api';
+import type { Progress } from '../shared/book';
 import { ApiFailure, api } from './api';
-import type { Change, ChangeKind, createStorage } from './storage';
+import type { Accepted, Change, ChangeKind, createStorage } from './storage';
 
 /** offline、locked：全部暫停，等待連線或解鎖 */
 export type SyncState = 'idle' | 'running' | 'offline' | 'locked';
@@ -8,9 +9,9 @@ export type SyncState = 'idle' | 'running' | 'offline' | 'locked';
 /**
  * 送出一種變更：讀取最新的本機資料後呼叫 API，失敗時讓 ApiFailure 直接拋出。
  * 同一筆變更可能送出不只一次，所以必須可安全重送；signal 要傳給每個請求。
- * 雲端回應書籍資訊時須回傳，讓本機採用。
+ * 雲端回應書籍資訊或進度時須回傳，讓本機採用。
  */
-export type Sender = (bookId: string, signal: AbortSignal) => Promise<RemoteBook | undefined>;
+export type Sender = (bookId: string, signal: AbortSignal) => Promise<Accepted | undefined>;
 
 /** 重送也不會成功的錯誤；其餘都視為暫時的 */
 const PERMANENT: ReadonlySet<string> = new Set<ApiErrorCode>([
@@ -47,6 +48,8 @@ export function createSync(options: {
   onState?: (state: SyncState) => void;
   /** 已套用雲端變更，畫面需要更新 */
   onApplied?: () => void;
+  /** 收到雲端的進度，包含這台裝置自己送出的 */
+  onProgress?: (progress: Progress) => void;
 }) {
   const { storage, senders } = options;
   let running: Promise<void> | undefined;
@@ -57,7 +60,7 @@ export function createSync(options: {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function send(change: Change, sender: Sender) {
-    let accepted: RemoteBook | undefined;
+    let accepted: Accepted | undefined;
     try {
       accepted = await sender(change.bookId, AbortSignal.timeout(TIMEOUT[change.kind]));
     } catch (error) {
@@ -73,6 +76,7 @@ export function createSync(options: {
       return;
     }
     await storage.finishChange(change, accepted);
+    if (accepted?.progress) options.onProgress?.(accepted.progress);
   }
 
   async function push() {
@@ -106,6 +110,7 @@ export function createSync(options: {
       const page = (await response.json()) as ChangesResponse;
       await storage.applyChanges(page);
       if (page.books.length || page.progress.length || page.deleted.length) options.onApplied?.();
+      for (const item of page.progress) options.onProgress?.(item);
       more = page.more && page.cursor > since; // 沒有前進時停止，避免無限迴圈
     }
   }
@@ -152,11 +157,10 @@ export function createSync(options: {
     return running;
   }
 
-  const onVisible = () => {
-    if (document.visibilityState === 'visible') run();
-  };
+  /** 回到 app 時取得變更；離開時趁還沒被系統暫停，送出最後的進度 */
+  const onVisibility = () => void run();
   addEventListener('online', run);
-  document.addEventListener('visibilitychange', onVisible);
+  document.addEventListener('visibilitychange', onVisibility);
 
   return {
     run,
@@ -169,7 +173,7 @@ export function createSync(options: {
       stopped = true;
       clearTimeout(timer);
       removeEventListener('online', run);
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', onVisibility);
     },
   };
 }

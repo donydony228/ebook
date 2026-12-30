@@ -27,6 +27,12 @@ export interface Change {
   error?: ApiErrorCode;
 }
 
+/** 雲端接受變更後回應的內容 */
+export interface Accepted {
+  book?: RemoteBook;
+  progress?: Progress;
+}
+
 interface Schema extends DBSchema {
   queue: { key: string; value: Change };
   /** cursor：已套用到哪一次雲端變更 */
@@ -219,11 +225,16 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
       return (await open()).get('progress', bookId);
     },
 
-    /** 書已刪除時不寫入，避免留下孤兒進度。回傳是否已保存。 */
+    /**
+     * 書已刪除時不寫入，避免留下孤兒進度。回傳是否已保存。
+     * 時間一定比已知的進度晚：時鐘較慢的裝置看過其他裝置的進度後繼續閱讀，才會以這裡為準。
+     */
     saveProgress(progress: Progress): Promise<boolean> {
       return write(['books', 'progress', 'queue'], async (tx) => {
         if (!(await tx.objectStore('books').getKey(progress.bookId))) return false;
-        await tx.objectStore('progress').put(progress);
+        const known = await tx.objectStore('progress').get(progress.bookId);
+        const readAt = Math.max(progress.readAt, (known?.readAt ?? -1) + 1);
+        await tx.objectStore('progress').put({ ...progress, readAt });
         await enqueue(tx, 'progress', progress.bookId);
         return true;
       });
@@ -243,16 +254,17 @@ export function createStorage(name = 'ebook', migrations = MIGRATIONS) {
     },
 
     /**
-     * 已送達，改用雲端回應的書籍資訊：時鐘不準的裝置若保留自己的時間，會略過之後的雲端變更。
+     * 已送達，改用雲端回應的內容：時鐘不準的裝置若保留自己的時間，會略過之後的雲端變更。
      * 送出期間又有新的變更時，兩者都保留本機的，之後再送。
      */
-    async finishChange({ key, version }: Change, remote?: RemoteBook) {
-      await write(['books', 'queue'], async (tx) => {
+    async finishChange({ key, version }: Change, { book, progress }: Accepted = {}) {
+      await write(['books', 'progress', 'queue'], async (tx) => {
         const now = await tx.objectStore('queue').get(key);
         if (now?.version !== version) return;
         await tx.objectStore('queue').delete(key);
         // 書若已刪除，佇列也已一併清除，不會走到這裡
-        if (remote) await tx.objectStore('books').put(toBook(remote));
+        if (book) await tx.objectStore('books').put(toBook(book));
+        if (progress) await tx.objectStore('progress').put(progress);
       });
     },
 

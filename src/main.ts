@@ -4,14 +4,14 @@ import { ApiFailure, unlock } from './api';
 import { startAppearance } from './appearance';
 import { importPanel } from './import-panel';
 import { parsers } from './parsers';
-import { latestWriter } from './progress';
+import { latestWriter, remoteProgress } from './progress';
 import { reader } from './reader';
 import { createStorage, StorageError } from './storage';
 import { createSync } from './sync';
-import { bookUploader, downloadBook } from './transfer';
+import { bookUploader, downloadBook, progressSender } from './transfer';
 import { button, emptyState, h, progressBar, toast } from './ui';
 import './library.css';
-import type { Book } from '../shared/book';
+import type { Book, Progress } from '../shared/book';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('找不到 #app');
@@ -22,15 +22,28 @@ const storage = createStorage();
 const main = h('div', { className: 'library__main' });
 const sync = createSync({
   storage,
-  senders: { book: bookUploader(storage) },
+  senders: { book: bookUploader(storage), progress: progressSender(storage) },
   onApplied: showBooks,
+  onProgress: (progress) => receive?.(progress),
 });
+/** 正在閱讀時，處理雲端送來的進度 */
+let receive: ((progress: Progress) => void) | undefined;
+/** 翻頁時不必每次都送出，每 30 秒合併成一次；離開 app 或關閉書時會立即送出 */
+let soon: ReturnType<typeof setTimeout> | undefined;
+function syncSoon() {
+  soon ??= setTimeout(syncNow, 30_000);
+}
+function syncNow() {
+  clearTimeout(soon);
+  soon = undefined;
+  sync.run();
+}
 const panel = importPanel({
   storage,
   parsers,
   onImported: () => {
     showBooks();
-    sync.run();
+    syncNow();
   },
 });
 /** 正在下載的書與它的進度列 */
@@ -131,21 +144,44 @@ async function openBook(book: Book) {
     if (!warned) toast('無法保存閱讀位置。請確認裝置還有儲存空間。');
     warned = true;
   });
+  const remote = remoteProgress(progress?.readAt ?? 0);
   const view = reader({
     book,
     content,
     storage,
     ...(progress && { position: progress.position }),
-    onMove: (position, fraction) =>
-      save({ bookId: book.id, position, fraction, readAt: Date.now() }),
+    onMove: (position, fraction) => {
+      remote.moved(position);
+      save({ bookId: book.id, position, fraction, readAt: Date.now() });
+      syncSoon();
+    },
     onClose: () => history.back(),
   });
+  // 不直接跳頁，由使用者決定；繼續翻頁就以這台裝置的位置為準
+  receive = (progress) => {
+    if (progress.bookId !== book.id || !remote.isNewer(progress)) return;
+    toast(`其他裝置讀到較新的位置（${(progress.fraction * 100).toFixed(1)}%）。`, {
+      label: '前往',
+      onClick: () => {
+        if (view.el.isConnected) view.goTo(progress.position); // 提示還在時可能已關閉這本書
+      },
+    });
+  };
+  const onResume = async () => {
+    if (document.visibilityState !== 'visible') return;
+    const known = await storage.getProgress(book.id).catch(() => undefined);
+    if (known) remote.resumed(known.readAt);
+  };
+  document.addEventListener('visibilitychange', onResume);
   // 讓 iPhone 的返回手勢與瀏覽器的上一頁回到書庫，而不是離開 app
   history.pushState(null, '');
   addEventListener(
     'popstate',
     () => {
       view.destroy();
+      receive = undefined;
+      document.removeEventListener('visibilitychange', onResume);
+      syncNow();
       library.hidden = false;
       if (opener instanceof HTMLElement) opener.focus();
     },
@@ -154,6 +190,7 @@ async function openBook(book: Book) {
   library.hidden = true;
   app?.append(view.el);
   view.focus();
+  syncNow(); // 取得其他裝置較新的位置
 }
 
 // 尚未解鎖時會顯示解鎖對話框；離線或失敗不影響本機內容。

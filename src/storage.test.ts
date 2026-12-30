@@ -221,13 +221,13 @@ test('送達後採用雲端的書籍資訊；送出期間又有新變更時保�
   const [old] = await s.listChanges();
   await s.saveBook({ ...book(), updatedAt: 9500 }, content, {});
   if (!old) throw new Error('沒有變更');
-  await s.finishChange(old, remote);
+  await s.finishChange(old, { book: remote });
   expect((await s.listBooks())[0]?.book.updatedAt).toBe(9500);
   expect(await s.listChanges()).toHaveLength(1);
 
   const [now] = await s.listChanges();
   if (!now) throw new Error('沒有變更');
-  await s.finishChange(now, remote);
+  await s.finishChange(now, { book: remote });
   expect((await s.listBooks())[0]?.book).toEqual({ ...book(), updatedAt: 5000 });
   expect(await s.listChanges()).toEqual([]);
 
@@ -235,7 +235,7 @@ test('送達後採用雲端的書籍資訊；送出期間又有新變更時保�
   await s.saveBook(book(), content, {});
   const [last] = await s.listChanges();
   await s.deleteBook('a');
-  if (last) await s.finishChange(last, remote);
+  if (last) await s.finishChange(last, { book: remote });
   expect(await s.listBooks()).toEqual([]);
 });
 
@@ -244,4 +244,25 @@ test('書已刪除時不保存下載的檔案與內容', async () => {
   expect(await s.saveFile('a', 'cover', new Blob(['x']))).toBe(false);
   expect(await s.saveContent('a', content)).toBe(false);
   expect(await s.getParts('a')).toEqual({ book: undefined, content: undefined, files: [] });
+});
+
+test('進度的時間一定比已知的晚；送達後採用雲端回應的進度', async () => {
+  const s = createStorage(freshName());
+  await s.saveBook(book(), content, {});
+  await s.applyChanges({
+    books: [],
+    deleted: [],
+    cursor: 1,
+    progress: [{ ...progress(), readAt: 9000 }],
+  });
+  await s.saveProgress({ ...progress(), readAt: 100, fraction: 0.7 }); // 這台的時鐘較慢
+  expect(await s.getProgress('a')).toMatchObject({ readAt: 9001, fraction: 0.7 });
+  await s.saveProgress({ ...progress(), readAt: 9500 });
+  expect(await s.getProgress('a')).toMatchObject({ readAt: 9500 });
+
+  const sent = (await s.listChanges()).find((c) => c.kind === 'progress');
+  if (!sent) throw new Error('沒有變更');
+  const cloud = { ...progress(), readAt: 9200, fraction: 0.9 };
+  await s.finishChange(sent, { progress: cloud });
+  expect(await s.getProgress('a')).toEqual(cloud);
 });

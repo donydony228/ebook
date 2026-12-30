@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T09:58:14.262Z",
+  "updatedAt": "2026-12-30T10:02:12.228Z",
   "broken": [],
   "counts": {
-    "backlog": 14,
+    "backlog": 13,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 31
+    "done": 32
   },
   "implementing": [],
   "verify": [],
@@ -627,6 +627,34 @@
       "contentPreview": "【目標與範圍】匯入成功後把書籍加入上傳佇列；其他裝置取得書籍清單，並可下載解析後內容與原檔。\n\n【非目標】不提供選擇性管理介面（見 TASK-043）。\n\n【驗收標準】匯入後不需手動操作即上傳；下載完成並檢查完整性後才標示可離線閱讀；中斷後可重試；手機不需重新解析。\n\n【驗證方法】以本機 Worker 做整合測試，含上傳與下載中斷。\n\n【具體風險】網路存取：不完整的下載若被當成完整書籍，離線時才會發現無法閱讀。"
     },
     {
+      "id": "TASK-022",
+      "title": "前端：閱讀進度同步",
+      "stage": "done",
+      "epic": "雲端同步",
+      "userStory": "閱讀進度同步",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。閱讀進度跨裝置同步，較新的位置以提示詢問。",
+      "claimedAt": "2026-12-30T09:58:35.089Z",
+      "risk": "medium",
+      "track": "integration",
+      "dependsOn": [
+        "TASK-020"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】把本機閱讀位置合併後送出，開書或回到 app 時取得較新的位置。\n\n【非目標】不做多裝置即時同步，不保留進度歷史。\n\n【驗收標準】換裝置後回到同一段落；以最後閱讀時間決定勝負；閱讀途中不會突然跳頁，而是提示是否前往較新的位置；翻頁不會每次都發出請求。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線衝突與裝置時間偏差。\n\n【具體風險】網路存取：裝置時間不準時，舊進度可能覆蓋新進度。"
+    },
+    {
       "id": "TASK-031",
       "title": "閱讀器架構基礎：分頁與內容顯示",
       "stage": "done",
@@ -933,32 +961,6 @@
     }
   ],
   "backlog": [
-    {
-      "id": "TASK-022",
-      "title": "前端：閱讀進度同步",
-      "stage": "backlog",
-      "epic": "雲端同步",
-      "userStory": "閱讀進度同步",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。進度要合併後才送，不可每翻一頁就送。",
-      "claimedAt": "",
-      "risk": "medium",
-      "track": "integration",
-      "dependsOn": [
-        "TASK-020"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】把本機閱讀位置合併後送出，開書或回到 app 時取得較新的位置。\n\n【非目標】不做多裝置即時同步，不保留進度歷史。\n\n【驗收標準】換裝置後回到同一段落；以最後閱讀時間決定勝負；閱讀途中不會突然跳頁，而是提示是否前往較新的位置；翻頁不會每次都發出請求。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線衝突與裝置時間偏差。\n\n【具體風險】網路存取：裝置時間不準時，舊進度可能覆蓋新進度。"
-    },
     {
       "id": "TASK-023",
       "title": "前端：書籍資料與刪除同步",

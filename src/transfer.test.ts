@@ -4,7 +4,7 @@ import { ORIGIN, type Server, startServer } from '../dev/test-server';
 import type { ChangesResponse, RemoteBook } from '../shared/api';
 import type { Book, BookContent } from '../shared/book';
 import { createStorage } from './storage';
-import { bookUploader, downloadBook } from './transfer';
+import { bookUploader, downloadBook, progressSender } from './transfer';
 
 vi.mock('./unlock', () => ({ requestUnlock: async () => false }));
 
@@ -120,7 +120,7 @@ test('上傳中斷時雲端看不到書；重試只傳缺少的檔案', async ()
   intercept = (_, next) => next();
   sent = [];
   const remote = await bookUploader(computer)(book.id, signal());
-  expect(remote).toMatchObject({ ...book, totalBytes: expect.any(Number) });
+  expect(remote?.book).toMatchObject({ ...book, totalBytes: expect.any(Number) });
   expect(uploads()).toHaveLength(2); // 共 4 種內容，已傳過 2 種
   // 已完成後再送一次，不會重傳
   sent = [];
@@ -132,7 +132,7 @@ test('回傳伺服器認可的時間，供時鐘過快的裝置採用', async ()
   const book = { ...newBook(), updatedAt: Date.now() + 1e9 };
   const computer = device();
   await computer.saveBook(book, content, FILES);
-  const remote = (await bookUploader(computer)(book.id, signal())) as RemoteBook;
+  const remote = (await bookUploader(computer)(book.id, signal()))?.book as RemoteBook;
   expect(remote.updatedAt).toBeLessThanOrEqual(Date.now());
 });
 
@@ -220,4 +220,39 @@ test('下載期間書被刪除時，不留下任何檔案', async () => {
   // 雲端已刪除
   await fetch(`/api/books/${book.id}`, { method: 'DELETE' });
   await expect(downloadBook(phone, book.id)).rejects.toMatchObject({ code: 'deleted' });
+});
+
+test('進度以最後閱讀的裝置為準，時鐘不準也能接續', async () => {
+  const { book, computer, phone } = await uploaded();
+  const position = (offset: number) => ({ kind: 'text', chapter: 0, block: 0, offset }) as const;
+  const turn = async (device: typeof phone, offset: number, readAt: number) => {
+    await device.saveProgress({
+      bookId: book.id,
+      position: position(offset),
+      fraction: 0.1,
+      readAt,
+    });
+    return send(device);
+  };
+  /** 如同步流程送出，並採用回應 */
+  const send = async (device: typeof phone) => {
+    const change = (await device.listChanges()).find((c) => c.kind === 'progress');
+    const accepted = await progressSender(device)(book.id, signal());
+    if (change) await device.finishChange(change, accepted);
+    return accepted?.progress;
+  };
+  const now = Date.now();
+  expect(await progressSender(phone)(book.id, signal())).toBeUndefined(); // 還沒讀過
+  await turn(computer, 1, now - 60_000);
+  // 手機較早讀過，現在才連線：回應電腦較新的位置，手機改用它
+  expect(await turn(phone, 2, now - 120_000)).toMatchObject({ position: position(1) });
+  expect(await phone.getProgress(book.id)).toMatchObject({ position: position(1) });
+  // 手機時鐘慢一小時，但接著電腦的位置繼續讀，仍以手機為準
+  expect(await turn(phone, 3, now - 3_600_000)).toMatchObject({ position: position(3) });
+  // 電腦時鐘快一小時：雲端改用伺服器時間，之後手機仍可更新
+  const fast = await turn(computer, 4, now + 3_600_000);
+  expect(fast?.readAt).toBeLessThanOrEqual(Date.now());
+  expect((await computer.getProgress(book.id))?.readAt).toBe(fast?.readAt);
+  await new Promise((r) => setTimeout(r, 5));
+  expect(await turn(phone, 5, Date.now())).toMatchObject({ position: position(5) });
 });

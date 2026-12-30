@@ -2,17 +2,19 @@
   "id": "TASK-022",
   "title": "前端：閱讀進度同步",
   "content": "【目標與範圍】把本機閱讀位置合併後送出，開書或回到 app 時取得較新的位置。\n\n【非目標】不做多裝置即時同步，不保留進度歷史。\n\n【驗收標準】換裝置後回到同一段落；以最後閱讀時間決定勝負；閱讀途中不會突然跳頁，而是提示是否前往較新的位置；翻頁不會每次都發出請求。\n\n【驗證方法】兩個瀏覽器環境的整合測試，含離線衝突與裝置時間偏差。\n\n【具體風險】網路存取：裝置時間不準時，舊進度可能覆蓋新進度。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "medium",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "TASK-020 審查交接：送出成功後依架構地圖「採用回應」覆寫本機，與 finishChange 同一筆交易，不可用 applyChanges()；測試須含時鐘快與慢兩種情境。進度要合併後才送，不可每翻一頁就送。",
-  "claimedAt": "",
+  "progressNote": "完成。閱讀進度跨裝置同步，較新的位置以提示詢問。",
+  "claimedAt": "2026-12-30T09:58:35.089Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-30T09:50:25.690Z",
+  "updatedAt": "2026-12-30T10:02:12.223Z",
   "epic": "雲端同步",
   "userStory": "閱讀進度同步",
   "track": "integration",
@@ -31,11 +33,11 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
@@ -49,9 +51,18 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npx vitest run：306 項通過；typecheck、lint、build 通過",
+      "WebKit：同步與閱讀器測試通過",
+      "兩台裝置實測（電腦 Chrome、手機尺寸 WebKit）：換裝置後位置完全相同；翻 25 頁期間沒有寫入請求，關閉書後送出 1 次；回到 app 立刻翻頁仍出現提示且不跳頁",
+      "對真正的 Worker 測試：離線衝突、時鐘快與慢一小時",
+      "變異測試 9 項全部抓到"
+    ],
+    "findings": [
+      "修正：剛回到 app 就翻頁時，其他裝置較新的位置會被忽略",
+      "修正：時鐘較慢的裝置接續閱讀後，進度永遠被判定為較舊"
+    ],
+    "residual": "未在 iPhone 實機測試。離線且時鐘過快的裝置，恢復連線時會以上傳時間計，可能蓋掉其他裝置較晚的位置。提示停留 8 秒，錯過後繼續翻頁就以這台裝置為準。"
   },
   "comments": []
 }
