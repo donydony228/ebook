@@ -2,17 +2,19 @@
   "id": "TASK-037",
   "title": "外觀面板：字級、行距與邊距",
   "content": "【目標與範圍】建立閱讀器內的外觀面板與共用設定儲存，提供字級、行距與邊距調整並即時預覽。\n\n【非目標】不做每本書獨立設定，設定不跨裝置同步。\n\n【驗收標準】調整後停在同一段落；重新開啟後保留設定；最大字級不破版；可一鍵恢復預設；原頁模式停用不適用的選項。\n\n【驗證方法】設定儲存測試、最小與最大組合截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只保存本機偏好。",
-  "stage": "backlog",
+  "stage": "done",
   "risk": "low",
   "owner": "Desmond",
-  "agent": "",
-  "reviewers": [],
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
   "blockedReason": "",
-  "progressNote": "",
-  "claimedAt": "",
+  "progressNote": "完成。TASK-038、040 把主題與字體加進 src/appearance.ts 的 Appearance 與面板。",
+  "claimedAt": "2026-12-30T07:28:53.247Z",
   "approvalRequired": false,
   "createdAt": "2026-12-29",
-  "updatedAt": "2026-12-29T22:15:30.843Z",
+  "updatedAt": "2026-12-30T07:30:34.032Z",
   "epic": "閱讀外觀設定",
   "userStory": "字級、行距與邊距",
   "track": "frontend",
@@ -43,16 +45,16 @@
   },
   "gates": {
     "product": false,
-    "ui": false,
+    "ui": true,
     "architecture": false,
     "security": false,
-    "test": false,
-    "code_review": false
+    "test": true,
+    "code_review": true
   },
   "links": {
     "featureSpec": "",
-    "screenSpec": "",
-    "mockupDecision": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
     "taskCard": "",
     "verificationReport": "",
     "pr": ""
@@ -62,9 +64,17 @@
     "ai/context/architecture-map.md"
   ],
   "evidence": {
-    "commands": [],
-    "findings": [],
-    "residual": ""
+    "commands": [
+      "npm test：186 項通過，新增 5 項（套用與停在原句、恢復預設、損壞設定、最大與最小組合不裁切）",
+      "WebKit 執行 reader 與 ui 測試：44 項通過",
+      "npm run lint、typecheck、build：通過",
+      "實際畫面（WebKit 375 寬、Chrome 1200 寬）：最大與最小組合、重新載入後保留設定；截圖 mockups/reader-外觀*.png"
+    ],
+    "findings": [
+      "600 段的章節拖曳字級，每格重新排版：WebKit 11 到 15 ms、Chrome 6 到 7 ms（電腦上）",
+      "多層清單的縮排原本沒有上限，大字級時會擠掉文字；已限制為一半寬度"
+    ],
+    "residual": "驗收標準的「原頁模式停用不適用的選項」尚未驗證：該模式由 TASK-035 建立。未在實體 iPhone 上操作。"
   },
   "comments": []
 }

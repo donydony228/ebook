@@ -3,6 +3,7 @@ import './styles/base.css';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import type { Block, Book, BookContent } from '../shared/book';
+import { applyAppearance, loadAppearance } from './appearance';
 import { reader, type TextPosition } from './reader';
 
 const book: Book = {
@@ -76,6 +77,8 @@ async function open(
 beforeEach(() => document.documentElement.style.setProperty('--duration-base', '0s'));
 afterEach(() => {
   view?.destroy();
+  localStorage.clear();
+  document.documentElement.removeAttribute('style');
   for (const el of document.querySelectorAll('.toast')) el.remove();
   document.body.replaceChildren();
 });
@@ -775,3 +778,94 @@ test('窄螢幕與長章名：工具列維持兩排，百分比不被擠掉', as
   const buttons = [...document.querySelectorAll('.reader__bar button')].map((b) => box(b).top);
   expect(new Set(buttons).size).toBe(1);
 });
+
+// ---- 閱讀外觀 ----
+
+const choose = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('dialog[open] .segmented label, dialog[open] .btn')]
+    .filter((el) => el.textContent === name)
+    .at(-1)
+    ?.click();
+function setSize(value: number) {
+  const input = sheet()?.querySelector('input[type="range"]') as HTMLInputElement;
+  input.valueAsNumber = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+const reading = () => {
+  const { fontSize, lineHeight, columnGap } = getComputedStyle(flowOf());
+  return { fontSize, lineHeight, columnGap };
+};
+
+test('調整外觀立即套用並停在同一句，不改變閱讀位置；可恢復預設', async () => {
+  await page.viewport(390, 844);
+  const onMove = vi.fn();
+  const start = at(0, 0, 3000);
+  const r = await open(contentOf([p(long(200))]), { position: start, onMove });
+  const before = reading(); // 只用 tokens.css
+  const text = long(200).slice(3000, 3008);
+  const [, count] = pages();
+  button('閱讀外觀').click();
+  setSize(30);
+  choose('鬆');
+  choose('寬');
+  await frame();
+  expect(reading()).toEqual({ fontSize: '30px', lineHeight: '60px', columnGap: '80px' });
+  expect(pages()[1]).toBeGreaterThan(count * 2);
+  expect(visibleText()).toContain(text);
+  expect(r.position()).toEqual(start);
+  expect(onMove).not.toHaveBeenCalled();
+  expect(loadAppearance()).toEqual({ size: 30, leading: 'loose', margin: 'wide' });
+
+  choose('恢復預設');
+  await frame();
+  expect(reading()).toEqual(before); // 程式的預設與 tokens.css 一致
+  expect(pages()[1]).toBe(count);
+  expect(visibleText()).toContain(text);
+  expect(sheet()?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe('20');
+  expect(
+    [...document.querySelectorAll('dialog[open] label:has(:checked)')].map((l) => l.textContent),
+  ).toEqual(['適中', '適中']);
+
+  await userEvent.keyboard('{Escape}');
+  expect(sheet()).toBeNull();
+  button('閱讀外觀').click();
+  r.destroy();
+  expect(sheet()).toBeNull();
+});
+
+test('保存的外觀內容損壞時，只有無效的項目退回預設', () => {
+  const defaults = { size: 20, leading: 'normal', margin: 'normal' };
+  for (const bad of ['{', 'null', '3', '{"size":99,"leading":"toString","margin":1}']) {
+    localStorage.setItem('appearance', bad);
+    expect(loadAppearance()).toEqual(defaults);
+  }
+  localStorage.setItem('appearance', '{"size":"24","leading":"loose"}');
+  expect(loadAppearance()).toEqual({ ...defaults, leading: 'loose' });
+});
+
+test.each([
+  [375, 667, 30, 'loose', 'wide'],
+  [375, 667, 16, 'tight', 'narrow'],
+  [667, 375, 30, 'loose', 'wide'],
+] as const)(
+  '%i×%i、字級 %i：內文與多層清單不被裁切',
+  async (width, height, size, leading, margin) => {
+    await page.viewport(width, height);
+    applyAppearance({ size, leading, margin });
+    const blocks: Block[] = [
+      ...MIXED,
+      { type: 'listItem', marker: '•', depth: 9, spans: [{ text: long(2) }] },
+    ];
+    const r = await open(contentOf(blocks));
+    let all = '';
+    for (let n = pages()[1]; n > 0; n--) {
+      all += visibleText();
+      r.next();
+    }
+    expect(squash(all)).toBe(squash(textOf(blocks)));
+    const item = [...flowOf().children].at(-1) as HTMLElement;
+    expect(item.getClientRects()[0]?.width).toBeGreaterThan(200);
+    const { paddingLeft } = getComputedStyle(item);
+    expect(Number.parseFloat(paddingLeft)).toBeLessThan(width / 2);
+  },
+);

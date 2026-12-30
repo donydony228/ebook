@@ -69,7 +69,7 @@
   white-space: pre-wrap;
 }
 .reader__flow .reader__item {
-  padding-left: calc((var(--depth) + 1) * 1.5em);
+  padding-left: min((var(--depth) + 1) * 1.5em, 50%); /* 大字級時多層清單仍留得下文字 */
   text-indent: 0;
 }
 .reader__item::before {
@@ -116,7 +116,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-8) var(--space-4);
   max-width: 480px;
   margin: 0 auto;
   padding: var(--space-8);
@@ -143,6 +143,9 @@
 .reader__bar output {
   flex: none;
   font-variant-numeric: tabular-nums;
+}
+.reader__bar .btn:not(.btn--icon) {
+  padding-inline: var(--space-12); /* 375 寬時與四個圖示同排 */
 }
 .reader__bar .btn--icon + .btn:not(.btn--icon) {
   margin-left: auto;

@@ -1,4 +1,5 @@
 import type { Block, Book, BookContent, Position } from '../shared/book';
+import { openAppearance } from './appearance';
 import { progressScale, textLength } from './progress';
 import './reader.css';
 import type { createStorage } from './storage';
@@ -65,13 +66,21 @@ export function reader(options: {
     iconOnly: true,
     onClick: options.onClose,
   });
-  let closeToc: (() => void) | undefined;
+  let closeSheet: (() => void) | undefined;
   const contents = button({
     label: '目錄',
     icon: 'list',
     iconOnly: true,
     onClick: () => {
-      closeToc = openToc({ toc: content.toc, position: anchor, onSelect });
+      closeSheet = openToc({ toc: content.toc, position: anchor, onSelect });
+    },
+  });
+  const appearance = button({
+    label: '閱讀外觀',
+    icon: 'text',
+    iconOnly: true,
+    onClick: () => {
+      closeSheet = openAppearance(layout);
     },
   });
   /** 滑桿選的值。拖曳中與跳轉後都維持它，直到用其他方式移動 */
@@ -117,6 +126,7 @@ export function reader(options: {
     seek.el,
     back,
     contents,
+    appearance,
     undo,
     previous,
     following,
@@ -412,7 +422,7 @@ export function reader(options: {
     position: (): TextPosition => ({ ...anchor }),
     focus: () => view.focus(),
     destroy() {
-      closeToc?.(); // 目錄開著時也可能用返回手勢離開
+      closeSheet?.(); // 面板開著時也可能用返回手勢離開
       resized.disconnect();
       document.removeEventListener('keydown', onKey);
       releaseImages();

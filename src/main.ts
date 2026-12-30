@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import { api } from './api';
+import { applyAppearance, loadAppearance } from './appearance';
 import { importPanel } from './import-panel';
 import { parsers } from './parsers';
 import { latestWriter } from './progress';
@@ -12,6 +13,8 @@ import type { Book } from '../shared/book';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('找不到 #app');
+
+applyAppearance(loadAppearance());
 
 const storage = createStorage();
 const main = h('div', { className: 'library__main' });

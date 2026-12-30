@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-30T06:57:07.885Z",
+  "updatedAt": "2026-12-30T07:30:34.137Z",
   "broken": [],
   "counts": {
-    "backlog": 25,
+    "backlog": 24,
     "blocked": 0,
     "ready": 0,
     "implementing": 0,
     "verify": 1,
-    "done": 19
+    "done": 20
   },
   "implementing": [],
   "verify": [
@@ -587,6 +587,46 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】顯示全書百分比，並可拖曳進度條跳到任意位置；拖曳時預覽章節名稱。\n\n【非目標】不顯示剩餘閱讀時間。\n\n【驗收標準】放開後才跳轉；可返回跳轉前的位置；螢幕閱讀器可讀取數值；重排與原頁模式都可用。\n\n【驗證方法】位置換算測試、操作截圖。\n\n【具體風險】未識別出高風險清單中的任一類；僅處理本機位置。"
+    },
+    {
+      "id": "TASK-037",
+      "title": "外觀面板：字級、行距與邊距",
+      "stage": "done",
+      "epic": "閱讀外觀設定",
+      "userStory": "字級、行距與邊距",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。TASK-038、040 把主題與字體加進 src/appearance.ts 的 Appearance 與面板。",
+      "claimedAt": "2026-12-30T07:28:53.247Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-031"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "ai/artifacts/專案設置/mockup-decision-版面.md",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】建立閱讀器內的外觀面板與共用設定儲存，提供字級、行距與邊距調整並即時預覽。\n\n【非目標】不做每本書獨立設定，設定不跨裝置同步。\n\n【驗收標準】調整後停在同一段落；重新開啟後保留設定；最大字級不破版；可一鍵恢復預設；原頁模式停用不適用的選項。\n\n【驗證方法】設定儲存測試、最小與最大組合截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只保存本機偏好。"
     }
   ],
   "backlog": [
@@ -1021,7 +1061,7 @@
       "agent": "",
       "reviewers": [],
       "blockedReason": "",
-      "progressNote": "接手注意：TASK-036 的進度滑桿目前只支援重排模式；本卡須接上原頁模式的頁數換算，並驗證拖曳、返回與朗讀。",
+      "progressNote": "接手注意：(1) TASK-036 的進度滑桿目前只支援重排模式，須接上原頁模式的頁數換算，並驗證拖曳、返回與朗讀。(2) TASK-037 的外觀面板在原頁模式須停用字級、行距與邊距。(3) 工具列在 375 寬時已排滿，加入原頁模式按鈕須重新安排。",
       "claimedAt": "",
       "risk": "low",
       "track": "frontend",
@@ -1039,44 +1079,6 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】按需繪製 PDF 原始頁面，支援雙指縮放、拖曳與雙擊放大，並可與重排模式互換位置。\n\n【非目標】不做 PDF 註記、表單與文字選取。\n\n【驗收標準】切換模式後位於對應頁面附近；放大時拖曳不誤翻頁；掃描型 PDF 直接進入原頁；連續翻 300 頁時記憶體不持續增加。\n\n【驗證方法】模式切換測試、300 頁記憶體紀錄、iPhone 實機檢查。\n\n【具體風險】檔案處理由 TASK-014 承擔；本卡的主要問題是 iPhone 記憶體不足造成重新載入，不屬高風險清單。"
-    },
-    {
-      "id": "TASK-037",
-      "title": "外觀面板：字級、行距與邊距",
-      "stage": "backlog",
-      "epic": "閱讀外觀設定",
-      "userStory": "字級、行距與邊距",
-      "agent": "",
-      "reviewers": [],
-      "blockedReason": "",
-      "progressNote": "",
-      "claimedAt": "",
-      "risk": "low",
-      "track": "frontend",
-      "dependsOn": [
-        "TASK-001",
-        "TASK-002",
-        "TASK-003",
-        "TASK-004",
-        "TASK-005",
-        "TASK-006",
-        "TASK-007",
-        "TASK-008",
-        "TASK-009",
-        "TASK-010",
-        "TASK-011",
-        "TASK-012",
-        "TASK-031"
-      ],
-      "links": {
-        "featureSpec": "",
-        "screenSpec": "",
-        "mockupDecision": "",
-        "taskCard": "",
-        "verificationReport": "",
-        "pr": ""
-      },
-      "contentPreview": "【目標與範圍】建立閱讀器內的外觀面板與共用設定儲存，提供字級、行距與邊距調整並即時預覽。\n\n【非目標】不做每本書獨立設定，設定不跨裝置同步。\n\n【驗收標準】調整後停在同一段落；重新開啟後保留設定；最大字級不破版；可一鍵恢復預設；原頁模式停用不適用的選項。\n\n【驗證方法】設定儲存測試、最小與最大組合截圖。\n\n【具體風險】未識別出高風險清單中的任一類；只保存本機偏好。"
     },
     {
       "id": "TASK-038",
