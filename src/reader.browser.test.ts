@@ -1047,11 +1047,13 @@ test.each([
   const r = await open(contentOf(MIXED));
   expect(scroller().scrollWidth).toBeLessThanOrEqual(scroller().clientWidth);
   const end = scroller().scrollHeight - scroller().clientHeight;
-  for (let top = 100; top < end; top += 377) {
+  for (let top = 100; top < end; top += 37) {
     await scrollTo(top);
     const position = r.position();
     const line = topLine(5);
-    const block = MIXED[position.block] as Block;
+    // 最上面是分隔線時，位置指向它，第一行字在下一個區塊
+    const divider = MIXED[position.block]?.type === 'divider';
+    const block = MIXED[position.block + (divider ? 1 : 0)] as Block;
     expect(squash(textOf([block]).slice(position.offset))).toContain(squash(line));
     expect(squash(textOf([block]).slice(position.offset)).indexOf(squash(line))).toBeLessThan(2);
     r.goTo(position);
