@@ -1248,3 +1248,17 @@ test('自動播放：章末停下，按「下一章」接著播放；書末停�
   await vi.waitFor(() => expect(onMove.mock.lastCall?.[1]).toBe(1));
   expect(document.querySelector('.toast')?.textContent).toContain('已經是最後一頁');
 });
+
+test('自動播放：真正點在圖示上也會開始，再點一次暫停', async () => {
+  await page.viewport(390, 844);
+  useScroll(60);
+  await open(contentOf([p(long(300))]));
+  await userEvent.click(button('播放')); // 點在正中央的圖示，按下後圖示會被換掉
+  await wait(500);
+  expect(button('暫停')).toBeTruthy();
+  const { scrollTop } = scroller();
+  expect(scrollTop).toBeGreaterThan(5);
+  await userEvent.click(button('暫停'));
+  expect(button('播放')).toBeTruthy();
+  expect(barOpen()).toBe(true);
+});

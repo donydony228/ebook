@@ -370,7 +370,9 @@ export function reader(options: {
   });
   el.addEventListener('pointercancel', cancelDrag);
   el.addEventListener('click', (e) => {
-    if (dragging || (e.target as Element).closest('.reader__bar, button')) return;
+    // 不用 e.target 往上找：播放鈕按下後會換圖示，被點的那個已經不在畫面上
+    const onControl = e.composedPath().some((n) => n === bar || n instanceof HTMLButtonElement);
+    if (dragging || onControl) return;
     if (press?.selecting || selecting()) return; // 正在選字，或這一下是用來取消選取
     tap(e.clientX);
   });
