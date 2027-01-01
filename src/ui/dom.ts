@@ -29,6 +29,8 @@ const PATHS = {
   next: 'M5 12h14M13 6l6 6-6 6',
   offline: 'M8.5 7a6 6 0 019 3 4 4 0 012.3 6.8M16 18H7a4.3 4.3 0 01-1-8.5M4 4l16 16',
   page: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
+  pause: 'M9 6v12M15 6v12',
+  play: 'M8 5l11 7-11 7z',
   plus: 'M12 5v14M5 12h14',
   previous: 'M19 12H5M11 6l-6 6 6 6',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',

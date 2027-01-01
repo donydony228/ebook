@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T21:55:03.282Z",
+  "updatedAt": "2027-01-01T21:51:55.638Z",
   "broken": [],
   "counts": {
     "backlog": 0,
@@ -7,7 +7,7 @@
     "ready": 0,
     "implementing": 0,
     "verify": 0,
-    "done": 45
+    "done": 47
   },
   "implementing": [],
   "verify": [],
@@ -40,6 +40,64 @@
         "pr": ""
       },
       "contentPreview": "【目標與範圍】建立 Vite + 原生 TypeScript 前端與 Cloudflare Worker（靜態資源與 /api 同網域），含目錄結構、lint、型別檢查、Vitest 與 npm scripts，並填寫 ai/context/project-map.md。舊版程式可用 git show fa1ea57:<路徑> 參考。\n\n【非目標】不做任何產品功能、不建立雲端資源、不引入前端框架。\n\n【驗收標準】npm run dev 可同時開啟頁面與 /api/health；build、lint、typecheck、test 全數通過。\n\n【驗證方法】"
+    },
+    {
+      "id": "TASK-046",
+      "title": "上下捲動模式",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "翻頁操作",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。閱讀外觀可選上下捲動，每章分開。",
+      "claimedAt": "2027-01-01T21:46:47.972Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-031",
+        "TASK-034",
+        "TASK-037"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】閱讀外觀新增「翻頁方式：左右翻頁／上下捲動」，預設左右翻頁，設定存在這台裝置。捲動時一次顯示一章，章末按「下一章」繼續；點畫面任何位置只切換工具列。\n\n【非目標】不跨章連續捲動（2027-01-01 人工選定每章分開）；不支援 PDF 原頁模式。\n\n【驗收標準】捲動後保存位置，重開、改字級、旋轉、切換翻頁方式後回到同一句；目錄、進度滑桿、跨裝置同步照常；左右翻頁行為不變。\n\n【驗證方法】瀏覽器測試與 npm run check；375、390、1200 寬截圖。\n\n【具體風險】未識別出高風險清單中的任一類，不改資料格式。主要風險是位置換算錯"
+    },
+    {
+      "id": "TASK-047",
+      "title": "自動播放",
+      "stage": "done",
+      "epic": "閱讀器",
+      "userStory": "自動播放",
+      "agent": "Claude Code",
+      "reviewers": [
+        "Claude Code"
+      ],
+      "blockedReason": "",
+      "progressNote": "完成。待使用者以 iPhone 確認順暢度與螢幕恆亮。",
+      "claimedAt": "2027-01-01T21:51:55.462Z",
+      "risk": "low",
+      "track": "frontend",
+      "dependsOn": [
+        "TASK-046"
+      ],
+      "links": {
+        "featureSpec": "",
+        "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+        "mockupDecision": "",
+        "taskCard": "",
+        "verificationReport": "",
+        "pr": ""
+      },
+      "contentPreview": "【目標與範圍】捲動模式下工具列以「播放／暫停」取代上一頁、下一頁，畫面依設定速度自動往下捲。速度以每分鐘行數計，播放中可調整並記住。點畫面暫停；手指滑動時讓位，放開後繼續；章末、書末、切到背景、打開面板時停止。播放中保持螢幕恆亮。\n\n【非目標】不自動左右翻頁、不朗讀、不依閱讀速度自動調速；PDF 原頁不適用。\n\n【驗收標準】捲動速度符合設定，換字級後每分鐘行數不變；上述停止條件都成立；在章末停下後按「下一章」接著播放。\n\n【驗證方法】瀏覽器測試與 npm run check；iPhone 實機確認順暢度與螢幕恆亮。\n\n【具體風險】未識別出高風險清單中的任"
     },
     {
       "id": "TASK-002",
@@ -1482,6 +1540,10 @@
         {
           "name": "進度條快速跳頁",
           "definition": "拖曳進度條到書中任意位置，並顯示百分比。"
+        },
+        {
+          "name": "自動播放",
+          "definition": "上下捲動時依設定的速度自動往下捲，不必一直動手。"
         }
       ]
     },

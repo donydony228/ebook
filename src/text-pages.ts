@@ -1,8 +1,12 @@
 import type { Block, Book, BookContent, Position } from '../shared/book';
+import { activeAppearance } from './appearance';
 import { progressScale, textLength } from './progress';
 import type { TextPosition } from './reader';
 import type { createStorage } from './storage';
-import { h } from './ui';
+import { button, h } from './ui';
+
+/** 捲動時隔多久回報一次位置，毫秒 */
+const REPORT_EVERY = 500;
 
 /** 一種翻頁方式。工具列、滑桿與滑動由 reader.ts 處理，兩種方式共用 */
 export interface Pages<P extends Position = Position> {
@@ -30,6 +34,10 @@ export interface Pages<P extends Position = Position> {
   layout(): void;
   /** 回傳 true 代表已處理 */
   onKey?(e: KeyboardEvent): boolean;
+  /** 正在使用上下捲動 */
+  scrolling?(): boolean;
+  /** 已捲到本章末尾 */
+  atBottom?(): boolean;
   destroy(): void;
 }
 
@@ -54,13 +62,16 @@ function renderBlock(block: Block): HTMLElement {
   return el;
 }
 
-/** 重排模式。一次只排版一章，以 CSS 多欄切成頁。 */
+/** 重排模式。一次只排版一章，以 CSS 多欄切成頁，或整章上下捲動。 */
 export function textPages(options: {
   book: Book;
   content: BookContent;
   storage: Pick<ReturnType<typeof createStorage>, 'getFile'>;
   /** 重新排版後觸發，頁數可能改變 */
   onLayout: () => void;
+  /** 使用者捲動時觸發，已限制頻率 */
+  onScroll: () => void;
+  onChapter: (direction: 'next' | 'prev') => void;
 }): Pages<TextPosition> {
   const { book, content, storage } = options;
   const { chapters } = content;
@@ -71,8 +82,25 @@ export function textPages(options: {
   let pageCount = 0;
   let imageUrls: string[] = [];
 
+  /** 上下捲動。此時「頁」的位置以捲動距離（px）表示，與分頁共用同一套換算 */
+  let scroll = false;
+  /** 捲動位置與 anchor 那一行的差距，重新排版後才不會跳動 */
+  let shift = 0;
+  /** 上次處理過的捲動位置，用來分辨使用者的捲動與程式的定位 */
+  let seen = 0;
+  /** 上次排版的尺寸；尺寸剛改變時瀏覽器可能自行移動捲動位置 */
+  let size = '';
+  let report: ReturnType<typeof setTimeout> | undefined;
+
   const flow = h('article', { className: 'reader__flow' });
-  const el = h('div', { className: 'reader__view', tabIndex: -1 }, flow);
+  const before = button({ label: '上一章', onClick: () => options.onChapter('prev') });
+  const after = button({
+    label: '下一章',
+    variant: 'primary',
+    onClick: () => options.onChapter('next'),
+  });
+  const turns = h('nav', { className: 'reader__turns', ariaLabel: '章節' }, before, after);
+  const el = h('div', { className: 'reader__view', tabIndex: -1 }, flow, turns);
 
   // ---- 頁面與閱讀位置的換算 ----
 
@@ -80,9 +108,11 @@ export function textPages(options: {
   /** 相鄰兩頁的水平距離 */
   const pageStep = () => flow.getBoundingClientRect().width + gap();
   const pageAt = (rect: DOMRect | undefined) =>
-    rect
-      ? Math.floor((rect.left - flow.getBoundingClientRect().left + gap() / 2) / pageStep())
-      : undefined;
+    rect && scroll
+      ? rect.top - flow.getBoundingClientRect().top
+      : rect
+        ? Math.floor((rect.left - flow.getBoundingClientRect().left + gap() / 2) / pageStep())
+        : undefined;
 
   /** 共用一個：WebKit 會追蹤每個未回收的 Range，翻很多頁後會拖慢所有 DOM 操作 */
   const range = document.createRange();
@@ -124,6 +154,9 @@ export function textPages(options: {
     return low;
   }
 
+  const bottomOf = (block: Element) =>
+    block.getBoundingClientRect().bottom - flow.getBoundingClientRect().top;
+
   function positionOf(target: number): TextPosition {
     const { chapter } = anchor;
     const blocks = flow.children;
@@ -138,6 +171,9 @@ export function textPages(options: {
       );
       if (offset < length && pageOfCharacter(spanning, offset) !== undefined)
         return { kind: 'text', chapter, block: next - 1, offset };
+      // 捲到圖片中間時停在這張圖片，不跳到後面的文字
+      if (scroll && spanning.matches('img') && bottomOf(spanning) > target + 1)
+        return { kind: 'text', chapter, block: next - 1, offset: 0 };
     }
     return {
       kind: 'text',
@@ -168,11 +204,34 @@ export function textPages(options: {
     releaseImages();
     flow.replaceChildren(...(chapters[chapter]?.blocks ?? []).map(renderBlock));
     for (const img of flow.querySelectorAll('img')) loadImage(img);
+    before.hidden = chapter === 0;
+    after.hidden = chapter >= chapters.length - 1;
   }
 
   function slide(animate: boolean, offset = 0) {
     flow.classList.toggle('is-turning', animate);
     flow.style.translate = `${offset - page * pageStep()}px`;
+  }
+
+  const sizeNow = () => `${el.clientWidth}×${el.clientHeight}`;
+  const atBottom = () => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  function scrollTo(top: number) {
+    if (Math.abs(el.scrollTop - top) >= 1) el.scrollTop = top; // 不必要的寫入會打斷 iPhone 的慣性捲動
+    seen = el.scrollTop;
+  }
+  /** 依目前的捲動位置更新閱讀位置 */
+  function track() {
+    seen = el.scrollTop;
+    anchor = positionOf(seen - 1); // 捲動位置會四捨五入，容許 1px 誤差
+    shift = seen - pageOf(anchor);
+  }
+  function onScroll() {
+    if (!scroll || sizeNow() !== size || Math.abs(el.scrollTop - seen) < 1) return;
+    track();
+    report ??= setTimeout(() => {
+      report = undefined;
+      options.onScroll();
+    }, REPORT_EVERY);
   }
 
   function showPage(target: number, animate = false) {
@@ -182,6 +241,21 @@ export function textPages(options: {
 
   function layout() {
     if (!el.isConnected) return; // 還沒放進畫面，量不到尺寸
+    const wanted = activeAppearance().flow === 'scroll';
+    if (wanted !== scroll) {
+      scroll = wanted;
+      shift = 0;
+      el.scrollTop = 0;
+      el.classList.toggle('is-scroll', scroll);
+      flow.classList.remove('is-turning');
+      flow.style.translate = '';
+    }
+    if (scroll) {
+      size = sizeNow();
+      pageCount = Math.max(1, Math.ceil(el.scrollHeight / Math.max(1, el.clientHeight)));
+      scrollTo(pageOf(anchor) + shift);
+      return options.onLayout();
+    }
     pageCount = Math.max(1, Math.round((flow.scrollWidth + gap()) / pageStep()));
     showPage(pageOf(anchor));
     options.onLayout();
@@ -189,10 +263,21 @@ export function textPages(options: {
 
   function openChapter(chapter: number, target: 'first' | 'last') {
     anchor = { kind: 'text', chapter, block: 0, offset: 0 };
+    shift = 0;
     renderChapter(chapter);
     layout();
-    if (target === 'last') turnTo(pageCount - 1);
+    if (target === 'first') return;
+    if (scroll) scrollBy(el.scrollHeight);
+    else turnTo(pageCount - 1);
   }
+  function scrollBy(distance: number) {
+    scrollTo(el.scrollTop + distance);
+    track();
+  }
+  /** 捲動一個畫面，保留約兩行方便接續 */
+  const screen = () =>
+    Math.max(40, el.clientHeight - 2 * Number.parseFloat(getComputedStyle(flow).lineHeight));
+
   function turnTo(target: number, animate = false) {
     showPage(target, animate);
     anchor = positionOf(page);
@@ -208,18 +293,24 @@ export function textPages(options: {
   resized.observe(el);
   // load 不會冒泡，所以在擷取階段監聽；圖片載入後才知道高度
   flow.addEventListener('load', layout, true);
+  el.addEventListener('scroll', onScroll, { passive: true });
 
   return {
     el,
-    page: () => page,
+    page() {
+      if (!scroll) return page;
+      return atBottom()
+        ? pageCount - 1
+        : Math.min(pageCount - 1, Math.max(0, Math.floor(el.scrollTop / el.clientHeight)));
+    },
     pageCount: () => Math.max(1, pageCount),
     atStart() {
       measure();
-      return page === 0 && anchor.chapter === 0;
+      return (scroll ? el.scrollTop < 1 : page === 0) && anchor.chapter === 0;
     },
     atEnd() {
       measure();
-      return page >= pageCount - 1 && anchor.chapter >= chapters.length - 1;
+      return (scroll ? atBottom() : page >= pageCount - 1) && anchor.chapter >= chapters.length - 1;
     },
     position: () => ({ ...anchor }),
     /** 位置失效時退到同章開頭；章節也不存在時退到書首 */
@@ -229,26 +320,38 @@ export function textPages(options: {
       const valid = block && position.offset < Math.max(1, textLength(block));
       renderChapter(chapter);
       anchor = valid ? { ...position } : { kind: 'text', chapter, block: 0, offset: 0 };
+      shift = 0;
       layout();
     },
     next() {
-      if (page < pageCount - 1) turnTo(page + 1, true);
+      if (scroll && !atBottom()) scrollBy(screen());
+      else if (!scroll && page < pageCount - 1) turnTo(page + 1, true);
       else openChapter(anchor.chapter + 1, 'first');
     },
     prev() {
-      if (page > 0) turnTo(page - 1, true);
+      if (scroll && el.scrollTop >= 1) scrollBy(-screen());
+      else if (!scroll && page > 0) turnTo(page - 1, true);
       else openChapter(anchor.chapter - 1, 'last');
     },
     drag(x) {
+      if (scroll) return;
       const more = x < 0 ? page < pageCount - 1 : page > 0;
       slide(false, more ? x : x / 3); // 本章沒有下一頁可露出時，移動得較少
     },
-    settle: () => slide(true),
+    settle() {
+      if (!scroll) slide(true);
+    },
+    scrolling: () => scroll,
+    atBottom,
     ...progressScale(content),
     step: 0.001, // 長篇小說的百分之一就有二十多頁
     titleOf: ({ chapter }) => chapters[chapter]?.title || book.title,
     layout,
     destroy() {
+      if (report !== undefined) {
+        clearTimeout(report);
+        if (el.isConnected) options.onScroll(); // 最後一段捲動還沒回報
+      }
       resized.disconnect();
       releaseImages();
       el.remove();

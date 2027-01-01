@@ -1,11 +1,12 @@
 import type { Book, BookContent, Position } from '../shared/book';
-import { openAppearance } from './appearance';
+import { activeAppearance, openAppearance, SPEED, saveAppearance } from './appearance';
+import { autoScroll } from './auto-scroll';
 import { pdfPages, toPage, toPageToc, toText } from './pdf-pages';
 import './reader.css';
 import type { createStorage } from './storage';
 import { type Pages, textPages } from './text-pages';
 import { openToc } from './toc';
-import { BRIEF, button, h, slider, toast } from './ui';
+import { BRIEF, button, h, icon, slider, toast } from './ui';
 
 export type TextPosition = Extract<Position, { kind: 'text' }>;
 
@@ -14,6 +15,8 @@ const SYSTEM_EDGE = 24;
 const SWIPE_DISTANCE = 40;
 /** 滑桿的最大值，代表 100% */
 const SCALE = 1000;
+/** 播放中，工具列閒置多久後收起，毫秒 */
+const BAR_IDLE = 3000;
 
 /** 閱讀畫面：重排或 PDF 原頁，共用工具列、滑桿與翻頁操作 */
 export function reader(options: {
@@ -40,7 +43,7 @@ export function reader(options: {
     const created =
       kind === 'page'
         ? pdfPages({ ...shared, onTap: (x, zoomed) => tap(x, zoomed) })
-        : textPages(shared);
+        : textPages({ ...shared, onScroll: moved, onChapter: openChapter });
     return created as unknown as Pages;
   }
 
@@ -60,6 +63,7 @@ export function reader(options: {
     icon: 'list',
     iconOnly: true,
     onClick: () => {
+      pause();
       const toc = mode === 'page' ? pageToc : content.toc;
       closeSheet = openToc({ toc, position: pages.position(), onSelect });
     },
@@ -69,6 +73,7 @@ export function reader(options: {
     icon: 'text',
     iconOnly: true,
     onClick: () => {
+      pause();
       closeSheet = openAppearance(() => mode === 'text' && pages.layout(), {
         themeOnly: mode === 'page',
       });
@@ -91,6 +96,7 @@ export function reader(options: {
     value: 0,
     format: (value) => `${((value / SCALE) * 100).toFixed(1)}%`,
     onInput: (value) => {
+      pause();
       if (chosen === undefined) beforeChoosing = pages.position();
       chosen = value;
       showSeek(true);
@@ -117,16 +123,31 @@ export function reader(options: {
   undo.hidden = true;
   const previous = button({ label: '上一頁', icon: 'previous', iconOnly: true, onClick: prev });
   const following = button({ label: '下一頁', icon: 'next', iconOnly: true, onClick: next });
+  const speed = slider({
+    label: '播放速度',
+    ...SPEED,
+    value: activeAppearance().speed,
+    format: (value) => `每分鐘 ${value} 行`,
+    onInput: (speed) => saveAppearance({ ...activeAppearance(), speed }),
+  });
+  const playing = button({
+    label: '播放',
+    icon: 'play',
+    iconOnly: true,
+    onClick: () => (stopPlaying ? pause() : play()),
+  });
   // 收起時只是看不見：朗讀仍讀得到，用 Tab 移進去也會顯示
   const bar = h(
     'div',
     { className: 'reader__bar', role: 'toolbar', ariaLabel: '閱讀工具列' },
     seek.el,
+    speed.el,
     back,
     contents,
     appearance,
     original,
     undo,
+    playing,
     previous,
     following,
   );
@@ -157,6 +178,10 @@ export function reader(options: {
     setLabel(foot, pages.position(), pageLabel());
     previous.disabled = pages.atStart();
     following.disabled = pages.atEnd();
+    const scrolling = pages.scrolling?.() ?? false;
+    previous.hidden = following.hidden = scrolling;
+    playing.hidden = speed.el.hidden = !scrolling;
+    speed.setValue(activeAppearance().speed);
     showSeek();
   }
 
@@ -190,6 +215,56 @@ export function reader(options: {
     moved();
   }
 
+  // ---- 自動播放，只用於上下捲動 ----
+
+  let stopPlaying: (() => void) | undefined;
+  /** 播放到章末停下；按「下一章」時接著播放 */
+  let waiting = false;
+  function setPlaying(stop?: () => void) {
+    stopPlaying = stop;
+    waiting = false;
+    playing.ariaLabel = stop ? '暫停' : '播放';
+    playing.replaceChildren(icon(stop ? 'pause' : 'play'));
+  }
+  function start() {
+    stopPlaying?.();
+    setPlaying(
+      autoScroll(pages.el, {
+        atBottom: () => pages.atBottom?.() ?? true,
+        onEnd: () => {
+          pause();
+          if (pages.atEnd()) return stopAt('已經是最後一頁');
+          showBar(false); // 不擋住「下一章」
+          waiting = true;
+        },
+      }),
+    );
+    hideBarSoon();
+  }
+  function play() {
+    const ended = pages.atEnd();
+    if (pages.atBottom?.()) next(); // 已在章末，從下一章開始
+    if (!ended) start();
+  }
+  function pause() {
+    stopPlaying?.();
+    setPlaying();
+  }
+  function openChapter(direction: 'next' | 'prev') {
+    const position = pages.position();
+    if (position.kind !== 'text') return;
+    const resume = waiting;
+    pages.el.focus(); // 按鈕可能即將隱藏
+    showBar(false);
+    const chapter = position.chapter + (direction === 'next' ? 1 : -1);
+    jump({ kind: 'text', chapter, block: 0, offset: 0 });
+    if (resume) start();
+  }
+  const onHide = () => {
+    if (document.hidden) pause();
+  };
+  document.addEventListener('visibilitychange', onHide);
+
   // ---- 重排與原頁 ----
 
   function setMode(kind: Position['kind'], position: Position) {
@@ -202,6 +277,7 @@ export function reader(options: {
   /** 切換前的位置；沒有翻頁就切回來時，要回到原本那一句 */
   let left: { from: Position; to: Position } | undefined;
   function switchMode(kind: Position['kind']) {
+    pause();
     const from = pages.position();
     const same = left && JSON.stringify(left.to) === JSON.stringify(from);
     const target = same && left ? left.from : from;
@@ -222,6 +298,22 @@ export function reader(options: {
 
   // ---- 操作 ----
 
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  /** 播放中，操作工具列後過一會兒才收起，方便調整速度 */
+  function hideBarSoon() {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (stopPlaying) showBar(false);
+    }, BAR_IDLE);
+  }
+  for (const type of ['pointerdown', 'pointerup', 'input', 'keydown'])
+    bar.addEventListener(type, hideBarSoon);
+  /** 播放中先暫停並露出工具列 */
+  function toggleBar() {
+    const open = stopPlaying ? true : !bar.classList.contains('is-open');
+    pause();
+    showBar(open);
+  }
   function showBar(open: boolean) {
     if (!open && bar.contains(document.activeElement)) pages.el.focus();
     bar.classList.toggle('is-open', open);
@@ -256,6 +348,7 @@ export function reader(options: {
       swipe:
         e.pointerType !== 'mouse' &&
         !bar.contains(e.target as Node) &&
+        !pages.scrolling?.() &&
         e.clientX >= SYSTEM_EDGE &&
         e.clientX <= innerWidth - SYSTEM_EDGE,
     };
@@ -277,17 +370,18 @@ export function reader(options: {
   });
   el.addEventListener('pointercancel', cancelDrag);
   el.addEventListener('click', (e) => {
-    if (dragging || bar.contains(e.target as Node)) return;
+    if (dragging || (e.target as Element).closest('.reader__bar, button')) return;
     if (press?.selecting || selecting()) return; // 正在選字，或這一下是用來取消選取
     tap(e.clientX);
   });
-  /** 點兩側翻頁，點中間切換工具列；放大時點哪裡都不翻頁 */
+  /** 點兩側翻頁，點中間切換工具列；放大或上下捲動時點哪裡都不翻頁 */
   function tap(x: number, zoomed = false) {
+    if (pages.scrolling?.()) return toggleBar();
     const { left, width } = el.getBoundingClientRect();
     const at = (x - left) / width;
     if (!zoomed && at < 1 / 3) turn('prev');
     else if (!zoomed && at > 2 / 3) turn('next');
-    else showBar(!bar.classList.contains('is-open'));
+    else toggleBar();
   }
 
   function onKey(e: KeyboardEvent) {
@@ -302,7 +396,7 @@ export function reader(options: {
     if (pages.onKey?.(e)) return e.preventDefault();
     if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) turn('next');
     else if (['ArrowLeft', 'PageUp', ' '].includes(e.key)) turn('prev');
-    else if (e.key === 'Escape') showBar(!bar.classList.contains('is-open'));
+    else if (e.key === 'Escape') toggleBar();
     else return;
     e.preventDefault();
   }
@@ -319,6 +413,9 @@ export function reader(options: {
     focus: () => pages.el.focus(),
     destroy() {
       closeSheet?.(); // 面板開著時也可能用返回手勢離開
+      pause();
+      clearTimeout(idle);
+      document.removeEventListener('visibilitychange', onHide);
       document.removeEventListener('keydown', onKey);
       pages.destroy();
       el.remove();

@@ -1,0 +1,66 @@
+{
+  "id": "TASK-047",
+  "title": "自動播放",
+  "content": "【目標與範圍】捲動模式下工具列以「播放／暫停」取代上一頁、下一頁，畫面依設定速度自動往下捲。速度以每分鐘行數計，播放中可調整並記住。點畫面暫停；手指滑動時讓位，放開後繼續；章末、書末、切到背景、打開面板時停止。播放中保持螢幕恆亮。\n\n【非目標】不自動左右翻頁、不朗讀、不依閱讀速度自動調速；PDF 原頁不適用。\n\n【驗收標準】捲動速度符合設定，換字級後每分鐘行數不變；上述停止條件都成立；在章末停下後按「下一章」接著播放。\n\n【驗證方法】瀏覽器測試與 npm run check；iPhone 實機確認順暢度與螢幕恆亮。\n\n【具體風險】未識別出高風險清單中的任一類。iPhone 捲動順暢度與螢幕恆亮無法在電腦確認。人工選定 low（2027-01-01）。",
+  "stage": "done",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
+  "blockedReason": "",
+  "progressNote": "完成。待使用者以 iPhone 確認順暢度與螢幕恆亮。",
+  "claimedAt": "2027-01-01T21:51:55.462Z",
+  "approvalRequired": false,
+  "createdAt": "2027-01-01",
+  "updatedAt": "2027-01-01T21:51:55.632Z",
+  "epic": "閱讀器",
+  "userStory": "自動播放",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-046"
+  ],
+  "order": 1,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": true
+  },
+  "gates": {
+    "product": true,
+    "ui": true,
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [
+      "lint、typecheck、build 通過；test 368 項全數通過",
+      "WebKit（375、390）與 Chrome（1200）實測：每分鐘 20 行播放 3 秒應捲 34px，三者皆約 34px，每格 0.11 到 0.22px，沒有跳動",
+      "瀏覽器測試：速度、即時調整與保存、點一下暫停、手指讓位、面板與背景時停止、章末續播、書末視為讀完"
+    ],
+    "findings": [
+      "自審發現並修正：短章節播到章末時工具列會擋住「下一章」"
+    ],
+    "residual": "尚未在 iPhone 實機確認捲動順暢度與螢幕恆亮。"
+  },
+  "comments": []
+}

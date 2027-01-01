@@ -7,6 +7,10 @@ const THEME = { auto: '跟隨系統', ...LIGHT_THEME, dark: '暗色' };
 const FONT = { serif: 'var(--font-serif)', sans: 'var(--font-ui)' };
 const SIZE = { min: 16, max: 30 };
 const LEADING = { tight: '1.5', normal: '1.7', loose: '2' };
+/** 左右翻頁或上下捲動；原頁模式一律左右翻頁 */
+const FLOW = { pages: '左右翻頁', scroll: '上下捲動' };
+/** 自動播放的速度，每分鐘幾行 */
+export const SPEED = { min: 2, max: 60 };
 const MARGIN = { narrow: '16px', normal: '28px', wide: '40px' };
 
 export interface Appearance {
@@ -17,6 +21,8 @@ export interface Appearance {
   size: number;
   leading: keyof typeof LEADING;
   margin: keyof typeof MARGIN;
+  flow: keyof typeof FLOW;
+  speed: number;
 }
 
 /** 內文數值與 tokens.css 的預設相同 */
@@ -27,6 +33,8 @@ const DEFAULTS: Appearance = {
   size: 20,
   leading: 'normal',
   margin: 'normal',
+  flow: 'pages',
+  speed: 15,
 };
 
 /** 讀取這台裝置的設定；缺少或無效的項目各自退回預設 */
@@ -37,19 +45,20 @@ export function loadAppearance(): Appearance {
   } catch {
     // 內容損壞，或瀏覽器不允許存取
   }
-  const { theme, lightTheme, font, size, leading, margin } = saved;
+  const { theme, lightTheme, font, size, leading, margin, flow, speed } = saved;
   const known = <T extends object>(table: T, key: unknown): key is keyof T =>
     typeof key === 'string' && Object.hasOwn(table, key);
+  const within = ({ min, max }: typeof SIZE, value: unknown): value is number =>
+    Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
   return {
     theme: known(THEME, theme) ? theme : DEFAULTS.theme,
     lightTheme: known(LIGHT_THEME, lightTheme) ? lightTheme : DEFAULTS.lightTheme,
     font: known(FONT, font) ? font : DEFAULTS.font,
-    size:
-      Number.isInteger(size) && Number(size) >= SIZE.min && Number(size) <= SIZE.max
-        ? Number(size)
-        : DEFAULTS.size,
+    size: within(SIZE, size) ? size : DEFAULTS.size,
     leading: known(LEADING, leading) ? leading : DEFAULTS.leading,
     margin: known(MARGIN, margin) ? margin : DEFAULTS.margin,
+    flow: known(FLOW, flow) ? flow : DEFAULTS.flow,
+    speed: within(SPEED, speed) ? speed : DEFAULTS.speed,
   };
 }
 
@@ -57,6 +66,7 @@ const systemDark = () => matchMedia('(prefers-color-scheme: dark)');
 
 /** 目前套用的設定 */
 let active = DEFAULTS;
+export const activeAppearance = (): Readonly<Appearance> => active;
 
 export function applyAppearance(appearance: Appearance) {
   active = appearance;
@@ -70,6 +80,16 @@ export function applyAppearance(appearance: Appearance) {
   style.setProperty('--reading-size', `${size}px`);
   style.setProperty('--reading-leading', LEADING[leading]);
   style.setProperty('--reading-margin', MARGIN[margin]);
+}
+
+/** 套用並保存 */
+export function saveAppearance(appearance: Appearance) {
+  applyAppearance(appearance);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(appearance));
+  } catch {
+    // 存不了時，這次開啟期間仍有效
+  }
 }
 
 /** 啟動時呼叫一次：套用保存的設定，並在系統切換深淺色時更新 */
@@ -89,12 +109,7 @@ export function openAppearance(
 
   function update(change: Partial<Appearance>) {
     current = { ...current, ...change };
-    applyAppearance(current);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(current));
-    } catch {
-      // 存不了時，這次開啟期間仍有效
-    }
+    saveAppearance(current);
     onChange();
   }
 
@@ -164,6 +179,13 @@ export function openAppearance(
           { value: 'wide', label: '寬' },
         ],
         onChange: (margin) => update({ margin }),
+      }),
+      segmented({
+        label: '翻頁方式',
+        disabled: themeOnly,
+        value: current.flow,
+        options: (['pages', 'scroll'] as const).map((flow) => ({ value: flow, label: FLOW[flow] })),
+        onChange: (flow) => update({ flow }),
       }),
     );
   }

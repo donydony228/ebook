@@ -272,7 +272,7 @@ test('目錄跳到對應的頁；外觀面板停用字體與排版', async () =>
   expect(one('dialog[open]').textContent).toContain('原頁模式只能更換主題');
   expect(one<HTMLInputElement>('dialog[open] input[type="range"]').disabled).toBe(true);
   const sections = [...document.querySelectorAll<HTMLFieldSetElement>('dialog[open] fieldset')];
-  expect(sections.map((f) => f.disabled)).toEqual([false, false, true, true, true]);
+  expect(sections.map((f) => f.disabled)).toEqual([false, false, true, true, true, true]);
 });
 
 test('讀不到原檔時說明原因，仍可切回重排', async () => {
@@ -286,8 +286,10 @@ test('375 寬時所有按鈕仍在同一排', async () => {
   await page.viewport(375, 667);
   await open({ position: at(3) });
   button('回到跳轉前的位置').hidden = false;
-  const buttons = [...document.querySelectorAll('.reader__bar button')];
-  expect(buttons.filter((b) => b.checkVisibility())).toHaveLength(7);
+  const buttons = [...document.querySelectorAll('.reader__bar button')].filter((b) =>
+    b.checkVisibility(),
+  );
+  expect(buttons).toHaveLength(7);
   expect(new Set(buttons.map((b) => b.getBoundingClientRect().top)).size).toBe(1);
   for (const b of buttons) expect(b.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
 });

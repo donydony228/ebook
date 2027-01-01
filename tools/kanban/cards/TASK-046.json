@@ -1,0 +1,68 @@
+{
+  "id": "TASK-046",
+  "title": "上下捲動模式",
+  "content": "【目標與範圍】閱讀外觀新增「翻頁方式：左右翻頁／上下捲動」，預設左右翻頁，設定存在這台裝置。捲動時一次顯示一章，章末按「下一章」繼續；點畫面任何位置只切換工具列。\n\n【非目標】不跨章連續捲動（2027-01-01 人工選定每章分開）；不支援 PDF 原頁模式。\n\n【驗收標準】捲動後保存位置，重開、改字級、旋轉、切換翻頁方式後回到同一句；目錄、進度滑桿、跨裝置同步照常；左右翻頁行為不變。\n\n【驗證方法】瀏覽器測試與 npm run check；375、390、1200 寬截圖。\n\n【具體風險】未識別出高風險清單中的任一類，不改資料格式。主要風險是位置換算錯誤會存錯閱讀進度。人工選定 low（2027-01-01）。",
+  "stage": "done",
+  "risk": "low",
+  "owner": "Desmond",
+  "agent": "Claude Code",
+  "reviewers": [
+    "Claude Code"
+  ],
+  "blockedReason": "",
+  "progressNote": "完成。閱讀外觀可選上下捲動，每章分開。",
+  "claimedAt": "2027-01-01T21:46:47.972Z",
+  "approvalRequired": false,
+  "createdAt": "2027-01-01",
+  "updatedAt": "2027-01-01T21:51:55.352Z",
+  "epic": "閱讀器",
+  "userStory": "翻頁操作",
+  "track": "frontend",
+  "dependsOn": [
+    "TASK-031",
+    "TASK-034",
+    "TASK-037"
+  ],
+  "order": 1,
+  "readiness": {
+    "problem_clear": true,
+    "non_goals_clear": true,
+    "acceptance_testable": true,
+    "files_known": true,
+    "scope_defined": true,
+    "verification_contract": true,
+    "human_approval_recorded": true
+  },
+  "gates": {
+    "product": true,
+    "ui": true,
+    "architecture": true,
+    "security": true,
+    "test": true,
+    "code_review": true
+  },
+  "links": {
+    "featureSpec": "",
+    "screenSpec": "ai/artifacts/專案設置/screen-spec-閱讀.md",
+    "mockupDecision": "",
+    "taskCard": "",
+    "verificationReport": "",
+    "pr": ""
+  },
+  "refs": [
+    "ai/context/design-system.md",
+    "ai/context/architecture-map.md"
+  ],
+  "evidence": {
+    "commands": [
+      "lint、typecheck、build 通過；test 368 項全數通過",
+      "瀏覽器測試：375 與 1200 寬的位置換算、重開回同一行；改字級、旋轉、切換翻頁方式停在同一句且不改寫進度；圖片中間的位置；換章與書末 100%"
+    ],
+    "findings": [
+      "自審：左右翻頁的既有測試行為不變；外觀面板多一列，375×667 可見內文由約五行減為約三行，已更新畫面規格",
+      "截圖：mockups/reader-捲動-*（WebKit 375、Chrome 1200）"
+    ],
+    "residual": "尚未在 iPhone 實機確認慣性捲動。"
+  },
+  "comments": []
+}

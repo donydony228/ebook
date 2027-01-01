@@ -30,6 +30,27 @@
 .reader__flow.is-turning {
   transition: translate var(--duration-base) var(--ease-out);
 }
+/* 上下捲動 */
+.reader__view.is-scroll {
+  max-width: none; /* 整個畫面寬度都能用滾輪捲動 */
+  padding-inline: max(var(--reading-margin), calc((100% - 760px) / 2 + var(--reading-margin)));
+  overflow: hidden auto;
+  overflow-anchor: none; /* 圖片載入後由程式定位 */
+  overscroll-behavior: contain;
+}
+.is-scroll .reader__flow {
+  height: auto;
+  columns: auto;
+}
+.reader__turns {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-12);
+  padding-block: var(--space-32);
+}
+.reader__view:not(.is-scroll) .reader__turns {
+  display: none;
+}
 .reader__flow > * {
   margin-bottom: 0.5em;
 }
@@ -144,7 +165,7 @@
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-.reader__bar [aria-label="上一頁"] {
+.reader__bar :is([aria-label="上一頁"], [aria-label="播放"], [aria-label="暫停"]) {
   margin-left: auto;
 }
 .reader__bar [aria-pressed="true"] {

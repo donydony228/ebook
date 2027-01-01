@@ -80,6 +80,7 @@ beforeEach(() => document.documentElement.style.setProperty('--duration-base', '
 afterEach(() => {
   view?.destroy();
   localStorage.clear();
+  applyAppearance(loadAppearance());
   document.documentElement.removeAttribute('style');
   delete document.documentElement.dataset.theme;
   for (const el of document.querySelectorAll('.toast')) el.remove();
@@ -853,6 +854,8 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
     size: 30,
     leading: 'loose',
     margin: 'wide',
+    flow: 'pages',
+    speed: 15,
   });
 
   choose('恢復預設');
@@ -863,7 +866,7 @@ test('調整外觀立即套用並停在同一句，不改變閱讀位置；可�
   expect(sheet()?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe('20');
   expect(
     [...document.querySelectorAll('dialog[open] label:has(:checked)')].map((l) => l.textContent),
-  ).toEqual(['跟隨系統', '亮色', '明體', '適中', '適中']);
+  ).toEqual(['跟隨系統', '亮色', '明體', '適中', '適中', '左右翻頁']);
 
   await userEvent.keyboard('{Escape}');
   expect(sheet()).toBeNull();
@@ -880,12 +883,14 @@ test('保存的外觀內容損壞時，只有無效的項目退回預設', () =>
     size: 20,
     leading: 'normal',
     margin: 'normal',
+    flow: 'pages',
+    speed: 15,
   };
   for (const bad of [
     '{',
     'null',
     '3',
-    '{"theme":"x","lightTheme":"dark","font":"x","size":99,"leading":"toString","margin":1}',
+    '{"theme":"x","lightTheme":"dark","font":"x","size":99,"leading":"toString","margin":1,"flow":"x","speed":0}',
   ]) {
     localStorage.setItem('appearance', bad);
     expect(loadAppearance()).toEqual(defaults);
@@ -904,7 +909,14 @@ test.each([
   '%i×%i、字級 %i（%s、%s、%s）：內文與多層清單不被裁切',
   async (width, height, size, leading, margin, font) => {
     await page.viewport(width, height);
-    applyAppearance({ theme: 'light', lightTheme: 'light', font, size, leading, margin });
+    applyAppearance({
+      ...loadAppearance(),
+      theme: 'light',
+      font,
+      size,
+      leading,
+      margin,
+    });
     const blocks: Block[] = [
       ...MIXED,
       { type: 'listItem', marker: '•', depth: 9, spans: [{ text: long(2) }] },
@@ -999,4 +1011,238 @@ test('跟隨系統：系統切換時即時更新，淺色可用護眼；手動�
   } finally {
     spy.mockRestore();
   }
+});
+
+// ---- 上下捲動與自動播放 ----
+
+const scroller = () => document.querySelector('.reader__view') as HTMLElement;
+const useScroll = (speed = 15) => applyAppearance({ ...loadAppearance(), flow: 'scroll', speed });
+/** 畫面最上方第一行完整的字 */
+function topLine(length = 12): string {
+  const box = viewBox();
+  const walker = document.createTreeWalker(flowOf(), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode())
+    for (let i = 0; i < (node.nodeValue?.length ?? 0); i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const rect = range.getClientRects()[0];
+      if (rect && rect.top >= box.top - 1) return (node.nodeValue ?? '').slice(i, i + length);
+    }
+  return '';
+}
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function scrollTo(top: number) {
+  scroller().scrollTop = top;
+  await frame();
+  await frame();
+}
+
+test.each([
+  [375, 667],
+  [1200, 760],
+])('%i×%i：上下捲動時位置指向最上面一行，重開後回到同一行', async (width, height) => {
+  await page.viewport(width, height);
+  useScroll();
+  const r = await open(contentOf(MIXED));
+  expect(scroller().scrollWidth).toBeLessThanOrEqual(scroller().clientWidth);
+  const end = scroller().scrollHeight - scroller().clientHeight;
+  for (let top = 100; top < end; top += 377) {
+    await scrollTo(top);
+    const position = r.position();
+    const line = topLine(5);
+    const block = MIXED[position.block] as Block;
+    expect(squash(textOf([block]).slice(position.offset))).toContain(squash(line));
+    expect(squash(textOf([block]).slice(position.offset)).indexOf(squash(line))).toBeLessThan(2);
+    r.goTo(position);
+    expect(topLine(5)).toBe(line);
+    expect(Math.abs(scroller().scrollTop - top)).toBeLessThan(80);
+  }
+});
+
+test('捲動後回報位置；開書、改字級、旋轉與切換翻頁方式都停在同一句且不回報', async () => {
+  await page.viewport(390, 844);
+  const onMove = vi.fn();
+  const text = long(300);
+  const start = { ...at(0, 0, text.indexOf('第150句')) };
+  const r = await open(contentOf([p(text)]), { position: start, onMove });
+  button('閱讀外觀').click();
+  choose('上下捲動');
+  expect(loadAppearance().flow).toBe('scroll');
+  await frame();
+  expect(scroller().scrollTop).toBeGreaterThan(1000);
+  const sees = () => {
+    const box = viewBox();
+    const range = document.createRange();
+    const node = flowOf().querySelector('p')?.firstChild as Text;
+    range.setStart(node, start.offset);
+    range.setEnd(node, start.offset + 1);
+    const { top } = range.getBoundingClientRect();
+    return top >= box.top - 12 && top < box.top + 60;
+  };
+  expect(sees()).toBe(true);
+  setSize(28);
+  await frame();
+  expect(sees()).toBe(true);
+  await page.viewport(844, 390);
+  await wait(100);
+  expect(sees()).toBe(true);
+  choose('左右翻頁');
+  await frame();
+  expect(scroller().scrollTop).toBe(0);
+  expect(visibleText()).toContain('第150句');
+  choose('上下捲動');
+  await wait(700);
+  expect(sees()).toBe(true);
+  expect(r.position()).toEqual(start);
+  expect(onMove).not.toHaveBeenCalled();
+  await userEvent.keyboard('{Escape}');
+
+  await scrollTo(scroller().scrollTop + 900);
+  await vi.waitFor(() => expect(onMove).toHaveBeenCalledOnce());
+  expect(onMove.mock.calls[0]?.[0].offset).toBeGreaterThan(start.offset);
+  await scrollTo(scroller().scrollTop + 300);
+  r.destroy(); // 立即關閉也會回報最後的位置
+  expect(onMove).toHaveBeenCalledTimes(2);
+  expect(onMove.mock.calls[1]?.[1]).toBeLessThan(1);
+});
+
+test('上下捲動：點哪裡都只切換工具列；章末按鈕換章，捲到全書末尾視為讀完', async () => {
+  await page.viewport(390, 844);
+  useScroll();
+  const onMove = vi.fn();
+  const r = await open(contentOf([p(long(60))], [p(long(60))]), { onMove });
+  tap(350);
+  expect(barOpen()).toBe(false);
+  tap(40);
+  expect(barOpen()).toBe(true);
+  swipe(300, 100);
+  expect(scroller().scrollTop).toBe(0);
+  const turn = (label: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('.reader__turns button')].find(
+      (b) => b.textContent === label,
+    ) as HTMLButtonElement;
+  expect(turn('上一章').hidden).toBe(true);
+  turn('下一章').click();
+  expect(labelText()).toMatch(/^章2　1／/);
+  expect(turn('下一章').hidden).toBe(true);
+  turn('上一章').click();
+  expect(labelText()).toMatch(/^章1　1／/);
+  // 鍵盤一次一個畫面，可跨章
+  const [, count] = pages();
+  for (let i = 0; i < count * 2 && r.position().chapter === 0; i++) r.next();
+  expect(r.position()).toEqual(at(1, 0, 0));
+  r.prev();
+  expect(pages()).toEqual([count, count]);
+  r.goTo(at(1, 0, 0));
+  onMove.mockClear();
+  await scrollTo(1e6);
+  await vi.waitFor(() => expect(onMove).toHaveBeenCalled());
+  expect(onMove.mock.lastCall?.[1]).toBe(1);
+});
+
+test('捲到圖片中間時，重開後停在這張圖片', async () => {
+  await page.viewport(390, 844);
+  useScroll();
+  const canvas = Object.assign(document.createElement('canvas'), { width: 300, height: 600 });
+  const png = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b as Blob)));
+  const r = await open(
+    contentOf([p(long(20)), { type: 'image', imageId: '1', alt: '' }, p(long(60))]),
+    { files: { 'image:1': png } },
+  );
+  const img = document.querySelector('.reader__flow img') as HTMLImageElement;
+  await vi.waitFor(() => expect(img.getBoundingClientRect().height).toBe(600));
+  await frame();
+  await scrollTo(img.offsetTop - flowOf().offsetTop + 200);
+  expect(r.position()).toEqual(at(0, 1, 0));
+});
+
+test('自動播放：速度以行計、可即時調整並保存；點一下暫停', async () => {
+  await page.viewport(390, 844);
+  useScroll(60);
+  const request = vi.spyOn(navigator.wakeLock, 'request').mockRejectedValue(new Error('拒絕'));
+  await open(contentOf([p(long(300))]));
+  const travel = async (ms: number) => {
+    const from = scroller().scrollTop;
+    const began = performance.now();
+    await wait(ms);
+    return ((scroller().scrollTop - from) / (performance.now() - began)) * 1000;
+  };
+  expect(button('上一頁').hidden).toBe(true);
+  button('播放').click();
+  expect(request).toHaveBeenCalledWith('screen');
+  const line = Number.parseFloat(getComputedStyle(flowOf()).lineHeight);
+  const fast = await travel(1000);
+  expect(fast).toBeGreaterThan(line * 0.8); // 每分鐘 60 行＝每秒一行
+  expect(fast).toBeLessThan(line * 1.2);
+  const input = document.querySelector('[aria-valuetext^="每分鐘"]') as HTMLInputElement;
+  input.value = '15';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(loadAppearance().speed).toBe(15);
+  const slow = await travel(1000);
+  expect(slow).toBeGreaterThan(line * 0.15);
+  expect(slow).toBeLessThan(line * 0.35);
+  // 閒置後收起工具列，仍在播放
+  await vi.waitFor(() => expect(barOpen()).toBe(false), 4000);
+  tap(195);
+  expect(barOpen()).toBe(true);
+  expect(button('播放')).toBeTruthy();
+  await frame();
+  expect(await travel(300)).toBe(0);
+  expect(flowOf().style.translate).toBe('');
+});
+
+test('自動播放：手指滑動時讓位；打開面板與切到背景時停止', async () => {
+  await page.viewport(390, 844);
+  useScroll(60);
+  await open(contentOf([p(long(300))]));
+  const view = scroller();
+  const touch = (type: string, touching: boolean) =>
+    view.dispatchEvent(
+      new TouchEvent(type, {
+        touches: touching ? [new Touch({ identifier: 1, target: view })] : [],
+      }),
+    );
+  button('播放').click();
+  await wait(200);
+  touch('touchstart', true);
+  await frame();
+  view.scrollTop = 500;
+  await wait(300);
+  expect(view.scrollTop).toBe(500);
+  touch('touchend', false);
+  await wait(300);
+  expect(view.scrollTop).toBeGreaterThan(500);
+  expect(view.scrollTop).toBeLessThan(540);
+
+  button('閱讀外觀').click();
+  expect(button('播放')).toBeTruthy();
+  await userEvent.keyboard('{Escape}');
+  button('播放').click();
+  expect(button('暫停')).toBeTruthy();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  hidden.mockRestore();
+  expect(button('播放')).toBeTruthy();
+});
+
+test('自動播放：章末停下，按「下一章」接著播放；書末停止並視為讀完', async () => {
+  await page.viewport(390, 844);
+  useScroll(60);
+  const onMove = vi.fn();
+  await open(contentOf([p(long(60))], [p(long(60))]), { onMove });
+  button('播放').click();
+  await scrollTo(scroller().scrollHeight - scroller().clientHeight - 10);
+  await vi.waitFor(() => expect(button('播放')).toBeTruthy());
+  expect(labelText()).toMatch(/^章1/);
+  expect(barOpen()).toBe(false); // 不擋住「下一章」
+  (document.querySelector('.reader__turns .btn--primary') as HTMLElement).click();
+  expect(labelText()).toMatch(/^章2/);
+  expect(button('暫停')).toBeTruthy();
+  await wait(200);
+  expect(scroller().scrollTop).toBeGreaterThan(0);
+  await scrollTo(scroller().scrollHeight - scroller().clientHeight - 10);
+  await vi.waitFor(() => expect(button('播放')).toBeTruthy());
+  await vi.waitFor(() => expect(onMove.mock.lastCall?.[1]).toBe(1));
+  expect(document.querySelector('.toast')?.textContent).toContain('已經是最後一頁');
 });

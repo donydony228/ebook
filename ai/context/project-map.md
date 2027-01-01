@@ -35,8 +35,9 @@
 | `src/shelf.ts` | 書架：排序、封面、進度與下載狀態 | 畫面規格見 `ai/artifacts/專案設置/screen-spec-書庫.md` |
 | `src/parsers/` | 各格式解析器，用到才載入；`lines.ts` 是 TXT 與 Markdown 共用的編碼判斷、換行合併與章節切分 | `pdf.ts` 負責 PDF.js，`pdf-text.ts` 依位置重組段落，`epub.ts` 負責 EPUB 的書籍資訊、目錄與圖片，`epub-text.ts` 把 XHTML 轉為內容區塊，`zip.ts` 解壓；`*-sample.ts` 產生測試用檔案 |
 | `src/reader.ts` | 閱讀畫面的外殼：工具列、滑桿、手勢與模式切換 | 規則見 `ai/artifacts/專案設置/screen-spec-閱讀.md` |
-| `src/text-pages.ts` | 重排分頁，以及頁面與閱讀位置的換算；定義兩種模式共用的 `Pages` | 同上 |
+| `src/text-pages.ts` | 重排分頁與上下捲動，以及頁面與閱讀位置的換算；定義兩種模式共用的 `Pages` | 同上 |
 | `src/pdf-pages.ts` | PDF 原頁的繪製與縮放，以及頁碼與重排位置互換 | 同上；進入原頁才載入 PDF.js |
+| `src/auto-scroll.ts` | 自動播放：依速度往下捲、讓位給手指、保持螢幕恆亮 | 同上；只用於上下捲動 |
 | `src/toc.ts` | 目錄面板與目前章節的判斷 | 規則見同一份畫面規格 |
 | `src/appearance.ts` | 閱讀外觀面板，以及本機設定的讀取、套用與保存 | 主題另由 `index.html` 內嵌程式提早套用 |
 | `src/progress.ts` | 全書百分比與閱讀位置的寫入順序 | 百分比只依字數計算，各裝置一致 |
